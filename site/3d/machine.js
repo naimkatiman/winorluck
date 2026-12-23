@@ -1,6 +1,7 @@
 // The luck machine: tokens go in, the lever drops 125 marbles from the globe, the flag shows your strategy's real score.
 import { T, backOut, clamp, colours, ease, enamel, metal, mix, model, pill, random, shadows, sign, smooth, spring } from './kit.js'
 import { bins, marbles, plan } from './luck.js'
+import { sound } from './sound.js'
 
 const left = -1.6, floor = 1.5, top = 4.6, cell = 3.2 / bins, plane = 0.14, size = 0.06
 const dividerTop = 3.02, rows = 7, rowGap = 0.185, firstRow = 4.36
@@ -179,15 +180,16 @@ export async function machine(on) {
     },
     /** Shows another strategy. `how`: 'wait' empties the machine, 'play' drops the marbles, 'still' shows the end. */
     set(next, luck, r, how) {
-      result = r; state = { ...next, plan: plan(luck, r.score, r.chance) }
-      for (const t of tokens) t.goal = next.mix.includes(t.letter) ? 1 : 0
+      state = { ...next, plan: plan(luck, r.score, r.chance) }
+      for (const t of tokens) { const goal = next.mix.includes(t.letter) ? 1 : 0; if (goal !== t.goal && result) sound('coin', { into: !!goal }); t.goal = goal }
+      result = r
       if (how === 'still') { for (const t of tokens) t.t = t.goal; lay(state.plan); clock = 1e3; landed = -1; stored = 0; tried = true; finish(); flagX = [state.plan.flag, 0]; drop = [1, 0]; prizeSize = [1, 0]; return }
       prizeGoal = 0
       if (how === 'play') return api.play()
       if (clock > 0) draining = 1e-3
       done = true; idle()
     },
-    play(quick) { tried = true; lay(state.plan); draining = 0; clock = 0; speed = quick ? 1.6 : 1; landed = passed = 0; done = false; prizeGoal = 0; pullSpeed = Math.max(pullSpeed, 9) },
+    play(quick) { tried = true; sound('lever'); lay(state.plan); draining = 0; clock = 0; speed = quick ? 1.6 : 1; landed = passed = 0; done = false; prizeGoal = 0; pullSpeed = Math.max(pullSpeed, 9) },
     update(dt, time, { real, still }) {
       if (narrow !== innerWidth < 901) { narrow = innerWidth < 901; api.view.wide = narrow ? 5.5 : 6.6; api.view.look[0] = narrow ? 0.12 : -0.12; prize.position.set(narrow ? -2.05 : -2.75, 0, narrow ? 2 : 1) }
       // lever
@@ -233,7 +235,9 @@ export async function machine(on) {
         for (let i = 0; i < marbles; i++) {
           const b = balls[i], t = clock - b.start
           if (clock < 0 || !b || t < 0) { ball.setMatrixAt(i, matrix.makeScale(0, 0, 0)); continue }
-          place(b, t); const home = t > fall
+          place(b, t); const home = t > fall, step = Math.floor(t / (fall * 0.62 / (rows + 1)))
+          if (!done && !draining && step !== b.step) { b.step = step; if (step > 0 && step <= rows) sound('peg', { pan: at.x / 2 }) }
+          if (home && !b.rang) { b.rang = true; if (!done) sound('marble', { bin: b.bin, bins, beat: b.beat }) }
           if (home) { landed++; if (b.beat) passed++ }
           if (draining) at.y -= 9 * draining * draining + (b.y - floor) * 0.2 * draining
           ball.setMatrixAt(i, matrix.compose(at, turn.setFromAxisAngle(yAxis, b.spin), at.y < floor - 0.1 ? grow.setScalar(0) : grow.setScalar(1)))
@@ -242,7 +246,7 @@ export async function machine(on) {
         ball.instanceMatrix.needsUpdate = true; if (ball.instanceColor) ball.instanceColor.needsUpdate = true
         if (!done) {
           if (landed) say(`${passed} of ${landed}`, 'lucky replays did at least as well as you')
-          if (landed === marbles) finish()
+          if (landed === marbles) { finish(); sound('verdict', { kind: result.verdict }) }
         }
       } else if (ball.count) for (let i = 0; i < marbles; i++) { ball.setMatrixAt(i, matrix.makeScale(0, 0, 0)); if (!i) ball.instanceMatrix.needsUpdate = true }
 

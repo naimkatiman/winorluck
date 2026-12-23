@@ -1,5 +1,6 @@
 // The field of 30: every strategy as a post in a tank. The water level is the market.
 import { costNames, find, labels, minus, mixName, signed } from '../view.js'
+import { sound } from '../3d/sound.js'
 
 const words = ['None', 'Only one', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine']
 const passed = r => r.verdict === 'won' || r.verdict === 'unproven'
@@ -55,7 +56,7 @@ export function mount(page) {
   }
   // The buttons in the list do the loading, so the keyboard, the list and the tank all behave the same.
   const load = id => { if (!page.calm.matches) field?.hop(id); section.querySelector(`.lists [data-id="${id}"]`)?.click() }
-  const point = id => { over = id; field?.point(over ?? picked); page.world?.wake() }
+  const point = id => { over = id; const now = over ?? picked; if (now) { const [mix, exit] = now.split('-'); sound('post', { lead: find(results, { mix, exit: !!exit }).costs[page.state.costs].lead }) } field?.point(over ?? picked); page.world?.wake() }
 
   section.addEventListener('click', event => {
     const costs = event.target.closest('[data-costs]')?.dataset.costs

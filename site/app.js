@@ -1,8 +1,16 @@
 import { chartHTML, decadesHTML, figuresHTML, find, mixName, rankingHTML, readState, verdictHTML, writeState } from './view.js'
 
+import { sound, toggle } from './3d/sound.js'
+
 const $ = id => document.getElementById(id)
 const boxes = [...document.querySelectorAll('input[name=idea]')], calm = matchMedia('(prefers-reduced-motion: reduce)')
 let world = null, hero = null
+const ear = $('sound')
+if (globalThis.AudioContext) {
+  ear.hidden = false
+  ear.addEventListener('click', async () => ear.setAttribute('aria-pressed', await toggle()))
+  document.addEventListener('click', event => { if (event.target.closest('button,summary,a,.cost label,.exit') && !event.target.closest('#sound,#pull,[data-side]')) sound('tap') })
+}
 // Sections with their own script in parts/. Each works without 3D and may add a scene to the world.
 const parts = ['ride', 'guess', 'field']
 

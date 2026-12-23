@@ -2,6 +2,7 @@
 import { mixName } from '../view.js'
 import { deal, outcome, rounds } from './guess-logic.js'
 import { chart, inWords } from './guess-view.js'
+import { sound } from '../3d/sound.js'
 
 export function mount({ results, calm }) {
   const root = document.getElementById('guess'), ask = root.querySelector('.ask'), cards = root.querySelector('.cards'), act = root.querySelector('.act')
@@ -35,10 +36,11 @@ export function mount({ results, calm }) {
   // Long names go on two lines of the flag.
   const flag = r => { const all = mixName(r.ideas), cut = all.length > 18 ? all.lastIndexOf(' + ') : -1; return cut > 0 ? [all.slice(0, cut), all.slice(cut + 1)] : [all] }
   const play = () => { scene?.round(round(), at, flag(round()), round().exit ? 'with safety exit' : ''); wake() }
-  const tell = () => { state = 'told'; show(); focus(act, '.main') }
+  const tell = () => { state = 'told'; show(); sound(picked === round().real ? 'right' : 'wrong'); focus(act, '.main') }
   function pick(side) {
     if (state !== 'ask') return
     hold(); state = 'wait'; root.dataset.state = state; picked = side; const right = side === round().real; if (right) score++
+    sound('dice')
     if (scene) { scene.reveal(side, right, score, calm.matches); wake() } else tell()
   }
   const steps = {

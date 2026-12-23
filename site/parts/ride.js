@@ -1,5 +1,6 @@
 // The ride: one clock for the slider, the play button, dragging and the 3D scene.
 import { find, rideAt } from '../view.js'
+import { sound } from '../3d/sound.js'
 
 export function mount(page) {
   const $ = id => document.getElementById(id), root = $('ride'), slider = $('ride-time'), play = $('ride-play'), stage = root.querySelector('[data-stage]'), mark = $('ride-mark')
@@ -10,6 +11,7 @@ export function mount(page) {
 
   function show(i, force) {
     if (i === at && !force) return
+    if (at >= 0 && i !== at) sound('ride', { lead: line[i] })
     at = i; const now = rideAt(results, line, i)
     $('ride-year').textContent = now.year; $('ride-times').textContent = now.times; $('ride-times').className = now.side
     slider.value = i; slider.setAttribute('aria-valuetext', now.spoken); root.style.setProperty('--at', timeOf(i) / timeOf(last()))

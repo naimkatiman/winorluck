@@ -1,12 +1,12 @@
 // Shared pieces for every 3D scene: the studio light, colours, model loading and small helpers.
 import * as T from './three.js'
+import { clamp, mix } from './math.js'
 export { random } from './random.js'
+export { clamp, mix }
 
 export { T }
 export const colours = { sky: '#62bdec', night: '#0f2c47', ink: '#10223a', cream: '#fdfbf5', orange: '#ff6a13', brass: '#e9b44c', r: '#ff6a13', c: '#ffc53d', p: '#2f9e6e', q: '#7c8cf8' }
 
-export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
-export const mix = (a, b, t) => a + (b - a) * t
 export const smooth = t => { t = clamp(t); return t * t * (3 - 2 * t) }
 export const backOut = t => { t = clamp(t) - 1; return 1 + 2.2 * t ** 3 + 1.2 * t ** 2 }
 /** Moves a value towards its goal at a speed that does not depend on the frame rate. */
