@@ -12,5 +12,5 @@ const { chromium } = require(playwright), root = join(__dirname, '..')
   await page.setContent(`<style>${css} body{background:var(--sky);padding:52px 56px;display:grid;grid-template-columns:480px 1fr;gap:48px;height:630px}h1{font-size:55px;margin-top:34px}.plot{height:440px;margin-top:34px;margin-right:60px}.years{margin-right:60px}.end{font-size:32px;white-space:nowrap}</style><div><span class="brand" style="font-size:30px">${site.name}</span><h1>${headline}</h1></div><div>${view.chartHTML(results, view.start)}</div>`)
   await page.evaluate(() => document.fonts.ready)
   await page.screenshot({ path: join(root, 'site/og.png') })
-  await browser.close()
+  process.exit(0) // also ends the browser; closing it first can hang on Windows
 })()

@@ -1,10 +1,10 @@
-# StockWin
+# WinOrLuck
 
-**[Open the website](https://stockwin.m-naim.workers.dev)**
+**[Open the website](https://winorluck.m-naim.workers.dev)**
 
 **Which US stock strategies really beat the market, and which were just lucky?**
 
-StockWin tests 30 simple strategies on US stock returns since July 1963, after trading costs, and says plainly how each one did. Pick a mix on the website, or run it all yourself.
+WinOrLuck tests 30 simple strategies on US stock returns since July 1963, after trading costs, and says plainly how each one did. Pick a mix on the website, or run it all yourself.
 
 ## What it finds
 
@@ -56,6 +56,10 @@ npm run build    # writes the website to dist/
 
 Two mixes were fixed on 23 December 2026, in [`data/scoreboard.json`](data/scoreboard.json). Every month from January 2027 is scored against the market. A saved score is never changed.
 
+## How updates reach the website
+
+A GitHub job looks for new data twice a week. If every check passes, it saves the results in this repository. The website reads them from here and shows them within about an hour. If GitHub can't be reached or the file is damaged, visitors see the last copy that was published with the site.
+
 ## Data
 
 Returns come from the [Kenneth R. French Data Library](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html). It allows charts and statistics, but not sharing the data itself. So this repository holds results only, and each run downloads the files again. The library's authors have no part in this project.
@@ -63,7 +67,5 @@ Returns come from the [Kenneth R. French Data Library](https://mba.tuck.dartmout
 ## Not investment advice
 
 This project is for learning. Past results don't predict the future, and you can lose money in stocks.
-
-This project is not connected with stockwin.win.
 
 MIT licence. The fonts, Outfit and Inter, use the SIL Open Font License.

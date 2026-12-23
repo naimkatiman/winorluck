@@ -6,6 +6,9 @@ import { align, parseTable, unzip } from '../lib/french.js'
 import { costIn, costs, inMarket, mixes, run, strategyId } from '../lib/strategies.js'
 import { lead, luckTest, perYear, random, windows, worstDrop } from '../lib/stats.js'
 import { check, decadesOf, score, verdict } from '../lib/results.js'
+import worker, { createLatest } from '../worker/index.js'
+import { homePage } from '../lib/page.js'
+import { usable } from '../lib/usable.js'
 import * as view from '../site/view.js'
 
 const results = JSON.parse(await readFile(new URL('../data/results.json', import.meta.url), 'utf8'))
@@ -118,4 +121,45 @@ test('published results are complete, hold no raw data, and every choice can be 
   }
   assert.deepEqual(view.readState('?mix=zz&costs=<b>'), view.start)
   assert.ok(results.strategies[0].costs.real.line.length < 200)
+})
+
+test('only complete results are usable', () => {
+  assert.ok(usable(results, board))
+  const broken = change => { const r = structuredClone(results), b = structuredClone(board); change(r, b); return usable(r, b) }
+  assert.equal(broken(r => { r.strategies.pop() }), false)
+  assert.equal(broken(r => { r.strategies[2].costs.real.lead = '<script>' }), false)
+  assert.equal(broken(r => { r.strategies[2].costs.low.line[5] = null }), false)
+  assert.equal(broken(r => { r.decades[0] = '<b>' }), false)
+  assert.equal(broken(r => { r.strategies[0].costs.real.verdict = 'toString' }), false)
+  assert.equal(broken((r, b) => { b.rows = [{ month: 202701, rcp: 1 }] }), false)
+  assert.equal(broken((r, b) => { b.rows = [{ month: 202701, recorded: '2027-03-05', rcp: 1.2, rcpq: -0.4 }] }), true)
+  for (const x of [null, {}, [], 'text']) assert.equal(usable(x, board), false)
+})
+
+test('the website shows new results, and keeps the last good copy when something fails', async () => {
+  let time = 0, calls = 0, answer
+  const request = async url => { calls++; const x = answer(url); if (x instanceof Error) throw x; return new Response(typeof x === 'string' ? x : JSON.stringify(x), { status: x === '' ? 500 : 200 }) }
+  const newer = { ...results, through: 202611 }, serve = r => url => url.endsWith('results.json') ? r : board
+  const latest = createLatest(request, () => time)
+  answer = () => Error('offline'); assert.equal((await latest()).results.through, results.through)
+  assert.equal((await latest()).results.through, results.through); assert.equal(calls, 2, 'waits a minute before trying again')
+  time += 61_000; answer = serve(newer); assert.equal((await latest()).results.through, 202611)
+  for (const bad of [() => '', () => '<html>', serve({ ...newer, strategies: [] }), serve({ ...results, through: 202609 })]) {
+    time += 31 * 60_000; answer = bad; assert.equal((await latest()).results.through, 202611)
+  }
+  const page = homePage({ name: 'Test', url: 'https://example.com', repo: '' }, newer, board)
+  assert.match(page, /Data through November 2026/)
+})
+
+test('the scoreboard page reads well with scores', () => {
+  const rows = [{ month: 202701, recorded: '', rcp: 1.2, rcpq: -0.4 }, { month: 202702, recorded: '', rcp: -0.5, rcpq: -0.1 }]
+  const page = homePage({ name: 'Test', url: 'https://example.com', repo: '' }, results, { ...board, rows })
+  assert.match(page, /Ahead in 1 of 2 months/); assert.match(page, /Ahead in 0 of 2 months/); assert.match(page, /add up to \+0.7 points/)
+  assert.doesNotMatch(page, /undefined|NaN|No scores yet/)
+})
+
+test('other addresses go to the static files, and nothing can be sent', async () => {
+  const env = { ASSETS: { fetch: async () => new Response('asset') } }
+  assert.equal(await (await worker.fetch(new Request('https://x.test/style.css'), env)).text(), 'asset')
+  assert.equal((await worker.fetch(new Request('https://x.test/', { method: 'POST' }), env)).status, 405)
 })
