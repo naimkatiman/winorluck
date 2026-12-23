@@ -10,7 +10,8 @@ try {
   const response = await fetch('/results.json')
   if (!response.ok) throw Error(response.status)
   const results = await response.json()
-  let state = readState(location.search), open = true // open: the result has been shown
+  const able = !calm.matches && !!document.createElement('canvas').getContext('webgl2')
+  let state = readState(location.search), open = !able // open: the result has been shown
   const years = Math.floor((results.through - results.from) / 100), key = `<p class="key">Each marble is ${years} years of history, replayed with all the skill taken out. The flag is your strategy. <b>Marbles past the flag did just as well by luck.</b></p>`
   const result = () => find(results, state).costs[state.costs]
 
@@ -22,6 +23,7 @@ try {
   const show = () => {
     for (const box of boxes) box.checked = state.mix.includes(box.value)
     $('exit').checked = state.exit
+    if (state.exit || state.costs !== 'real') document.querySelector('.more').open = true
     for (const radio of document.querySelectorAll('input[name=costs]')) radio.checked = radio.value === state.costs
     $('chart').innerHTML = chartHTML(results, state)
     $('figures').innerHTML = figuresHTML(results, state)
@@ -55,7 +57,7 @@ try {
     return !!mix
   }
   const pull = () => {
-    if (hero && !calm.matches) { hero.play(); open = false; tell() } else { open = true; tell(); $('verdict').focus({ preventScroll: true }) }
+    if (hero && !calm.matches) { hero.play(); if (innerWidth < 901) $('stage').scrollIntoView({ behavior: 'smooth', block: 'center' }); open = false; tell() } else { open = true; tell(); $('verdict').focus({ preventScroll: true }) }
   }
 
   $('picker').addEventListener('change', event => {
@@ -72,13 +74,14 @@ try {
     $('verdict').focus({ preventScroll: true }) // the keyboard follows the screen
     $('try').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' })
   })
-  if (location.search) show()
+  if (location.search) show(); else tell()
+  $('menu').addEventListener('click', () => $('menu').matches(':popover-open') && $('menu').hidePopover())
   mounted = (await Promise.all(parts.map(name => import(`./parts/${name}.js`).then(m => ({ name, ...m.mount(page) })).catch(error => console.error(name, error))))).filter(Boolean)
   document.documentElement.dataset.ready = 'yes'
 
   // The 3D machine. Without it, everything above still works.
   try {
-    if (!document.createElement('canvas').getContext('webgl2')) throw Error('no WebGL 2')
+    if (!able && !calm.matches || !document.createElement('canvas').getContext('webgl2')) throw Error('no WebGL 2')
     await document.fonts.load('600 40px Outfit').catch(() => {})
     const [{ createWorld }, { machine }] = await Promise.all([import('./3d/world.js'), import('./3d/machine.js')])
     world = createWorld($('world'))
@@ -91,10 +94,9 @@ try {
       }
     })
     world.add('machine', hero); open = calm.matches; tell()
-    send('play'); await world.begin()
+    send('wait'); await world.begin()
     document.documentElement.classList.add('live')
     globalThis.winorluck = world
-    addEventListener('winorluck:empty', () => set({})) // used by scripts/pictures.cjs
     // Other scenes load one by one when the machine is quiet, or at once when the visitor gets near them.
     const quiet = async () => { do await new Promise(r => setTimeout(r, 400)); while (hero?.busy()) }
     const near = name => new Promise(r => { const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { o.disconnect(); r() } }, { rootMargin: '60% 0px' }); o.observe(document.querySelector(`[data-station="${name}"]`)) })

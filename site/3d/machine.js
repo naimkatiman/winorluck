@@ -1,8 +1,8 @@
-// The luck machine: tokens go in, the lever drops 250 marbles, the flag shows your strategy's real score.
-import { T, backOut, clamp, colours, ease, enamel, metal, mix, model, random, shadows, sign, smooth, spring } from './kit.js'
+// The luck machine: tokens go in, the lever drops 125 marbles from the globe, the flag shows your strategy's real score.
+import { T, backOut, clamp, colours, ease, enamel, metal, mix, model, pill, random, shadows, sign, smooth, spring } from './kit.js'
 import { bins, marbles, plan } from './luck.js'
 
-const left = -1.6, floor = 1.5, top = 4.6, cell = 3.2 / bins, plane = 0.14, size = 0.05, scale = 0.88
+const left = -1.6, floor = 1.5, top = 4.6, cell = 3.2 / bins, plane = 0.14, size = 0.06
 const dividerTop = 3.02, rows = 7, rowGap = 0.185, firstRow = 4.36
 const letters = ['r', 'c', 'p', 'q'], fall = 1.15, pour = 4.2
 const slotX = { r: -1.45, c: -0.75, p: -0.05, q: 0.65 }
@@ -20,13 +20,13 @@ export async function machine(on) {
     if (x > left + 0.03 && x < -left - 0.03) pegs.push([x, firstRow - r * rowGap])
   }
   const matrix = new T.Matrix4(), at = new T.Vector3(), turn = new T.Quaternion(), grow = new T.Vector3()
-  const pegMesh = new T.InstancedMesh(new T.LatheGeometry([[0.011, 0], [0.011, 0.17], [0.026, 0.185], [0.03, 0.2], [0.024, 0.216], [0, 0.224]].map(p => new T.Vector2(...p)), 14).rotateX(Math.PI / 2), metal('#ffe2a0', { roughness: 0.3 }), pegs.length)
+  const pegMesh = new T.InstancedMesh(new T.LatheGeometry([[0.02, 0], [0.02, 0.1], [0.034, 0.106], [0.037, 0.122], [0.033, 0.14], [0.02, 0.153], [0, 0.158]].map(p => new T.Vector2(...p)), 14).rotateX(Math.PI / 2), metal('#ffe2a0', { roughness: 0.3 }), pegs.length)
   pegs.forEach(([x, y], i) => pegMesh.setMatrixAt(i, matrix.makeTranslation(x, y, 0)))
   pegMesh.receiveShadow = true
   const wall = new T.InstancedMesh(new T.RoundedBoxGeometry(0.012, dividerTop - floor, 0.2, 2, 0.006), new T.MeshPhysicalMaterial({ color: '#cfe9f8', roughness: 0.12, transparent: true, opacity: 0.5 }), bins - 1)
   for (let i = 1; i < bins; i++) wall.setMatrixAt(i - 1, matrix.makeTranslation(left + i * cell, (dividerTop + floor) / 2, 0.12))
   wall.receiveShadow = true
-  const ball = new T.InstancedMesh(new T.SphereGeometry(size * scale, 20, 14), new T.MeshPhysicalMaterial({ roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.05 }), marbles)
+  const ball = new T.InstancedMesh(new T.SphereGeometry(size, 24, 16), new T.MeshPhysicalMaterial({ roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.03 }), marbles)
   ball.instanceMatrix.setUsage(T.DynamicDrawUsage); ball.frustumCulled = false; ball.castShadow = true
   const plain = new T.Color('#f7fbff'), hit = new T.Color(colours.orange), tint = new T.Color()
   board.add(pegMesh, wall, ball)
@@ -42,7 +42,8 @@ export async function machine(on) {
 
   const glass = new T.Mesh(new T.PlaneGeometry(3.2, 3.1), new T.MeshPhysicalMaterial({ color: '#ffffff', transparent: true, opacity: 0.07, roughness: 0.03, envMapIntensity: 1.6, depthWrite: false }))
   glass.position.set(0, 3.05, 0.31); glass.renderOrder = 3; board.add(glass)
-  const shine = sign(256, 256, c => { const g = c.createLinearGradient(0, 0, 256, 256); for (const [s, a] of [[0, 0.3], [0.2, 0.14], [0.201, 0], [0.3, 0], [0.301, 0.12], [0.36, 0.09], [0.361, 0], [1, 0]]) g.addColorStop(s, `rgba(255,255,255,${a})`); c.fillStyle = g; c.fillRect(0, 0, 256, 256) })
+  // One soft, curved reflection of the studio lamp in the upper left corner.
+  const shine = sign(512, 512, c => { c.beginPath(); c.moveTo(0, 0); c.lineTo(390, 0); c.quadraticCurveTo(120, 110, 0, 420); c.closePath(); const g = c.createLinearGradient(0, 0, 210, 210); g.addColorStop(0, 'rgba(255,255,255,.26)'); g.addColorStop(1, 'rgba(255,255,255,.05)'); c.fillStyle = g; c.fill() })
   shine.paint()
   const streak = new T.Mesh(glass.geometry, new T.MeshBasicMaterial({ map: shine.texture, transparent: true, depthWrite: false, toneMapped: false }))
   streak.position.copy(glass.position).setZ(0.315); streak.renderOrder = 4; board.add(streak)
@@ -51,15 +52,54 @@ export async function machine(on) {
   const words = sign(1300, 275, (c, w, h, big, small) => {
     c.fillStyle = colours.ink; c.fillRect(0, 0, w, h)
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'
-    let px = 128; do c.font = `600 ${px}px Outfit, sans-serif`; while (c.measureText(big).width > w - 110 && (px -= 4) > 40)
-    c.fillText(big, w / 2, small ? h * 0.4 : h * 0.53)
-    if (small) { c.fillStyle = '#ffd9bd'; px = 56; do c.font = `600 ${px}px Outfit, sans-serif`; while (c.measureText(small).width > w - 90 && (px -= 2) > 24); c.fillText(small, w / 2, h * 0.78) }
+    let px = 124; do c.font = `600 ${px}px Outfit, sans-serif`; while (c.measureText(big).width > w - 110 && (px -= 4) > 40)
+    c.fillText(big, w / 2, small ? h * 0.36 : h * 0.53)
+    if (small) { c.fillStyle = '#ffb27d'; px = 78; do c.font = `600 ${px}px Outfit, sans-serif`; while (c.measureText(small).width > w - 90 && (px -= 2) > 24); c.fillText(small, w / 2, h * 0.775) }
   })
   const screen = get(body, 'Screen')
   screen.material = new T.MeshBasicMaterial({ map: words.texture, toneMapped: false }); words.texture.flipY = false
   const lamps = []
   for (let i = 1; i <= 9; i++) get(body, `Lamp_${i}`)?.traverse(o => { if (o.isMesh && o.material.name.startsWith('Lamp')) lamps.push(o) })
   for (const lamp of lamps) lamp.material = new T.MeshStandardMaterial({ color: '#fff1d6', emissive: '#ffb45e', emissiveIntensity: 0.2, roughness: 0.3, side: T.DoubleSide })
+
+  // Each bulb throws warm light on the panel around it.
+  const halo = sign(128, 128, c => { const g = c.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,190,110,.95)'); g.addColorStop(0.25, 'rgba(255,150,60,.42)'); g.addColorStop(1, 'rgba(255,120,30,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128) })
+  halo.paint(); body.updateWorldMatrix(true, true)
+  const halos = lamps.map(lamp => { const m = new T.Mesh(new T.PlaneGeometry(0.62, 0.62), new T.MeshBasicMaterial({ map: halo.texture, transparent: true, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false })); lamp.getWorldPosition(m.position); m.position.z += 0.075; m.renderOrder = 5; group.add(m); return m })
+  const inner = new T.PointLight('#ffe0b8', 5, 4.2, 1.6); inner.position.set(0, 4.35, 1.15); group.add(inner)
+
+  // Where the machine touches the floor.
+  const dark = sign(512, 256, c => { c.filter = 'blur(20px)'; c.fillStyle = 'rgba(6,34,62,.62)'; c.beginPath(); c.roundRect(62, 62, 388, 132, 40); c.fill() })
+  dark.paint()
+  const contact = new T.Mesh(new T.PlaneGeometry(6.6, 3.7).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: dark.texture, transparent: true, depthWrite: false, toneMapped: false })); contact.position.set(0, 0.012, 0.2); contact.renderOrder = -1; group.add(contact)
+
+  // ---- the glass globe that holds the marbles
+  const centre = new T.Vector3(0, 6.2, 0.14), radius = 0.5, nest = [], packing = random(5), gap = size * 2.02
+  for (let l = 0; nest.length < 400 && l * gap * 0.82 < radius * 2; l++) {
+    const y = -radius + size * 1.25 + l * gap * 0.82, wide = Math.sqrt(Math.max(0, (radius - size * 1.15) ** 2 - y * y))
+    for (let i = -7; i <= 7; i++) for (let j = -7; j <= 7; j++) {
+      const x = (i + (j % 2 ? 0.5 : 0) + (l % 2 ? 0.25 : 0)) * gap, z = (j * 0.87 + (l % 2 ? 0.4 : 0)) * gap
+      if (Math.hypot(x, z) <= wide) nest.push([x + (packing() - 0.5) * 0.02, y + (packing() - 0.5) * 0.03 + Math.hypot(x, z) * 0.05, z + (packing() - 0.5) * 0.02])
+    }
+  }
+  nest.sort((a, b) => a[1] - b[1]); nest.length = Math.min(nest.length, marbles)
+  const stock = new T.InstancedMesh(new T.SphereGeometry(size, 16, 10), new T.MeshPhysicalMaterial({ roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.03 }), marbles)
+  // Deeper marbles get less light.
+  nest.forEach(([x, y, z], i) => stock.setColorAt(i, tint.set('#7fb4d8').lerp(plain, smooth((y + radius * 0.75) / radius) * 0.75 + 0.25 * clamp(z / radius + 0.5)))); stock.position.copy(centre); stock.castShadow = stock.receiveShadow = true; stock.frustumCulled = false
+  const globe = new T.Mesh(new T.SphereGeometry(radius, 48, 32), new T.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    vertexShader: 'varying vec3 n,v;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-p.xyz;gl_Position=projectionMatrix*p;}',
+    fragmentShader: 'varying vec3 n,v;void main(){vec3 a=normalize(n),b=normalize(v);float e=pow(1.-abs(dot(a,b)),2.6);float s=smoothstep(.93,.97,dot(a,normalize(vec3(-.55,.6,.62))));float w=smoothstep(.9,.94,dot(a,normalize(vec3(.72,.1,.6))))*.25;gl_FragColor=vec4(mix(vec3(.82,.94,1.),vec3(1.),s),clamp(.07+e*.75+s*.8+w,0.,1.));}'
+  })); globe.position.copy(centre); globe.renderOrder = 3
+  const cap = new T.Group(), lid = metal('#ffc766', { roughness: 0.2 })
+  cap.add(shadows(new T.Mesh(new T.LatheGeometry([[0, 0.1], [0.2, 0.095], [0.29, 0.05], [0.315, 0], [0.3, -0.03], [0.27, -0.03]].map(p => new T.Vector2(...p)), 40), lid)), shadows(new T.Mesh(new T.SphereGeometry(0.1, 24, 16).translate(0, 0.17, 0), enamel(colours.orange))))
+  cap.position.copy(centre).y += radius * 0.87; group.add(stock, globe, cap)
+
+  // ---- labels
+  const pick = pill(0.78, 0.23, '#fff', colours.ink); pick.paint('Your pick'); pick.mesh.position.set(0, 1.98, 0.02); board.add(pick.mesh)
+  const less = pill(1.02, 0.46), more = pill(1.02, 0.46, '#fff', '#d14a00'); board.add(less.mesh, more.mesh)
+  const tag = pill(0.86, 0.3); tag.paint('Pull me'); tag.mesh.material.depthTest = false; group.add(tag.mesh)
+  const tip = new T.Mesh(new T.ShapeGeometry(new T.Shape([[-0.09, 0], [0.09, 0], [0, -0.1]].map(p => new T.Vector2(...p)))), new T.MeshBasicMaterial({ color: '#fff', toneMapped: false })); tip.position.y = -0.14; tag.mesh.add(tip)
 
   // ---- things to press
   const lever = get(body, 'Lever'), exit = get(body, 'ExitSwitch'), knob = get(body, 'Knob')
@@ -83,7 +123,7 @@ export async function machine(on) {
   const prize = new T.Group(); prize.position.set(-2.75, 0, 1.0); group.add(prize)
 
   // ---- state
-  let state, result, balls = [], clock = -1, speed = 1, landed = 0, passed = 0, draining = 0, pulled = 0, pullSpeed = 0, held = null, flagX = [0, 0], zoneX = 1, exitTurn = [0, 0], knobTurn = [0, 0], prizeSize = [0, 0], prizeGoal = 0, shown = '', done = true, blink = 0
+  let state, result, balls = [], clock = -1, speed = 1, landed = 0, passed = 0, draining = 0, pulled = 0, pullSpeed = 0, held = null, flagX = [0, 0], exitTurn = [0, 0], knobTurn = [0, 0], prizeSize = [0, 0], prizeGoal = 0, shown = '', done = true, blink = 0, stored = 1, tried = false, drop = [0, 0], narrow = null
   const kick = (x, wide) => (x - 0.5) * wide
 
   function lay(p) {
@@ -98,8 +138,8 @@ export async function machine(on) {
         path.push([x + kick(next(), 0.03), firstRow - r * rowGap + size + 0.02])
       }
       path.push([goalX + kick(next(), 0.04), dividerTop + 0.02])
-      const row = Math.floor(n / 2), side = n % 2 ? 1 : -1, r0 = size * scale
-      return { ...m, start, path, x: goalX + side * (half - 0.009 - r0) * 0.98, y: floor + r0 + row * r0 * 1.92, z: plane + kick(next(), 0.035), spin: next() * 6 }
+      const side = n % 2 ? 1 : -1, off = half - 0.007 - size, step = Math.sqrt(4 * size * size - 4 * off * off)
+      return { ...m, start, path, x: goalX + side * off, y: floor + size + n * step, z: plane + kick(next(), 0.035), spin: next() * 6 }
     })
   }
 
@@ -117,16 +157,19 @@ export async function machine(on) {
   }
 
   function say(big, small = '') { if (shown !== big + small) { shown = big + small; words.paint(big, small) } }
-  const idle = () => say('Skill or luck?', 'Pull the lever to find out')
+  const idle = () => say('Skill or luck?', 'Pull the lever')
   function finish() {
     done = true
     say({ won: 'It passed!', unproven: 'Unproven lately', luck: 'Could be luck', behind: 'Behind the market' }[result.verdict], result.verdict === 'behind' ? 'Doing nothing made more money' : `Luck did as well ${result.chance < 0.01 ? 'less than 1' : Math.round(result.chance * 100)}% of the time`)
     prize.clear(); prize.add(shadows(prizes[result.verdict].clone())); prize.children[0].position.set(0, 0, 0); prizeGoal = 1
+    const p = clamp(result.chance), text = p < 0.01 ? '<1%' : `${Math.round(p * 100)}%`
+    less.paint(p < 0.01 ? '>99%' : `${100 - Math.round(p * 100)}%`, 'did worse'); more.paint(text, 'did as well')
+    less.mesh.userData.on = Math.round(p * 100) < 100; more.mesh.userData.on = true
     on.done?.()
   }
 
   const api = {
-    group, hot, view: { look: [-0.12, 2.95, 0.2], tall: 7.1, wide: 6.6, yaw: 0.2, pitch: 0.13 },
+    group, hot, view: { look: [-0.12, 3.24, 0.2], tall: 7.4, wide: 6.6, yaw: 0.2, pitch: 0.13 },
     press({ action }) { if (!action.lever) on.press(action) },
     over(hit) { const letter = hit?.action.token; for (const t of tokens) t.lift = t.letter === letter ? 1 : 0 },
     drag(phase, { action }, { dy, tap }) {
@@ -138,16 +181,18 @@ export async function machine(on) {
     set(next, luck, r, how) {
       result = r; state = { ...next, plan: plan(luck, r.score, r.chance) }
       for (const t of tokens) t.goal = next.mix.includes(t.letter) ? 1 : 0
-      if (how === 'still') { for (const t of tokens) t.t = t.goal; lay(state.plan); clock = 1e3; landed = -1; finish(); flagX = [state.plan.flag, 0]; prizeSize = [1, 0]; return }
+      if (how === 'still') { for (const t of tokens) t.t = t.goal; lay(state.plan); clock = 1e3; landed = -1; stored = 0; tried = true; finish(); flagX = [state.plan.flag, 0]; drop = [1, 0]; prizeSize = [1, 0]; return }
       prizeGoal = 0
       if (how === 'play') return api.play()
       if (clock > 0) draining = 1e-3
       done = true; idle()
     },
-    play(quick) { lay(state.plan); draining = 0; clock = 0; speed = quick ? 1.6 : 1; landed = passed = 0; done = false; prizeGoal = 0; pullSpeed = Math.max(pullSpeed, 9) },
-    update(dt, time, { real }) {
+    play(quick) { tried = true; lay(state.plan); draining = 0; clock = 0; speed = quick ? 1.6 : 1; landed = passed = 0; done = false; prizeGoal = 0; pullSpeed = Math.max(pullSpeed, 9) },
+    update(dt, time, { real, still }) {
+      if (narrow !== innerWidth < 901) { narrow = innerWidth < 901; api.view.wide = narrow ? 5.5 : 6.6; api.view.look[0] = narrow ? 0.12 : -0.12; prize.position.set(narrow ? -2.05 : -2.75, 0, narrow ? 2 : 1) }
       // lever
-      if (held !== null) { pulled = ease(pulled, held, 24, dt); pullSpeed = 0 } else [pulled, pullSpeed] = spring(pulled, pullSpeed, 0, dt, 130, 11)
+      if (held !== null) { pulled = ease(pulled, held, 24, dt); pullSpeed = 0 } else [pulled, pullSpeed] = spring(pulled, pullSpeed, !tried && !still && time % 3.2 > 2.95 ? 0.42 : 0, dt, 130, 11)
+      tag.mesh.visible = !tried; tag.mesh.position.set(2.4, 4.62 + (still ? 0 : Math.sin(time * 2.6) * 0.045), 0.34)
       lever.quaternion.copy(rest.lever).multiply(turn.setFromAxisAngle(xAxis, clamp(pulled, -0.12, 1.1)))
       exitTurn = spring(...exitTurn, state.exit ? 1 : 0, dt, 260, 18); exit.quaternion.copy(rest.exit).multiply(turn.setFromAxisAngle(xAxis, exitTurn[0] * 0.9 - 0.45))
       knobTurn = spring(...knobTurn, { real: 0, modern: 1, low: 2 }[state.costs], dt, 200, 17); knob.quaternion.copy(rest.knob).multiply(turn.setFromAxisAngle(yAxis, 1.1 - knobTurn[0] * 1.1))
@@ -166,6 +211,20 @@ export async function machine(on) {
       flag.position.x = left + clamp(flagX[0], 0.06, bins - 0.06) * cell; flag.rotation.y = Math.sin(time * 1.7) * 0.12
       if (flag.children[0]) flag.children[0].scale.x = flagX[0] > bins * 0.8 ? -1 : 1
       zone.position.x = flag.position.x; zone.scale.x = -left - flag.position.x
+      pick.mesh.position.set(clamp(flag.position.x, left + 0.4, -left - 0.4), 3.5, 0.33)
+      drop = spring(...drop, done && clock >= 0 && !draining ? 1 : 0, dt, 90, 11)
+      const y = 4.28 + (1 - drop[0]) * 0.8, side = (a, b) => clamp((a + b) / 2, left + 0.57, -left - 0.57); let lx = side(left, flag.position.x), rx = side(flag.position.x, -left)
+      if (less.mesh.userData.on && rx - lx < 1.08) { if (flag.position.x > 0) lx = rx - 1.08; else rx = lx + 1.08 }
+      less.mesh.position.set(lx, y, 0.33); more.mesh.position.set(rx, y, 0.33); less.mesh.visible = drop[0] > 0.02 && !!less.mesh.userData.on; more.mesh.visible = drop[0] > 0.02
+      less.mesh.material.opacity = more.mesh.material.opacity = clamp(drop[0])
+
+      // the globe: full before the pull, emptier with every marble that leaves
+      let gone = 0; if (clock >= 0 && !draining) for (const b of balls) if (clock > b.start) gone++
+      stored = clock >= 0 && !draining ? 1 - gone / marbles : Math.min(1, stored + real / 0.9)
+      const count = Math.round(stored * marbles), stir = !done && gone < marbles ? 0.012 : 0
+      stock.count = count; stock.visible = count > 0
+      for (let i = 0; i < count; i++) { const [x, h, z] = nest[i]; stock.setMatrixAt(i, matrix.makeTranslation(x + Math.sin(time * 31 + i * 2.1) * stir, h + Math.cos(time * 37 + i * 1.7) * stir, z)) }
+      stock.instanceMatrix.needsUpdate = true
 
       // marbles
       if (clock >= 0) {
@@ -190,7 +249,7 @@ export async function machine(on) {
       prizeSize = spring(...prizeSize, prizeGoal, dt, 190, 13); const s = Math.max(0.0001, prizeSize[0]); prize.scale.setScalar(s * 1.25); prize.visible = s > 0.01
       prize.rotation.y = 0.35 + Math.sin(time * 0.8) * 0.12
       blink += dt * (done ? 1.4 : 9)
-      lamps.forEach((lamp, i) => { lamp.material.emissiveIntensity = (done ? 0.7 + 0.5 * Math.sin(blink + i * 0.7) : (Math.floor(blink) + i) % 3 ? 0.25 : 2.6) })
+      lamps.forEach((lamp, i) => { lamp.material.emissiveIntensity = (done ? 0.7 + 0.5 * Math.sin(blink + i * 0.7) : (Math.floor(blink) + i) % 3 ? 0.25 : 2.6); if (halos[i]) halos[i].material.opacity = clamp(lamp.material.emissiveIntensity * 0.45) })
     },
     busy: () => !done || draining > 0
   }

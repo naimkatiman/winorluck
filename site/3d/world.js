@@ -1,6 +1,6 @@
 // One canvas behind the page. Each 3D scene ("station") is drawn only inside its own section of the page,
 // and only while that section is on screen. The page works without any of this.
-import { T, clamp, ease, studio } from './kit.js'
+import { T, clamp, ease, metals, studio } from './kit.js'
 
 /**
  * A station is { group, hot?, view, update(dt, time), press?(action), hold?(...), over?(action), busy?() }.
@@ -12,26 +12,27 @@ export function createWorld(canvas) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
   renderer.toneMapping = T.NeutralToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.setClearAlpha(0)
   renderer.info.autoReset = false
-  let room = studio(renderer, dark.matches), width = 0, height = 0, dirty = 4, last = 0, time = 0, frame = 0, calls = 0, triangles = 0
+  let room = studio(renderer, dark.matches), warmRoom = studio(renderer, dark.matches, true), width = 0, height = 0, dirty = 4, last = 0, time = 0, frame = 0, calls = 0, triangles = 0
   const stations = new Map(), drift = { x: 0, y: 0, gx: 0, gy: 0 }, look = new T.Vector3()
 
   function light(s) {
     const night = dark.matches
     s.scene.environment = room; s.scene.environmentIntensity = night ? 1 : 0.92
-    s.sun.intensity = night ? 0.9 : 2.5; s.fill.intensity = night ? 0.15 : 0.3
+    s.sun.intensity = night ? 0.9 : 2.5; s.fill.intensity = night ? 0.15 : 0.3; s.rim.intensity = night ? 1.1 : 1.3
+    for (const m of metals) m.envMap = warmRoom
     s.ground.material.color.set(night ? '#020a14' : '#0b3f66'); s.ground.material.opacity = night ? 0.55 : 0.34
     s.night?.(night)
   }
-  dark.addEventListener('change', () => { room.dispose(); room = studio(renderer, dark.matches); for (const s of stations.values()) light(s); dirty = 4 })
+  dark.addEventListener('change', () => { room.dispose(); warmRoom.dispose(); room = studio(renderer, dark.matches); warmRoom = studio(renderer, dark.matches, true); for (const s of stations.values()) light(s); dirty = 4 })
 
   function add(name, station) {
     const scene = new T.Scene(), camera = new T.PerspectiveCamera(station.view.fov ?? 24, 1, 0.5, 120), { look: [x, y, z], tall, wide } = station.view, reach = Math.max(tall, wide) * 0.85
-    const sun = new T.DirectionalLight('#fff3df', 2.5), fill = new T.HemisphereLight('#dff3ff', '#5aa9d6', 0.3)
-    sun.position.set(x - 5, y + 9, z + 8.5); sun.target.position.set(x, y - 1, z); sun.castShadow = true
-    sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 0.5, far: 40 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; sun.shadow.radius = 5
+    const sun = new T.DirectionalLight('#fff3df', 2.5), fill = new T.HemisphereLight('#dff3ff', '#5aa9d6', 0.3), rim = new T.DirectionalLight('#ffd2a1', 1.3)
+    sun.position.set(x - 4, y + 10, z + 7.5); rim.position.set(x + 7, y + 4, z - 5); rim.target.position.set(x, y, z); sun.target.position.set(x, y - 1, z); sun.castShadow = true
+    sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 0.5, far: 40 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; sun.shadow.radius = 7
     const ground = new T.Mesh(new T.PlaneGeometry(120, 120).rotateX(-Math.PI / 2), new T.ShadowMaterial()); ground.receiveShadow = true
-    scene.add(sun, sun.target, fill, ground, station.group)
-    const s = Object.assign(station, { name, scene, camera, sun, fill, ground, section: document.querySelector(`[data-station="${name}"]`), stage: document.querySelector(`[data-stage="${name}"]`) })
+    scene.add(sun, sun.target, rim, rim.target, fill, ground, station.group)
+    const s = Object.assign(station, { name, scene, camera, sun, rim, fill, ground, section: document.querySelector(`[data-station="${name}"]`), stage: document.querySelector(`[data-stage="${name}"]`) })
     stations.set(name, s); light(s); dirty = 4
     if (frame) { s.cold = true; warm(s) }
     return s

@@ -1,8 +1,8 @@
 // Where every marble goes. No drawing here, so that tests can check it.
-// 250 marbles stand for the 10,000 replays of the luck test, 40 each. A marble's place is how good luck's best result looked.
+// 125 marbles stand for the 10,000 replays of the luck test, 80 each. A marble's place is how good luck's best result looked.
 import { random } from './random.js'
 
-export const marbles = 250, bins = 16, binWidth = 0.25
+export const marbles = 125, bins = 16, binWidth = 0.25
 
 /** Shares `total` between the parts as evenly as whole numbers allow. */
 export function shares(parts, total) {
