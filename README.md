@@ -1,5 +1,7 @@
 # StockWin
 
+**[Open the website](https://stockwin.m-naim.workers.dev)**
+
 **Which US stock strategies really beat the market, and which were just lucky?**
 
 StockWin tests 30 simple strategies on US stock returns since July 1963, after trading costs, and says plainly how each one did. Pick a mix on the website, or run it all yourself.
@@ -61,5 +63,7 @@ Returns come from the [Kenneth R. French Data Library](https://mba.tuck.dartmout
 ## Not investment advice
 
 This project is for learning. Past results don't predict the future, and you can lose money in stocks.
+
+This project is not connected with stockwin.win.
 
 MIT licence. The fonts, Outfit and Inter, use the SIL Open Font License.

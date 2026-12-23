@@ -67,7 +67,7 @@ const page = `${head(`${site.name}: which stock strategies really beat the marke
 <h3>Where the data comes from</h3><p>The returns come from the <a href="https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html">Kenneth R. French Data Library</a>, which includes companies that later failed. It is updated about once a month and runs one to two months behind. This site publishes statistics and charts only. The library’s authors have no part in this site.</p>
 <p>You can check every step in <a href="${site.repo}">the code</a>.</p></div></div></section>
 
-<footer class="band"><p>For learning only. This is not investment advice and not an offer to buy or sell anything. You can lose money in stocks.</p><p>Data through ${through}</p></footer>
+<footer class="band"><p>For learning only. This is not investment advice and not an offer to buy or sell anything. You can lose money in stocks. This project is not connected with stockwin.win.</p><p>Data through ${through}</p></footer>
 </body></html>
 `
 const lost = `${head(`Page not found | ${site.name}`, summary, '/')}<meta name="robots" content="noindex"></head><body><section class="band sky" style="min-height:100vh"><header><a class="brand" href="/">${site.name}</a></header><div class="intro"><h1>This page doesn’t exist.</h1><p><a href="/">See the 30 strategies</a></p></div></section></body></html>\n`
