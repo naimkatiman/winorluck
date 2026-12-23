@@ -90,3 +90,11 @@ export function rankingHTML(results, s, exit) {
     return `<li><button type="button" data-id="${id}" aria-pressed="${on}"><span class="n">${mixName(mix)}${exit ? '<span class="hide">, with safety exit</span>' : ''}</span><span class="t"><i class="v-${r.verdict}" style="width:${w}%;${r.lead < 0 ? 'right' : 'left'}:50%"></i></span><b>${signed(r.lead)}</b><em>${labels[r.verdict]}</em></button></li>`
   }).join('')
 }
+
+
+/** One point of the ride: the year, and how many times the market's money you had. */
+export function rideAt(results, line, i) {
+  const last = i >= line.length - 1, month = last ? results.through : (year(results.from) + Math.floor(i / 2)) * 100 + (i % 2 ? 12 : i ? 6 : results.from % 100)
+  const x = 2 ** line[i], times = `${x >= 0.995 ? x.toFixed(1) : x.toFixed(2)}×`
+  return { year: year(month), times, side: line[i] < -0.005 ? 'behind' : line[i] > 0.005 ? 'ahead' : 'even', spoken: `${i ? 'End of ' : ''}${monthName(month)}: ${times.slice(0, -1)} times the market’s money` }
+}

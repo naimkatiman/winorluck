@@ -33,7 +33,20 @@ export function createWorld(canvas) {
     scene.add(sun, sun.target, fill, ground, station.group)
     const s = Object.assign(station, { name, scene, camera, sun, fill, ground, section: document.querySelector(`[data-station="${name}"]`), stage: document.querySelector(`[data-stage="${name}"]`) })
     stations.set(name, s); light(s); dirty = 4
+    if (frame) { s.cold = true; warm(s) }
     return s
+  }
+
+  /** Prepares a scene that joins later, hidden parts too, so that scrolling to it doesn't freeze. */
+  async function warm(s) {
+    const hidden = []; s.group.traverse(o => { if (!o.visible) { hidden.push(o); o.visible = true } })
+    aim(s); const ready = renderer.compileAsync(s.scene, s.camera).catch(() => {})
+    for (const o of hidden) o.visible = false
+    await ready
+    for (const o of hidden) o.visible = true
+    renderer.setScissorTest(true); renderer.setScissor(0, 0, 1, 1); renderer.render(s.scene, s.camera)
+    for (const o of hidden) o.visible = false
+    s.cold = false; dirty = 4
   }
 
   function resize() {
@@ -96,7 +109,7 @@ export function createWorld(canvas) {
     // `real` keeps shows on time on slow devices; `dt` keeps springs steady.
     const real = Math.min(0.4, (now - last) / 1000 || 0.016), dt = Math.min(0.05, real); last = now
     if (document.hidden) return
-    const seen = [...stations.values()].map(s => [s, s.section.getBoundingClientRect()]).filter(([, b]) => b.bottom > 0 && b.top < height)
+    const seen = [...stations.values()].map(s => [s, s.section.getBoundingClientRect()]).filter(([s, b]) => !s.cold && b.bottom > 20 && b.top < height - 4)
     if (still.matches && dirty <= 0 && !seen.some(([s]) => s.busy?.())) return
     dirty--; if (!still.matches) time += dt
     drift.x = ease(drift.x, still.matches ? 0 : drift.gx, 5, dt); drift.y = ease(drift.y, still.matches ? 0 : drift.gy, 5, dt)

@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id)
 const boxes = [...document.querySelectorAll('input[name=idea]')], calm = matchMedia('(prefers-reduced-motion: reduce)')
 let world = null, hero = null
 // Sections with their own script in parts/. Each works without 3D and may add a scene to the world.
-const parts = []
+const parts = ['ride']
 
 try {
   const response = await fetch('/results.json')
@@ -97,7 +97,7 @@ try {
     addEventListener('winorluck:empty', () => set({})) // used by scripts/pictures.cjs
     // Other scenes load after the first one, so that it starts fast.
     for (const part of mounted) try { await part.scene?.(world) } catch (error) { console.warn('A scene is off:', error.message) }
-  } catch (error) { console.warn('3D is off:', error.message); world = hero = null; open = true; tell() }
+  } catch (error) { console.warn('3D is off:', error.message); world = hero = null; open = true; tell(); for (const part of mounted) part.off?.() }
 } catch (error) {
   console.error(error)
   $('hint').textContent = 'The other strategies could not be loaded. Please refresh the page.'
