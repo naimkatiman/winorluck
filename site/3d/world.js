@@ -17,8 +17,8 @@ export function createWorld(canvas) {
 
   function light(s) {
     const night = dark.matches
-    s.scene.environment = room; s.scene.environmentIntensity = night ? 1 : 0.92
-    s.sun.intensity = night ? 0.9 : 2.5; s.fill.intensity = night ? 0.15 : 0.3; s.rim.intensity = night ? 1.1 : 1.3
+    s.scene.environment = room; s.scene.environmentIntensity = night ? 0.95 : 0.74
+    s.sun.intensity = night ? 1.1 : 2.75; s.fill.intensity = night ? 0.1 : 0.12; s.rim.intensity = night ? 1.1 : 1.3
     for (const m of metals) m.envMap = warmRoom
     s.ground.material.color.set(night ? '#020a14' : '#0b3f66'); s.ground.material.opacity = night ? 0.55 : 0.34
     s.night?.(night)
@@ -30,7 +30,7 @@ export function createWorld(canvas) {
     const sun = new T.DirectionalLight('#fff3df', 2.5), fill = new T.HemisphereLight('#dff3ff', '#5aa9d6', 0.3), rim = new T.DirectionalLight('#ffd2a1', 1.3)
     sun.position.set(x - 4, y + 10, z + 7.5); rim.position.set(x + 7, y + 4, z - 5); rim.target.position.set(x, y, z); sun.target.position.set(x, y - 1, z); sun.castShadow = true
     sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 0.5, far: 40 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; sun.shadow.radius = 7
-    const ground = new T.Mesh(new T.PlaneGeometry(120, 120).rotateX(-Math.PI / 2), new T.ShadowMaterial()); ground.receiveShadow = true
+    const ground = new T.Mesh(new T.PlaneGeometry(120, 120).rotateX(-Math.PI / 2), new T.ShadowMaterial()); ground.receiveShadow = true; ground.visible = station.floor !== false // a station can bring its own floor shadow
     scene.add(sun, sun.target, rim, rim.target, fill, ground, station.group)
     const s = Object.assign(station, { name, scene, camera, sun, rim, fill, ground, section: document.querySelector(`[data-station="${name}"]`), stage: document.querySelector(`[data-stage="${name}"]`) })
     stations.set(name, s); light(s); dirty = 4

@@ -36,8 +36,8 @@ export function studio(renderer, night, warm) {
     vertexShader: 'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: 'uniform vec3 up,mid,down;varying vec3 p;void main(){gl_FragColor=vec4(p.y>0.?mix(mid,up,smoothstep(0.,.8,p.y)):mix(mid,down,smoothstep(0.,.5,-p.y)),1.);}'
   })))
-  glow(9, 6, 7 * k, '#fff4e4', [-8, 9, 8])       // key, upper left
-  glow(3, 11, 4.5 * k, '#ffffff', [10, 4, 5])    // tall strip, right
+  glow(8, 5, 13 * k, '#fff4e4', [-8, 9, 8])      // key, upper left
+  glow(1.6, 11, 9 * k, '#ffffff', [10, 4, 5])    // tall strip, right
   glow(14, 2.5, 3 * k, '#ffffff', [0, 12, -4])   // top strip
   glow(2.2, 8, 3 * k, '#ffffff', [-11, 3, -2])   // edge light, left
   if (warm) for (const [w, h, at] of [[2.6, 14, [-3.5, 3, 9]], [2.2, 14, [6, 3, 8.5]], [20, 1.6, [0, 4.6, 10]], [3, 12, [-12, 4, 3]]]) glow(w, h, 0.02, '#1a1410', at)

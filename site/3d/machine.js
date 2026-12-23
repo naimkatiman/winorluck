@@ -50,8 +50,15 @@ export async function machine(on) {
   streak.position.copy(glass.position).setZ(0.315); streak.renderOrder = 4; board.add(streak)
 
   // ---- the sign
-  const words = sign(1300, 275, (c, w, h, big, small) => {
+  const words = sign(1300, 275, (c, w, h, big, small, number) => {
     c.fillStyle = colours.ink; c.fillRect(0, 0, w, h)
+    if (number) { // one huge number, then what it means
+      c.textBaseline = 'middle'; c.textAlign = 'left'; c.font = '600 232px Outfit, sans-serif'; const wide = c.measureText(number).width, room = w - wide - 150
+      let px = 100; do c.font = `600 ${px}px Outfit, sans-serif`; while (Math.max(c.measureText(big).width, c.measureText(small).width * 0.74) > room && (px -= 2) > 40)
+      const words = Math.max(c.measureText(big).width, 0), from = (w - wide - 44 - Math.max(words, c.measureText(small).width * 0.74)) / 2
+      c.fillStyle = '#fff'; c.fillText(big, from + wide + 44, h * 0.35); c.font = `600 ${px * 0.74}px Outfit, sans-serif`; c.fillStyle = '#ffc49a'; c.fillText(small, from + wide + 44, h * 0.7)
+      c.font = '600 232px Outfit, sans-serif'; c.fillStyle = '#ff8a3c'; return c.fillText(number, from, h * 0.55)
+    }
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'
     let px = 124; do c.font = `600 ${px}px Outfit, sans-serif`; while (c.measureText(big).width > w - 110 && (px -= 4) > 40)
     c.fillText(big, w / 2, small ? h * 0.36 : h * 0.53)
@@ -66,13 +73,19 @@ export async function machine(on) {
   // Each bulb throws warm light on the panel around it.
   const halo = sign(128, 128, c => { const g = c.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,190,110,.95)'); g.addColorStop(0.25, 'rgba(255,150,60,.42)'); g.addColorStop(1, 'rgba(255,120,30,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128) })
   halo.paint(); body.updateWorldMatrix(true, true)
+  const mood = new T.Color('#ffb45e'), calmLamp = new T.Color('#ffb45e')
   const halos = lamps.map(lamp => { const m = new T.Mesh(new T.PlaneGeometry(0.62, 0.62), new T.MeshBasicMaterial({ map: halo.texture, transparent: true, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false })); lamp.getWorldPosition(m.position); m.position.z += 0.075; m.renderOrder = 5; group.add(m); return m })
   const inner = new T.PointLight('#ffe0b8', 5, 4.2, 1.6); inner.position.set(0, 4.35, 1.15); group.add(inner)
 
   // Where the machine touches the floor.
-  const dark = sign(512, 256, c => { c.filter = 'blur(20px)'; c.fillStyle = 'rgba(6,34,62,.62)'; c.beginPath(); c.roundRect(62, 62, 388, 132, 40); c.fill() })
-  dark.paint()
-  const contact = new T.Mesh(new T.PlaneGeometry(6.6, 3.7).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: dark.texture, transparent: true, depthWrite: false, toneMapped: false })); contact.position.set(0, 0.012, 0.2); contact.renderOrder = -1; group.add(contact)
+  // The soft shadow of a big studio lamp, calculated in Blender. Small things get a blot that follows them.
+  const picture = new Image(); picture.src = '/3d/floor.webp'; await picture.decode()
+  const floorMap = new T.CanvasTexture(picture)
+  const contact = new T.Mesh(new T.PlaneGeometry(12, 9).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#08365c', alphaMap: floorMap, opacity: 0.72, transparent: true, depthWrite: false, toneMapped: false })); contact.position.set(1.2, 0.012, -0.6);
+  const blot = sign(128, 128, c => { const g = c.createRadialGradient(64, 64, 4, 64, 64, 64); g.addColorStop(0, 'rgba(5,36,66,.7)'); g.addColorStop(0.4, 'rgba(5,36,66,.34)'); g.addColorStop(1, 'rgba(5,36,66,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128) })
+  blot.paint()
+  const under = (w, d) => { const m = new T.Mesh(new T.PlaneGeometry(w, d).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: blot.texture, transparent: true, depthWrite: false, toneMapped: false })); m.position.y = 0.016; m.renderOrder = -1; group.add(m); return m }
+  contact.renderOrder = -1; group.add(contact)
 
   // ---- the glass globe that holds the marbles
   const centre = new T.Vector3(0, 6.2, 0.14), radius = 0.5, nest = [], packing = random(5), gap = size * 2.02
@@ -98,7 +111,7 @@ export async function machine(on) {
 
   // ---- labels
   const pick = pill(0.78, 0.23, '#fff', colours.ink); pick.paint('Your pick'); pick.mesh.position.set(0, 1.98, 0.02); board.add(pick.mesh)
-  const less = pill(1.02, 0.46), more = pill(1.02, 0.46, '#fff', '#d14a00'); board.add(less.mesh, more.mesh)
+  const less = pill(1.16, 0.24), more = pill(1.24, 0.24, '#fff', '#d14a00'); board.add(less.mesh, more.mesh)
   const tag = pill(0.86, 0.3); tag.paint('Pull me'); tag.mesh.material.depthTest = false; group.add(tag.mesh)
   const tip = new T.Mesh(new T.ShapeGeometry(new T.Shape([[-0.09, 0], [0.09, 0], [0, -0.1]].map(p => new T.Vector2(...p)))), new T.MeshBasicMaterial({ color: '#fff', toneMapped: false })); tip.position.y = -0.14; tag.mesh.add(tip)
 
@@ -117,11 +130,12 @@ export async function machine(on) {
     body.updateWorldMatrix(true, true)
     const home = { at: slot.getWorldPosition(new T.Vector3()), turn: slot.getWorldQuaternion(new T.Quaternion()) }
     const out = { at: new T.Vector3(-1.2 + i * 0.78, 0.2, 1.62 + (i % 2) * 0.1), turn: new T.Quaternion().setFromEuler(new T.Euler(0.95, (i - 1.5) * -0.12, (i % 2 ? 0.16 : -0.12), 'YXZ')) }
-    return { letter, object, home, out, t: 0, goal: 0, lift: 0 }
+    return { letter, object, home, out, t: 0, goal: 0, lift: 0, shade: under(1.15, 0.62) }
   })
 
   const prizes = { won: get(props, 'Trophy'), unproven: get(props, 'Clover'), luck: get(props, 'Clover'), behind: get(props, 'Snail') }
   const prize = new T.Group(); prize.position.set(-2.75, 0, 1.0); group.add(prize)
+  const prizeShade = under(1.7, 1.05)
 
   // ---- state
   let state, result, balls = [], clock = -1, speed = 1, landed = 0, passed = 0, draining = 0, pulled = 0, pullSpeed = 0, held = null, flagX = [0, 0], exitTurn = [0, 0], knobTurn = [0, 0], prizeSize = [0, 0], prizeGoal = 0, shown = '', done = true, blink = 0, stored = 1, tried = false, drop = [0, 0], narrow = null
@@ -157,20 +171,21 @@ export async function machine(on) {
     return at.set(b.x, b.y + (u < 1 ? 0.045 * 4 * u * (1 - u) : 0), b.z)
   }
 
-  function say(big, small = '') { if (shown !== big + small) { shown = big + small; words.paint(big, small) } }
+  function say(big, small = '', number) { if (shown !== big + small) { shown = big + small; words.paint(big, small, number) } }
   const idle = () => say('Skill or luck?', 'Pull the lever')
   function finish() {
     done = true
-    say({ won: 'It passed!', unproven: 'Unproven lately', luck: 'Could be luck', behind: 'Behind the market' }[result.verdict], result.verdict === 'behind' ? 'Doing nothing made more money' : `Luck did as well ${result.chance < 0.01 ? 'less than 1' : Math.round(result.chance * 100)}% of the time`)
     prize.clear(); prize.add(shadows(prizes[result.verdict].clone())); prize.children[0].position.set(0, 0, 0); prizeGoal = 1
     const p = clamp(result.chance), text = p < 0.01 ? '<1%' : `${Math.round(p * 100)}%`
-    less.paint(p < 0.01 ? '>99%' : `${100 - Math.round(p * 100)}%`, 'did worse'); more.paint(text, 'did as well')
+    if (result.verdict === 'behind') say('Behind the market', 'Doing nothing made more money'); else say({ won: 'It passed!', unproven: 'Unproven lately', luck: 'Could be luck' }[result.verdict], 'Luck did as well this often', text)
+    less.paint('Luck did worse'); more.paint('Luck did as well')
+    mood.set({ won: '#ffd34d', unproven: '#ffa63d', luck: '#ff8a3c', behind: '#7fb4ff' }[result.verdict])
     less.mesh.userData.on = Math.round(p * 100) < 100; more.mesh.userData.on = true
     on.done?.()
   }
 
   const api = {
-    group, hot, view: { look: [-0.12, 3.24, 0.2], tall: 7.4, wide: 6.6, yaw: 0.2, pitch: 0.13 },
+    group, hot, floor: false, night(yes) { contact.material.color.set(yes ? '#01060d' : '#08365c'); contact.material.opacity = yes ? 0.8 : 0.72 }, view: { look: [-0.12, 3.24, 0.2], tall: 7.4, wide: 6.6, yaw: 0.2, pitch: 0.13 },
     press({ action }) { if (!action.lever) on.press(action) },
     over(hit) { const letter = hit?.action.token; for (const t of tokens) t.lift = t.letter === letter ? 1 : 0 },
     drag(phase, { action }, { dy, tap }) {
@@ -205,6 +220,7 @@ export async function machine(on) {
         const k = smooth(t.t), hop = Math.sin(Math.PI * k) * 1.1
         t.object.position.lerpVectors(t.out.at, t.home.at, k); t.object.position.y += hop + (t.up = ease(t.up ?? 0, t.lift, 14, dt)) * 0.09
         t.object.quaternion.slerpQuaternions(t.out.turn, t.home.turn, k)
+        t.shade.position.set(t.object.position.x + 0.07, 0.016, t.object.position.z - 0.06); t.shade.material.opacity = 1 - k; t.shade.visible = k < 0.9
         if (k > 0 && k < 1) t.object.quaternion.multiply(turn.setFromAxisAngle(xAxis, k * Math.PI * 2))
       }
 
@@ -215,8 +231,8 @@ export async function machine(on) {
       zone.position.x = flag.position.x; zone.scale.x = -left - flag.position.x
       pick.mesh.position.set(clamp(flag.position.x, left + 0.4, -left - 0.4), 3.5, 0.33)
       drop = spring(...drop, done && clock >= 0 && !draining ? 1 : 0, dt, 90, 11)
-      const y = 4.28 + (1 - drop[0]) * 0.8, side = (a, b) => clamp((a + b) / 2, left + 0.57, -left - 0.57); let lx = side(left, flag.position.x), rx = side(flag.position.x, -left)
-      if (less.mesh.userData.on && rx - lx < 1.08) { if (flag.position.x > 0) lx = rx - 1.08; else rx = lx + 1.08 }
+      const y = 4.28 + (1 - drop[0]) * 0.8, side = (a, b) => clamp((a + b) / 2, left + 0.68, -left - 0.68); let lx = side(left, flag.position.x), rx = side(flag.position.x, -left)
+      if (less.mesh.userData.on && rx - lx < 1.28) { if (flag.position.x > 0) lx = rx - 1.28; else rx = lx + 1.28 }
       less.mesh.position.set(lx, y, 0.33); more.mesh.position.set(rx, y, 0.33); less.mesh.visible = drop[0] > 0.02 && !!less.mesh.userData.on; more.mesh.visible = drop[0] > 0.02
       less.mesh.material.opacity = more.mesh.material.opacity = clamp(drop[0])
 
@@ -251,9 +267,10 @@ export async function machine(on) {
       } else if (ball.count) for (let i = 0; i < marbles; i++) { ball.setMatrixAt(i, matrix.makeScale(0, 0, 0)); if (!i) ball.instanceMatrix.needsUpdate = true }
 
       prizeSize = spring(...prizeSize, prizeGoal, dt, 190, 13); const s = Math.max(0.0001, prizeSize[0]); prize.scale.setScalar(s * 1.25); prize.visible = s > 0.01
+      prizeShade.position.set(prize.position.x + 0.1, 0.014, prize.position.z - 0.05); prizeShade.material.opacity = clamp(s); prizeShade.visible = prize.visible
       prize.rotation.y = 0.35 + Math.sin(time * 0.8) * 0.12
       blink += dt * (done ? 1.4 : 9)
-      lamps.forEach((lamp, i) => { lamp.material.emissiveIntensity = (done ? 0.7 + 0.5 * Math.sin(blink + i * 0.7) : (Math.floor(blink) + i) % 3 ? 0.25 : 2.6); if (halos[i]) halos[i].material.opacity = clamp(lamp.material.emissiveIntensity * 0.45) })
+      lamps.forEach((lamp, i) => { lamp.material.emissive.copy(done && clock >= 0 && !draining ? mood : calmLamp); lamp.material.emissiveIntensity = (done ? 0.7 + 0.5 * Math.sin(blink + i * 0.7) : (Math.floor(blink) + i) % 3 ? 0.25 : 2.6); if (halos[i]) halos[i].material.opacity = clamp(lamp.material.emissiveIntensity * 0.45) })
     },
     busy: () => !done || draining > 0
   }
