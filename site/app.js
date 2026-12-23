@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id)
 const boxes = [...document.querySelectorAll('input[name=idea]')], calm = matchMedia('(prefers-reduced-motion: reduce)')
 let world = null, hero = null
 // Sections with their own script in parts/. Each works without 3D and may add a scene to the world.
-const parts = ['ride']
+const parts = ['ride', 'field']
 
 try {
   const response = await fetch('/results.json')
@@ -73,7 +73,7 @@ try {
     $('try').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' })
   })
   if (location.search) show()
-  mounted = (await Promise.all(parts.map(name => import(`./parts/${name}.js`).then(m => m.mount(page)).catch(error => console.error(name, error))))).filter(Boolean)
+  mounted = (await Promise.all(parts.map(name => import(`./parts/${name}.js`).then(m => ({ name, ...m.mount(page) })).catch(error => console.error(name, error))))).filter(Boolean)
   document.documentElement.dataset.ready = 'yes'
 
   // The 3D machine. Without it, everything above still works.
@@ -95,8 +95,16 @@ try {
     document.documentElement.classList.add('live')
     globalThis.winorluck = world
     addEventListener('winorluck:empty', () => set({})) // used by scripts/pictures.cjs
-    // Other scenes load after the first one, so that it starts fast.
-    for (const part of mounted) try { await part.scene?.(world) } catch (error) { console.warn('A scene is off:', error.message) }
+    // Other scenes load one by one when the machine is quiet, or at once when the visitor gets near them.
+    const quiet = async () => { do await new Promise(r => setTimeout(r, 400)); while (hero?.busy()) }
+    const near = name => new Promise(r => { const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { o.disconnect(); r() } }, { rootMargin: '60% 0px' }); o.observe(document.querySelector(`[data-station="${name}"]`)) })
+    let queue = quiet()
+    for (const part of mounted) {
+      let started
+      const load = () => started ??= Promise.resolve(part.scene?.(world)).catch(error => { console.warn('A scene is off:', error.message); part.off?.() })
+      near(part.name).then(load)
+      queue = queue.then(quiet).then(load)
+    }
   } catch (error) { console.warn('3D is off:', error.message); world = hero = null; open = true; tell(); for (const part of mounted) part.off?.() }
 } catch (error) {
   console.error(error)
