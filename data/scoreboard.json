@@ -1,0 +1,10 @@
+{
+  "locked": "2026-12-23",
+  "first": 202701,
+  "costs": "real",
+  "strategies": [
+    "rcp",
+    "rcpq"
+  ],
+  "rows": []
+}

@@ -1,0 +1,15 @@
+{
+  "name": "stockwin",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Thirty US stock strategies tested on 60 years of returns: which ones won, and which could be luck?",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "update": "node scripts/update.js",
+    "build": "node scripts/build.js",
+    "test": "node --test test/site.test.js",
+    "calibrate": "node scripts/calibrate.js"
+  }
+}

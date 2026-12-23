@@ -1,0 +1,31 @@
+# Checks for new data twice a week. Nothing is saved or published unless every test and check passes.
+name: Update
+on:
+  schedule: [{ cron: '37 6 * * 2,5' }]
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: update
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - run: npm run update
+      - run: npm test
+      - run: npm run build
+      - name: Save new results
+        run: |
+          git diff --quiet -- data && { echo "No new data."; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data: results through $(node -p "JSON.parse(require('fs').readFileSync('data/results.json')).through")" -- data
+          git push
+      - name: Publish to Cloudflare
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npx --yes wrangler@4 deploy
