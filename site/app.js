@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id)
 const boxes = [...document.querySelectorAll('input[name=idea]')], calm = matchMedia('(prefers-reduced-motion: reduce)')
 let world = null, hero = null
 // Sections with their own script in parts/. Each works without 3D and may add a scene to the world.
-const parts = ['ride', 'field']
+const parts = ['ride', 'guess', 'field']
 
 try {
   const response = await fetch('/results.json')
