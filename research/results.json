@@ -1,0 +1,3918 @@
+{
+ "made": "2026-12-23",
+ "through": 202610,
+ "plans": {
+  "real": {
+   "windows": {
+    "196307": {
+     "months": 760,
+     "market": {
+      "perYear": 10.83,
+      "volatility": 15.39,
+      "sharpe": 0.464,
+      "worstDrop": -50.31
+     },
+     "critical": {
+      "returnLead": 2.56,
+      "equalVol": 2.56
+     },
+     "rules": [
+      {
+       "id": "VT21",
+       "perYear": 10.02,
+       "volatility": 13.3,
+       "sharpe": 0.459,
+       "worstDrop": -42.07,
+       "lead": -0.82,
+       "sharpeDiff": -0.006,
+       "equalVolLead": -0.09,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9302,
+       "chanceEqualVol": 0.954,
+       "aloneEqualVol": 0.5397,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.9929,
+       "found80": {
+        "returnLeadPerYear": 1.76,
+        "equalVolLeadPerYear": 1.78,
+        "sharpeDiff": 0.116
+       }
+      },
+      {
+       "id": "VT126",
+       "perYear": 9.78,
+       "volatility": 13.44,
+       "sharpe": 0.44,
+       "worstDrop": -43.13,
+       "lead": -1.05,
+       "sharpeDiff": -0.025,
+       "equalVolLead": -0.38,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9543,
+       "chanceEqualVol": 0.9935,
+       "aloneEqualVol": 0.7653,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.9997,
+       "found80": {
+        "returnLeadPerYear": 1.9,
+        "equalVolLeadPerYear": 1.76,
+        "sharpeDiff": 0.114
+       }
+      },
+      {
+       "id": "VT21L",
+       "perYear": 9.99,
+       "volatility": 16.42,
+       "sharpe": 0.398,
+       "worstDrop": -47.51,
+       "lead": -0.84,
+       "sharpeDiff": -0.066,
+       "equalVolLead": -1.02,
+       "chanceReturn": 0.9999,
+       "aloneReturn": 0.8537,
+       "chanceEqualVol": 0.9996,
+       "aloneEqualVol": 0.9112,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 1,
+       "found80": {
+        "returnLeadPerYear": 2.48,
+        "equalVolLeadPerYear": 2.54,
+        "sharpeDiff": 0.165
+       }
+      },
+      {
+       "id": "VT126L",
+       "perYear": 9.99,
+       "volatility": 16.19,
+       "sharpe": 0.403,
+       "worstDrop": -50.57,
+       "lead": -0.84,
+       "sharpeDiff": -0.062,
+       "equalVolLead": -0.95,
+       "chanceReturn": 0.9999,
+       "aloneReturn": 0.8376,
+       "chanceEqualVol": 0.9995,
+       "aloneEqualVol": 0.8912,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 1,
+       "found80": {
+        "returnLeadPerYear": 2.65,
+        "equalVolLeadPerYear": 2.58,
+        "sharpeDiff": 0.168
+       }
+      },
+      {
+       "id": "VARL",
+       "perYear": 9.36,
+       "volatility": 16.55,
+       "sharpe": 0.362,
+       "worstDrop": -50.78,
+       "lead": -1.47,
+       "sharpeDiff": -0.103,
+       "equalVolLead": -1.58,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9198,
+       "chanceEqualVol": 1,
+       "aloneEqualVol": 0.9556,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 1,
+       "found80": {
+        "returnLeadPerYear": 3.27,
+        "equalVolLeadPerYear": 3.26,
+        "sharpeDiff": 0.212
+       }
+      },
+      {
+       "id": "T10",
+       "perYear": 9.42,
+       "volatility": 11.46,
+       "sharpe": 0.464,
+       "worstDrop": -25.38,
+       "lead": -1.41,
+       "sharpeDiff": 0,
+       "equalVolLead": 0,
+       "chanceReturn": 0.9999,
+       "aloneReturn": 0.8374,
+       "chanceEqualVol": 0.9256,
+       "aloneEqualVol": 0.4788,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.9832,
+       "found80": {
+        "returnLeadPerYear": 4.44,
+        "equalVolLeadPerYear": 5.3,
+        "sharpeDiff": 0.345
+       }
+      },
+      {
+       "id": "T12",
+       "perYear": 9.75,
+       "volatility": 11.73,
+       "sharpe": 0.483,
+       "worstDrop": -24.53,
+       "lead": -1.08,
+       "sharpeDiff": 0.018,
+       "equalVolLead": 0.28,
+       "chanceReturn": 0.9992,
+       "aloneReturn": 0.7588,
+       "chanceEqualVol": 0.8858,
+       "aloneEqualVol": 0.4143,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.963,
+       "found80": {
+        "returnLeadPerYear": 4.65,
+        "equalVolLeadPerYear": 5.31,
+        "sharpeDiff": 0.345
+       }
+      },
+      {
+       "id": "T10L",
+       "perYear": 12.32,
+       "volatility": 19.73,
+       "sharpe": 0.47,
+       "worstDrop": -53.6,
+       "lead": 1.49,
+       "sharpeDiff": 0.006,
+       "equalVolLead": 0.09,
+       "chanceReturn": 0.2065,
+       "aloneReturn": 0.0299,
+       "chanceEqualVol": 0.8779,
+       "aloneEqualVol": 0.3908,
+       "chanceReturn54": 0.3002,
+       "chanceEqualVol54": 0.9588,
+       "found80": {
+        "returnLeadPerYear": 2.43,
+        "equalVolLeadPerYear": 1.44,
+        "sharpeDiff": 0.093
+       }
+      },
+      {
+       "id": "T10+VT21",
+       "perYear": 8.96,
+       "volatility": 10.97,
+       "sharpe": 0.442,
+       "worstDrop": -24.88,
+       "lead": -1.87,
+       "sharpeDiff": -0.023,
+       "equalVolLead": -0.35,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9066,
+       "chanceEqualVol": 0.9608,
+       "aloneEqualVol": 0.5677,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.9941,
+       "found80": {
+        "returnLeadPerYear": 4.5,
+        "equalVolLeadPerYear": 5.34,
+        "sharpeDiff": 0.347
+       }
+      },
+      {
+       "id": "T10+VT21L",
+       "perYear": 8.88,
+       "volatility": 13.82,
+       "sharpe": 0.371,
+       "worstDrop": -32.04,
+       "lead": -1.95,
+       "sharpeDiff": -0.093,
+       "equalVolLead": -1.43,
+       "chanceReturn": 1,
+       "aloneReturn": 0.896,
+       "chanceEqualVol": 0.9962,
+       "aloneEqualVol": 0.8047,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.9998,
+       "found80": {
+        "returnLeadPerYear": 4.91,
+        "equalVolLeadPerYear": 5.53,
+        "sharpeDiff": 0.36
+       }
+      },
+      {
+       "id": "T12+VT126L",
+       "perYear": 9.5,
+       "volatility": 13.39,
+       "sharpe": 0.422,
+       "worstDrop": -32.07,
+       "lead": -1.33,
+       "sharpeDiff": -0.042,
+       "equalVolLead": -0.65,
+       "chanceReturn": 0.9996,
+       "aloneReturn": 0.7852,
+       "chanceEqualVol": 0.9764,
+       "aloneEqualVol": 0.6332,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.9971,
+       "found80": {
+        "returnLeadPerYear": 5.22,
+        "equalVolLeadPerYear": 5.8,
+        "sharpeDiff": 0.377
+       }
+      },
+      {
+       "id": "HALF",
+       "perYear": 10.28,
+       "volatility": 12.44,
+       "sharpe": 0.501,
+       "worstDrop": -29.77,
+       "lead": -0.55,
+       "sharpeDiff": 0.036,
+       "equalVolLead": 0.56,
+       "chanceReturn": 0.9992,
+       "aloneReturn": 0.7569,
+       "chanceEqualVol": 0.6726,
+       "aloneEqualVol": 0.2149,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.8222,
+       "found80": {
+        "returnLeadPerYear": 2.35,
+        "equalVolLeadPerYear": 2.52,
+        "sharpeDiff": 0.164
+       }
+      },
+      {
+       "id": "THIRDS",
+       "perYear": 10.19,
+       "volatility": 11.77,
+       "sharpe": 0.515,
+       "worstDrop": -26.28,
+       "lead": -0.65,
+       "sharpeDiff": 0.05,
+       "equalVolLead": 0.77,
+       "chanceReturn": 0.9987,
+       "aloneReturn": 0.7399,
+       "chanceEqualVol": 0.6469,
+       "aloneEqualVol": 0.2003,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.7999,
+       "found80": {
+        "returnLeadPerYear": 2.98,
+        "equalVolLeadPerYear": 3.24,
+        "sharpeDiff": 0.211
+       }
+      },
+      {
+       "id": "FOUR+VT126",
+       "perYear": 9.93,
+       "volatility": 12.37,
+       "sharpe": 0.477,
+       "worstDrop": -38.31,
+       "lead": -0.9,
+       "sharpeDiff": 0.013,
+       "equalVolLead": 0.2,
+       "chanceReturn": 0.9999,
+       "aloneReturn": 0.8448,
+       "chanceEqualVol": 0.8643,
+       "aloneEqualVol": 0.3879,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.9532,
+       "found80": {
+        "returnLeadPerYear": 2.79,
+        "equalVolLeadPerYear": 2.72,
+        "sharpeDiff": 0.177
+       }
+      },
+      {
+       "id": "FOUR+VT126L",
+       "perYear": 10.36,
+       "volatility": 15.23,
+       "sharpe": 0.44,
+       "worstDrop": -44.16,
+       "lead": -0.47,
+       "sharpeDiff": -0.025,
+       "equalVolLead": -0.38,
+       "chanceReturn": 0.9953,
+       "aloneReturn": 0.6699,
+       "chanceEqualVol": 0.9765,
+       "aloneEqualVol": 0.626,
+       "chanceReturn54": 0.9999,
+       "chanceEqualVol54": 0.9972,
+       "found80": {
+        "returnLeadPerYear": 3.36,
+        "equalVolLeadPerYear": 3.38,
+        "sharpeDiff": 0.22
+       }
+      },
+      {
+       "id": "FOUR+T10+VT21L",
+       "perYear": 8.98,
+       "volatility": 13.24,
+       "sharpe": 0.388,
+       "worstDrop": -28.92,
+       "lead": -1.85,
+       "sharpeDiff": -0.076,
+       "equalVolLead": -1.17,
+       "chanceReturn": 0.9999,
+       "aloneReturn": 0.8651,
+       "chanceEqualVol": 0.9922,
+       "aloneEqualVol": 0.7313,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.9993,
+       "found80": {
+        "returnLeadPerYear": 5.29,
+        "equalVolLeadPerYear": 6,
+        "sharpeDiff": 0.39
+       }
+      },
+      {
+       "id": "CALM1.5",
+       "perYear": 8.58,
+       "volatility": 18.01,
+       "sharpe": 0.306,
+       "worstDrop": -62.46,
+       "lead": -2.25,
+       "sharpeDiff": -0.158,
+       "equalVolLead": -2.44,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9219,
+       "chanceEqualVol": 1,
+       "aloneEqualVol": 0.9686,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 1,
+       "found80": {
+        "returnLeadPerYear": 4.9,
+        "equalVolLeadPerYear": 4.35,
+        "sharpeDiff": 0.282
+       }
+      },
+      {
+       "id": "REG",
+       "perYear": 7.95,
+       "volatility": 10.66,
+       "sharpe": 0.363,
+       "worstDrop": -27.32,
+       "lead": -2.88,
+       "sharpeDiff": -0.101,
+       "equalVolLead": -1.56,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9812,
+       "chanceEqualVol": 0.9978,
+       "aloneEqualVol": 0.8403,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 1,
+       "found80": {
+        "returnLeadPerYear": 4.47,
+        "equalVolLeadPerYear": 5.2,
+        "sharpeDiff": 0.338
+       }
+      },
+      {
+       "id": "REGL",
+       "perYear": 10.49,
+       "volatility": 16.89,
+       "sharpe": 0.42,
+       "worstDrop": -39.8,
+       "lead": -0.34,
+       "sharpeDiff": -0.045,
+       "equalVolLead": -0.69,
+       "chanceReturn": 0.9915,
+       "aloneReturn": 0.6363,
+       "chanceEqualVol": 0.993,
+       "aloneEqualVol": 0.7514,
+       "chanceReturn54": 0.9998,
+       "chanceEqualVol54": 0.9996,
+       "found80": {
+        "returnLeadPerYear": 3.23,
+        "equalVolLeadPerYear": 3.25,
+        "sharpeDiff": 0.211
+       }
+      },
+      {
+       "id": "REGSLEEVE",
+       "perYear": 6.79,
+       "volatility": 13.03,
+       "sharpe": 0.236,
+       "worstDrop": -40.27,
+       "lead": -4.04,
+       "sharpeDiff": -0.228,
+       "equalVolLead": -3.51,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9939,
+       "chanceEqualVol": 1,
+       "aloneEqualVol": 0.9815,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 1,
+       "found80": {
+        "returnLeadPerYear": 5.2,
+        "equalVolLeadPerYear": 5.81,
+        "sharpeDiff": 0.378
+       }
+      },
+      {
+       "id": "60/40",
+       "perYear": 9.3,
+       "volatility": 10.27,
+       "sharpe": 0.495,
+       "worstDrop": -29.26,
+       "lead": -1.53,
+       "sharpeDiff": 0.031,
+       "equalVolLead": 0.47,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9569,
+       "chanceEqualVol": 0.6818,
+       "aloneEqualVol": 0.2201,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.8321,
+       "found80": {
+        "returnLeadPerYear": 2.87,
+        "equalVolLeadPerYear": 2.19,
+        "sharpeDiff": 0.142
+       }
+      },
+      {
+       "id": "90/60",
+       "perYear": 10.46,
+       "volatility": 15.01,
+       "sharpe": 0.449,
+       "worstDrop": -47.38,
+       "lead": -0.37,
+       "sharpeDiff": -0.015,
+       "equalVolLead": -0.23,
+       "chanceReturn": 0.998,
+       "aloneReturn": 0.7087,
+       "chanceEqualVol": 0.9744,
+       "aloneEqualVol": 0.6315,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.9967,
+       "found80": {
+        "returnLeadPerYear": 2.06,
+        "equalVolLeadPerYear": 2.22,
+        "sharpeDiff": 0.144
+       }
+      },
+      {
+       "id": "PARITY1.5",
+       "perYear": 8.14,
+       "volatility": 11.25,
+       "sharpe": 0.367,
+       "worstDrop": -29.49,
+       "lead": -2.69,
+       "sharpeDiff": -0.098,
+       "equalVolLead": -1.51,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9573,
+       "chanceEqualVol": 0.9966,
+       "aloneEqualVol": 0.8162,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.9999,
+       "found80": {
+        "returnLeadPerYear": 4.96,
+        "equalVolLeadPerYear": 5.55,
+        "sharpeDiff": 0.36
+       }
+      },
+      {
+       "id": "90/60T",
+       "perYear": 8.81,
+       "volatility": 11.23,
+       "sharpe": 0.421,
+       "worstDrop": -23.32,
+       "lead": -2.03,
+       "sharpeDiff": -0.043,
+       "equalVolLead": -0.66,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9135,
+       "chanceEqualVol": 0.9778,
+       "aloneEqualVol": 0.6353,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.9975,
+       "found80": {
+        "returnLeadPerYear": 4.77,
+        "equalVolLeadPerYear": 5.62,
+        "sharpeDiff": 0.365
+       }
+      }
+     ]
+    },
+    "199401": {
+     "months": 394,
+     "market": {
+      "perYear": 10.88,
+      "volatility": 15.39,
+      "sharpe": 0.593,
+      "worstDrop": -50.31
+     },
+     "critical": {
+      "returnLead": 2.52,
+      "equalVol": 2.47
+     },
+     "rules": [
+      {
+       "id": "VT21",
+       "perYear": 9.85,
+       "volatility": 12.13,
+       "sharpe": 0.637,
+       "worstDrop": -37,
+       "lead": -1.02,
+       "sharpeDiff": 0.045,
+       "equalVolLead": 0.69,
+       "chanceReturn": 0.9999,
+       "aloneReturn": 0.8314,
+       "chanceEqualVol": 0.6916,
+       "aloneEqualVol": 0.2132,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.8235,
+       "found80": {
+        "returnLeadPerYear": 3.24,
+        "equalVolLeadPerYear": 3.22,
+        "sharpeDiff": 0.209
+       }
+      },
+      {
+       "id": "VT126",
+       "perYear": 9.5,
+       "volatility": 12.34,
+       "sharpe": 0.603,
+       "worstDrop": -34.21,
+       "lead": -1.37,
+       "sharpeDiff": 0.011,
+       "equalVolLead": 0.17,
+       "chanceReturn": 1,
+       "aloneReturn": 0.8872,
+       "chanceEqualVol": 0.8903,
+       "aloneEqualVol": 0.4019,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.9529,
+       "found80": {
+        "returnLeadPerYear": 3.42,
+        "equalVolLeadPerYear": 3.09,
+        "sharpeDiff": 0.201
+       }
+      },
+      {
+       "id": "VT21L",
+       "perYear": 10.76,
+       "volatility": 14.03,
+       "sharpe": 0.628,
+       "worstDrop": -38.28,
+       "lead": -0.12,
+       "sharpeDiff": 0.036,
+       "equalVolLead": 0.55,
+       "chanceReturn": 0.9761,
+       "aloneReturn": 0.5358,
+       "chanceEqualVol": 0.8048,
+       "aloneEqualVol": 0.2876,
+       "chanceReturn54": 0.9969,
+       "chanceEqualVol54": 0.9036,
+       "found80": {
+        "returnLeadPerYear": 3.8,
+        "equalVolLeadPerYear": 4.11,
+        "sharpeDiff": 0.267
+       }
+      },
+      {
+       "id": "VT126L",
+       "perYear": 10.26,
+       "volatility": 14.03,
+       "sharpe": 0.597,
+       "worstDrop": -34.21,
+       "lead": -0.61,
+       "sharpeDiff": 0.004,
+       "equalVolLead": 0.07,
+       "chanceReturn": 0.9958,
+       "aloneReturn": 0.6745,
+       "chanceEqualVol": 0.9193,
+       "aloneEqualVol": 0.452,
+       "chanceReturn54": 0.9997,
+       "chanceEqualVol54": 0.9695,
+       "found80": {
+        "returnLeadPerYear": 4.21,
+        "equalVolLeadPerYear": 4.33,
+        "sharpeDiff": 0.282
+       }
+      },
+      {
+       "id": "VARL",
+       "perYear": 10.4,
+       "volatility": 13.57,
+       "sharpe": 0.621,
+       "worstDrop": -33.73,
+       "lead": -0.47,
+       "sharpeDiff": 0.028,
+       "equalVolLead": 0.43,
+       "chanceReturn": 0.9887,
+       "aloneReturn": 0.6055,
+       "chanceEqualVol": 0.8685,
+       "aloneEqualVol": 0.3605,
+       "chanceReturn54": 0.999,
+       "chanceEqualVol54": 0.9417,
+       "found80": {
+        "returnLeadPerYear": 5.16,
+        "equalVolLeadPerYear": 5.68,
+        "sharpeDiff": 0.369
+       }
+      },
+      {
+       "id": "T10",
+       "perYear": 9.83,
+       "volatility": 10.95,
+       "sharpe": 0.691,
+       "worstDrop": -18.9,
+       "lead": -1.04,
+       "sharpeDiff": 0.098,
+       "equalVolLead": 1.52,
+       "chanceReturn": 0.9967,
+       "aloneReturn": 0.6689,
+       "chanceEqualVol": 0.7369,
+       "aloneEqualVol": 0.2484,
+       "chanceReturn54": 0.9998,
+       "chanceEqualVol54": 0.8567,
+       "found80": {
+        "returnLeadPerYear": 6.59,
+        "equalVolLeadPerYear": 8.16,
+        "sharpeDiff": 0.53
+       }
+      },
+      {
+       "id": "T12",
+       "perYear": 9.78,
+       "volatility": 12.1,
+       "sharpe": 0.633,
+       "worstDrop": -24.22,
+       "lead": -1.1,
+       "sharpeDiff": 0.041,
+       "equalVolLead": 0.62,
+       "chanceReturn": 0.9974,
+       "aloneReturn": 0.6879,
+       "chanceEqualVol": 0.8613,
+       "aloneEqualVol": 0.3554,
+       "chanceReturn54": 0.9999,
+       "chanceEqualVol54": 0.9366,
+       "found80": {
+        "returnLeadPerYear": 6.29,
+        "equalVolLeadPerYear": 7.41,
+        "sharpeDiff": 0.482
+       }
+      },
+      {
+       "id": "T10L",
+       "perYear": 13.62,
+       "volatility": 19.34,
+       "sharpe": 0.635,
+       "worstDrop": -51.77,
+       "lead": 2.75,
+       "sharpeDiff": 0.043,
+       "equalVolLead": 0.65,
+       "chanceReturn": 0.031,
+       "aloneReturn": 0.0033,
+       "chanceEqualVol": 0.5253,
+       "aloneEqualVol": 0.1205,
+       "chanceReturn54": 0.05,
+       "chanceEqualVol54": 0.6735,
+       "found80": {
+        "returnLeadPerYear": 3.02,
+        "equalVolLeadPerYear": 2.06,
+        "sharpeDiff": 0.134
+       }
+      },
+      {
+       "id": "T10+VT21",
+       "perYear": 9.31,
+       "volatility": 10.19,
+       "sharpe": 0.688,
+       "worstDrop": -17.33,
+       "lead": -1.56,
+       "sharpeDiff": 0.096,
+       "equalVolLead": 1.47,
+       "chanceReturn": 0.9994,
+       "aloneReturn": 0.7545,
+       "chanceEqualVol": 0.7452,
+       "aloneEqualVol": 0.2533,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.8632,
+       "found80": {
+        "returnLeadPerYear": 6.71,
+        "equalVolLeadPerYear": 8.22,
+        "sharpeDiff": 0.534
+       }
+      },
+      {
+       "id": "T10+VT21L",
+       "perYear": 10.12,
+       "volatility": 12.29,
+       "sharpe": 0.65,
+       "worstDrop": -23.35,
+       "lead": -0.76,
+       "sharpeDiff": 0.058,
+       "equalVolLead": 0.89,
+       "chanceReturn": 0.9912,
+       "aloneReturn": 0.6154,
+       "chanceEqualVol": 0.8395,
+       "aloneEqualVol": 0.3356,
+       "chanceReturn54": 0.9993,
+       "chanceEqualVol54": 0.9242,
+       "found80": {
+        "returnLeadPerYear": 7.06,
+        "equalVolLeadPerYear": 8.45,
+        "sharpeDiff": 0.549
+       }
+      },
+      {
+       "id": "T12+VT126L",
+       "perYear": 9.24,
+       "volatility": 12.63,
+       "sharpe": 0.574,
+       "worstDrop": -32.07,
+       "lead": -1.63,
+       "sharpeDiff": -0.019,
+       "equalVolLead": -0.29,
+       "chanceReturn": 0.9991,
+       "aloneReturn": 0.7406,
+       "chanceEqualVol": 0.9472,
+       "aloneEqualVol": 0.5131,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.983,
+       "found80": {
+        "returnLeadPerYear": 7.56,
+        "equalVolLeadPerYear": 8.81,
+        "sharpeDiff": 0.573
+       }
+      },
+      {
+       "id": "HALF",
+       "perYear": 10.5,
+       "volatility": 12.07,
+       "sharpe": 0.689,
+       "worstDrop": -29.68,
+       "lead": -0.37,
+       "sharpeDiff": 0.096,
+       "equalVolLead": 1.48,
+       "chanceReturn": 0.991,
+       "aloneReturn": 0.6033,
+       "chanceEqualVol": 0.3786,
+       "aloneEqualVol": 0.0769,
+       "chanceReturn54": 0.9993,
+       "chanceEqualVol54": 0.5188,
+       "found80": {
+        "returnLeadPerYear": 3.47,
+        "equalVolLeadPerYear": 3.64,
+        "sharpeDiff": 0.237
+       }
+      },
+      {
+       "id": "THIRDS",
+       "perYear": 10.41,
+       "volatility": 11.73,
+       "sharpe": 0.698,
+       "worstDrop": -24.14,
+       "lead": -0.47,
+       "sharpeDiff": 0.105,
+       "equalVolLead": 1.62,
+       "chanceReturn": 0.9915,
+       "aloneReturn": 0.6033,
+       "chanceEqualVol": 0.5018,
+       "aloneEqualVol": 0.1255,
+       "chanceReturn54": 0.9993,
+       "chanceEqualVol54": 0.65,
+       "found80": {
+        "returnLeadPerYear": 4.31,
+        "equalVolLeadPerYear": 4.86,
+        "sharpeDiff": 0.316
+       }
+      },
+      {
+       "id": "FOUR+VT126",
+       "perYear": 9.84,
+       "volatility": 11.36,
+       "sharpe": 0.673,
+       "worstDrop": -27.72,
+       "lead": -1.03,
+       "sharpeDiff": 0.081,
+       "equalVolLead": 1.24,
+       "chanceReturn": 0.9991,
+       "aloneReturn": 0.7344,
+       "chanceEqualVol": 0.6267,
+       "aloneEqualVol": 0.1888,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.7705,
+       "found80": {
+        "returnLeadPerYear": 4.85,
+        "equalVolLeadPerYear": 4.87,
+        "sharpeDiff": 0.316
+       }
+      },
+      {
+       "id": "FOUR+VT126L",
+       "perYear": 10.73,
+       "volatility": 13.06,
+       "sharpe": 0.664,
+       "worstDrop": -27.77,
+       "lead": -0.15,
+       "sharpeDiff": 0.071,
+       "equalVolLead": 1.1,
+       "chanceReturn": 0.9746,
+       "aloneReturn": 0.5286,
+       "chanceEqualVol": 0.7355,
+       "aloneEqualVol": 0.2503,
+       "chanceReturn54": 0.9966,
+       "chanceEqualVol54": 0.8558,
+       "found80": {
+        "returnLeadPerYear": 5.45,
+        "equalVolLeadPerYear": 5.87,
+        "sharpeDiff": 0.381
+       }
+      },
+      {
+       "id": "FOUR+T10+VT21L",
+       "perYear": 10.36,
+       "volatility": 11.68,
+       "sharpe": 0.697,
+       "worstDrop": -20.16,
+       "lead": -0.52,
+       "sharpeDiff": 0.105,
+       "equalVolLead": 1.61,
+       "chanceReturn": 0.9841,
+       "aloneReturn": 0.5681,
+       "chanceEqualVol": 0.7513,
+       "aloneEqualVol": 0.2586,
+       "chanceReturn54": 0.9983,
+       "chanceEqualVol54": 0.8673,
+       "found80": {
+        "returnLeadPerYear": 7.65,
+        "equalVolLeadPerYear": 9.2,
+        "sharpeDiff": 0.598
+       }
+      },
+      {
+       "id": "CALM1.5",
+       "perYear": 10.69,
+       "volatility": 17.4,
+       "sharpe": 0.532,
+       "worstDrop": -48.45,
+       "lead": -0.19,
+       "sharpeDiff": -0.061,
+       "equalVolLead": -0.93,
+       "chanceReturn": 0.9741,
+       "aloneReturn": 0.5411,
+       "chanceEqualVol": 0.9815,
+       "aloneEqualVol": 0.6618,
+       "chanceReturn54": 0.9965,
+       "chanceEqualVol54": 0.9965,
+       "found80": {
+        "returnLeadPerYear": 7.2,
+        "equalVolLeadPerYear": 7.01,
+        "sharpeDiff": 0.456
+       }
+      },
+      {
+       "id": "REG",
+       "perYear": 9.25,
+       "volatility": 9.52,
+       "sharpe": 0.722,
+       "worstDrop": -17.82,
+       "lead": -1.63,
+       "sharpeDiff": 0.129,
+       "equalVolLead": 1.99,
+       "chanceReturn": 0.9998,
+       "aloneReturn": 0.7792,
+       "chanceEqualVol": 0.6183,
+       "aloneEqualVol": 0.1811,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.764,
+       "found80": {
+        "returnLeadPerYear": 6.36,
+        "equalVolLeadPerYear": 7.67,
+        "sharpeDiff": 0.499
+       }
+      },
+      {
+       "id": "REGL",
+       "perYear": 12.95,
+       "volatility": 15.36,
+       "sharpe": 0.714,
+       "worstDrop": -39.8,
+       "lead": 2.08,
+       "sharpeDiff": 0.121,
+       "equalVolLead": 1.87,
+       "chanceReturn": 0.2972,
+       "aloneReturn": 0.0577,
+       "chanceEqualVol": 0.358,
+       "aloneEqualVol": 0.0676,
+       "chanceReturn54": 0.4094,
+       "chanceEqualVol54": 0.495,
+       "found80": {
+        "returnLeadPerYear": 3.93,
+        "equalVolLeadPerYear": 4.45,
+        "sharpeDiff": 0.289
+       }
+      },
+      {
+       "id": "REGSLEEVE",
+       "perYear": 8.62,
+       "volatility": 11.1,
+       "sharpe": 0.582,
+       "worstDrop": -18.09,
+       "lead": -2.26,
+       "sharpeDiff": -0.011,
+       "equalVolLead": -0.17,
+       "chanceReturn": 0.9999,
+       "aloneReturn": 0.8332,
+       "chanceEqualVol": 0.9395,
+       "aloneEqualVol": 0.4989,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.9797,
+       "found80": {
+        "returnLeadPerYear": 7.09,
+        "equalVolLeadPerYear": 8.33,
+        "sharpeDiff": 0.541
+       }
+      },
+      {
+       "id": "60/40",
+       "perYear": 8.81,
+       "volatility": 9.69,
+       "sharpe": 0.67,
+       "worstDrop": -27.62,
+       "lead": -2.07,
+       "sharpeDiff": 0.078,
+       "equalVolLead": 1.2,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9227,
+       "chanceEqualVol": 0.48,
+       "aloneEqualVol": 0.1199,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.6272,
+       "found80": {
+        "returnLeadPerYear": 4.5,
+        "equalVolLeadPerYear": 3.46,
+        "sharpeDiff": 0.225
+       }
+      },
+      {
+       "id": "90/60",
+       "perYear": 10.77,
+       "volatility": 13.96,
+       "sharpe": 0.631,
+       "worstDrop": -41.51,
+       "lead": -0.11,
+       "sharpeDiff": 0.038,
+       "equalVolLead": 0.59,
+       "chanceReturn": 0.9768,
+       "aloneReturn": 0.5364,
+       "chanceEqualVol": 0.756,
+       "aloneEqualVol": 0.2951,
+       "chanceReturn54": 0.997,
+       "chanceEqualVol54": 0.8709,
+       "found80": {
+        "returnLeadPerYear": 3.03,
+        "equalVolLeadPerYear": 3.46,
+        "sharpeDiff": 0.225
+       }
+      },
+      {
+       "id": "PARITY1.5",
+       "perYear": 7.91,
+       "volatility": 9.8,
+       "sharpe": 0.58,
+       "worstDrop": -29.49,
+       "lead": -2.97,
+       "sharpeDiff": -0.012,
+       "equalVolLead": -0.19,
+       "chanceReturn": 1,
+       "aloneReturn": 0.8743,
+       "chanceEqualVol": 0.9395,
+       "aloneEqualVol": 0.5258,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.9796,
+       "found80": {
+        "returnLeadPerYear": 7.92,
+        "equalVolLeadPerYear": 9.48,
+        "sharpeDiff": 0.616
+       }
+      },
+      {
+       "id": "90/60T",
+       "perYear": 9.43,
+       "volatility": 10.07,
+       "sharpe": 0.706,
+       "worstDrop": -14.31,
+       "lead": -1.45,
+       "sharpeDiff": 0.114,
+       "equalVolLead": 1.75,
+       "chanceReturn": 0.9985,
+       "aloneReturn": 0.7204,
+       "chanceEqualVol": 0.7041,
+       "aloneEqualVol": 0.2267,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.832,
+       "found80": {
+        "returnLeadPerYear": 7.13,
+        "equalVolLeadPerYear": 8.45,
+        "sharpeDiff": 0.549
+       }
+      }
+     ]
+    },
+    "201001": {
+     "months": 202,
+     "market": {
+      "perYear": 14.02,
+      "volatility": 14.87,
+      "sharpe": 0.865,
+      "worstDrop": -24.83
+     },
+     "critical": {
+      "returnLead": 2.47,
+      "equalVol": 2.57
+     },
+     "rules": [
+      {
+       "id": "VT21",
+       "perYear": 12.02,
+       "volatility": 12.06,
+       "sharpe": 0.887,
+       "worstDrop": -18.46,
+       "lead": -2,
+       "sharpeDiff": 0.022,
+       "equalVolLead": 0.33,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9542,
+       "chanceEqualVol": 0.9163,
+       "aloneEqualVol": 0.3187,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.9706,
+       "found80": {
+        "returnLeadPerYear": 3.2,
+        "equalVolLeadPerYear": 2.99,
+        "sharpeDiff": 0.201
+       }
+      },
+      {
+       "id": "VT126",
+       "perYear": 11.16,
+       "volatility": 12.5,
+       "sharpe": 0.799,
+       "worstDrop": -20.22,
+       "lead": -2.86,
+       "sharpeDiff": -0.066,
+       "equalVolLead": -0.98,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9703,
+       "chanceEqualVol": 1,
+       "aloneEqualVol": 0.8194,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 1,
+       "found80": {
+        "returnLeadPerYear": 4,
+        "equalVolLeadPerYear": 3.74,
+        "sharpeDiff": 0.251
+       }
+      },
+      {
+       "id": "VT21L",
+       "perYear": 12.84,
+       "volatility": 14.1,
+       "sharpe": 0.83,
+       "worstDrop": -18.49,
+       "lead": -1.18,
+       "sharpeDiff": -0.034,
+       "equalVolLead": -0.51,
+       "chanceReturn": 1,
+       "aloneReturn": 0.7782,
+       "chanceEqualVol": 0.9981,
+       "aloneEqualVol": 0.61,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.9998,
+       "found80": {
+        "returnLeadPerYear": 4.61,
+        "equalVolLeadPerYear": 4.64,
+        "sharpeDiff": 0.312
+       }
+      },
+      {
+       "id": "VT126L",
+       "perYear": 11.48,
+       "volatility": 14.15,
+       "sharpe": 0.742,
+       "worstDrop": -23.58,
+       "lead": -2.54,
+       "sharpeDiff": -0.123,
+       "equalVolLead": -1.83,
+       "chanceReturn": 1,
+       "aloneReturn": 0.903,
+       "chanceEqualVol": 1,
+       "aloneEqualVol": 0.8892,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 1,
+       "found80": {
+        "returnLeadPerYear": 5.5,
+        "equalVolLeadPerYear": 5.11,
+        "sharpeDiff": 0.343
+       }
+      },
+      {
+       "id": "VARL",
+       "perYear": 12.21,
+       "volatility": 13.75,
+       "sharpe": 0.807,
+       "worstDrop": -16.32,
+       "lead": -1.81,
+       "sharpeDiff": -0.058,
+       "equalVolLead": -0.86,
+       "chanceReturn": 1,
+       "aloneReturn": 0.8148,
+       "chanceEqualVol": 0.9986,
+       "aloneEqualVol": 0.6484,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 1,
+       "found80": {
+        "returnLeadPerYear": 5.96,
+        "equalVolLeadPerYear": 6.26,
+        "sharpeDiff": 0.421
+       }
+      },
+      {
+       "id": "T10",
+       "perYear": 8.82,
+       "volatility": 11.21,
+       "sharpe": 0.683,
+       "worstDrop": -18.9,
+       "lead": -5.2,
+       "sharpeDiff": -0.182,
+       "equalVolLead": -2.7,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9963,
+       "chanceEqualVol": 1,
+       "aloneEqualVol": 0.8679,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 1,
+       "found80": {
+        "returnLeadPerYear": 5.81,
+        "equalVolLeadPerYear": 7.93,
+        "sharpeDiff": 0.533
+       }
+      },
+      {
+       "id": "T12",
+       "perYear": 9.89,
+       "volatility": 13.19,
+       "sharpe": 0.675,
+       "worstDrop": -24.22,
+       "lead": -4.14,
+       "sharpeDiff": -0.19,
+       "equalVolLead": -2.83,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9822,
+       "chanceEqualVol": 1,
+       "aloneEqualVol": 0.9463,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 1,
+       "found80": {
+        "returnLeadPerYear": 5.32,
+        "equalVolLeadPerYear": 5.85,
+        "sharpeDiff": 0.393
+       }
+      },
+      {
+       "id": "T10L",
+       "perYear": 16.87,
+       "volatility": 19.05,
+       "sharpe": 0.843,
+       "worstDrop": -27.18,
+       "lead": 2.85,
+       "sharpeDiff": -0.021,
+       "equalVolLead": -0.32,
+       "chanceReturn": 0.1932,
+       "aloneReturn": 0.0297,
+       "chanceEqualVol": 0.9985,
+       "aloneEqualVol": 0.64,
+       "chanceReturn54": 0.2849,
+       "chanceEqualVol54": 0.9999,
+       "found80": {
+        "returnLeadPerYear": 4.34,
+        "equalVolLeadPerYear": 2.37,
+        "sharpeDiff": 0.16
+       }
+      },
+      {
+       "id": "T10+VT21",
+       "perYear": 8.64,
+       "volatility": 10.39,
+       "sharpe": 0.712,
+       "worstDrop": -16.88,
+       "lead": -5.38,
+       "sharpeDiff": -0.152,
+       "equalVolLead": -2.27,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9987,
+       "chanceEqualVol": 1,
+       "aloneEqualVol": 0.8251,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 1,
+       "found80": {
+        "returnLeadPerYear": 5.68,
+        "equalVolLeadPerYear": 7.78,
+        "sharpeDiff": 0.523
+       }
+      },
+      {
+       "id": "T10+VT21L",
+       "perYear": 9.46,
+       "volatility": 12.72,
+       "sharpe": 0.663,
+       "worstDrop": -23.35,
+       "lead": -4.56,
+       "sharpeDiff": -0.202,
+       "equalVolLead": -3.01,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9739,
+       "chanceEqualVol": 1,
+       "aloneEqualVol": 0.8867,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 1,
+       "found80": {
+        "returnLeadPerYear": 7,
+        "equalVolLeadPerYear": 8.26,
+        "sharpeDiff": 0.556
+       }
+      },
+      {
+       "id": "T12+VT126L",
+       "perYear": 8.37,
+       "volatility": 13.48,
+       "sharpe": 0.56,
+       "worstDrop": -32.07,
+       "lead": -5.65,
+       "sharpeDiff": -0.304,
+       "equalVolLead": -4.53,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9769,
+       "chanceEqualVol": 1,
+       "aloneEqualVol": 0.9714,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 1,
+       "found80": {
+        "returnLeadPerYear": 7.94,
+        "equalVolLeadPerYear": 8.11,
+        "sharpeDiff": 0.545
+       }
+      },
+      {
+       "id": "HALF",
+       "perYear": 11.46,
+       "volatility": 12.11,
+       "sharpe": 0.841,
+       "worstDrop": -15.6,
+       "lead": -2.56,
+       "sharpeDiff": -0.023,
+       "equalVolLead": -0.35,
+       "chanceReturn": 1,
+       "aloneReturn": 0.996,
+       "chanceEqualVol": 0.9977,
+       "aloneEqualVol": 0.5836,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.9998,
+       "found80": {
+        "returnLeadPerYear": 2.9,
+        "equalVolLeadPerYear": 3.87,
+        "sharpeDiff": 0.26
+       }
+      },
+      {
+       "id": "THIRDS",
+       "perYear": 11,
+       "volatility": 12.19,
+       "sharpe": 0.803,
+       "worstDrop": -17.16,
+       "lead": -3.02,
+       "sharpeDiff": -0.062,
+       "equalVolLead": -0.92,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9979,
+       "chanceEqualVol": 1,
+       "aloneEqualVol": 0.7663,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 1,
+       "found80": {
+        "returnLeadPerYear": 3.09,
+        "equalVolLeadPerYear": 3.91,
+        "sharpeDiff": 0.263
+       }
+      },
+      {
+       "id": "FOUR+VT126",
+       "perYear": 10.81,
+       "volatility": 11.84,
+       "sharpe": 0.809,
+       "worstDrop": -21.52,
+       "lead": -3.21,
+       "sharpeDiff": -0.056,
+       "equalVolLead": -0.83,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9543,
+       "chanceEqualVol": 0.9988,
+       "aloneEqualVol": 0.6865,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 1,
+       "found80": {
+        "returnLeadPerYear": 5.38,
+        "equalVolLeadPerYear": 5.82,
+        "sharpeDiff": 0.391
+       }
+      },
+      {
+       "id": "FOUR+VT126L",
+       "perYear": 11.25,
+       "volatility": 13.5,
+       "sharpe": 0.755,
+       "worstDrop": -25.05,
+       "lead": -2.78,
+       "sharpeDiff": -0.11,
+       "equalVolLead": -1.64,
+       "chanceReturn": 1,
+       "aloneReturn": 0.8869,
+       "chanceEqualVol": 1,
+       "aloneEqualVol": 0.789,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 1,
+       "found80": {
+        "returnLeadPerYear": 6.54,
+        "equalVolLeadPerYear": 6.86,
+        "sharpeDiff": 0.462
+       }
+      },
+      {
+       "id": "FOUR+T10+VT21L",
+       "perYear": 8.99,
+       "volatility": 12.22,
+       "sharpe": 0.649,
+       "worstDrop": -20.16,
+       "lead": -5.04,
+       "sharpeDiff": -0.216,
+       "equalVolLead": -3.21,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9796,
+       "chanceEqualVol": 1,
+       "aloneEqualVol": 0.8897,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 1,
+       "found80": {
+        "returnLeadPerYear": 7.4,
+        "equalVolLeadPerYear": 8.72,
+        "sharpeDiff": 0.586
+       }
+      },
+      {
+       "id": "CALM1.5",
+       "perYear": 14.12,
+       "volatility": 17.7,
+       "sharpe": 0.754,
+       "worstDrop": -28.28,
+       "lead": 0.1,
+       "sharpeDiff": -0.111,
+       "equalVolLead": -1.65,
+       "chanceReturn": 0.991,
+       "aloneReturn": 0.5096,
+       "chanceEqualVol": 0.9989,
+       "aloneEqualVol": 0.7022,
+       "chanceReturn54": 0.9993,
+       "chanceEqualVol54": 1,
+       "found80": {
+        "returnLeadPerYear": 10.63,
+        "equalVolLeadPerYear": 10.87,
+        "sharpeDiff": 0.731
+       }
+      },
+      {
+       "id": "REG",
+       "perYear": 10.65,
+       "volatility": 10.49,
+       "sharpe": 0.884,
+       "worstDrop": -17.82,
+       "lead": -3.37,
+       "sharpeDiff": 0.019,
+       "equalVolLead": 0.29,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9294,
+       "chanceEqualVol": 0.9722,
+       "aloneEqualVol": 0.424,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.9934,
+       "found80": {
+        "returnLeadPerYear": 6.7,
+        "equalVolLeadPerYear": 9.3,
+        "sharpeDiff": 0.625
+       }
+      },
+      {
+       "id": "REGL",
+       "perYear": 16.29,
+       "volatility": 16.41,
+       "sharpe": 0.92,
+       "worstDrop": -23.11,
+       "lead": 2.27,
+       "sharpeDiff": 0.055,
+       "equalVolLead": 0.82,
+       "chanceReturn": 0.5704,
+       "aloneReturn": 0.1088,
+       "chanceEqualVol": 0.8872,
+       "aloneEqualVol": 0.2886,
+       "chanceReturn54": 0.7072,
+       "chanceEqualVol54": 0.9543,
+       "found80": {
+        "returnLeadPerYear": 5.47,
+        "equalVolLeadPerYear": 5.91,
+        "sharpeDiff": 0.398
+       }
+      },
+      {
+       "id": "REGSLEEVE",
+       "perYear": 8.74,
+       "volatility": 12,
+       "sharpe": 0.64,
+       "worstDrop": -18.09,
+       "lead": -5.28,
+       "sharpeDiff": -0.225,
+       "equalVolLead": -3.35,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9779,
+       "chanceEqualVol": 1,
+       "aloneEqualVol": 0.8935,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 1,
+       "found80": {
+        "returnLeadPerYear": 7.51,
+        "equalVolLeadPerYear": 9.11,
+        "sharpeDiff": 0.612
+       }
+      },
+      {
+       "id": "60/40",
+       "perYear": 9.72,
+       "volatility": 9.55,
+       "sharpe": 0.873,
+       "worstDrop": -21.97,
+       "lead": -4.3,
+       "sharpeDiff": 0.008,
+       "equalVolLead": 0.12,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9987,
+       "chanceEqualVol": 0.9747,
+       "aloneEqualVol": 0.48,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.9943,
+       "found80": {
+        "returnLeadPerYear": 4.08,
+        "equalVolLeadPerYear": 5.42,
+        "sharpeDiff": 0.364
+       }
+      },
+      {
+       "id": "90/60",
+       "perYear": 12.8,
+       "volatility": 13.6,
+       "sharpe": 0.852,
+       "worstDrop": -32.18,
+       "lead": -1.22,
+       "sharpeDiff": -0.012,
+       "equalVolLead": -0.18,
+       "chanceReturn": 1,
+       "aloneReturn": 0.8208,
+       "chanceEqualVol": 0.9904,
+       "aloneEqualVol": 0.5519,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.999,
+       "found80": {
+        "returnLeadPerYear": 3.9,
+        "equalVolLeadPerYear": 6.21,
+        "sharpeDiff": 0.418
+       }
+      },
+      {
+       "id": "PARITY1.5",
+       "perYear": 6.99,
+       "volatility": 9.6,
+       "sharpe": 0.604,
+       "worstDrop": -29.49,
+       "lead": -7.03,
+       "sharpeDiff": -0.261,
+       "equalVolLead": -3.88,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9933,
+       "chanceEqualVol": 1,
+       "aloneEqualVol": 0.8699,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 1,
+       "found80": {
+        "returnLeadPerYear": 8.25,
+        "equalVolLeadPerYear": 13.35,
+        "sharpeDiff": 0.898
+       }
+      },
+      {
+       "id": "90/60T",
+       "perYear": 8.21,
+       "volatility": 9.62,
+       "sharpe": 0.718,
+       "worstDrop": -14.31,
+       "lead": -5.82,
+       "sharpeDiff": -0.147,
+       "equalVolLead": -2.18,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9993,
+       "chanceEqualVol": 1,
+       "aloneEqualVol": 0.7948,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 1,
+       "found80": {
+        "returnLeadPerYear": 5.51,
+        "equalVolLeadPerYear": 8.26,
+        "sharpeDiff": 0.555
+       }
+      }
+     ]
+    }
+   },
+   "activity": [
+    {
+     "id": "VT21",
+     "averageExposure": 0.92,
+     "tradedPerYear": 0.71
+    },
+    {
+     "id": "VT126",
+     "averageExposure": 0.91,
+     "tradedPerYear": 0.18
+    },
+    {
+     "id": "VT21L",
+     "averageExposure": 1.18,
+     "tradedPerYear": 2.21
+    },
+    {
+     "id": "VT126L",
+     "averageExposure": 1.13,
+     "tradedPerYear": 0.52
+    },
+    {
+     "id": "VARL",
+     "averageExposure": 1.17,
+     "tradedPerYear": 2.6
+    },
+    {
+     "id": "T10",
+     "averageExposure": 0.76,
+     "tradedPerYear": 1.46
+    },
+    {
+     "id": "T12",
+     "averageExposure": 0.73,
+     "tradedPerYear": 0.79
+    },
+    {
+     "id": "T10L",
+     "averageExposure": 1.35,
+     "tradedPerYear": 0.8
+    },
+    {
+     "id": "T10+VT21",
+     "averageExposure": 0.73,
+     "tradedPerYear": 1.63
+    },
+    {
+     "id": "T10+VT21L",
+     "averageExposure": 0.95,
+     "tradedPerYear": 3.06
+    },
+    {
+     "id": "T12+VT126L",
+     "averageExposure": 0.88,
+     "tradedPerYear": 1.24
+    },
+    {
+     "id": "HALF",
+     "averageExposure": 0.87,
+     "tradedPerYear": 0.73
+    },
+    {
+     "id": "THIRDS",
+     "averageExposure": 0.83,
+     "tradedPerYear": 0.74
+    },
+    {
+     "id": "FOUR+VT126",
+     "averageExposure": 0.9,
+     "tradedPerYear": 0.18
+    },
+    {
+     "id": "FOUR+VT126L",
+     "averageExposure": 1.13,
+     "tradedPerYear": 0.52
+    },
+    {
+     "id": "FOUR+T10+VT21L",
+     "averageExposure": 0.95,
+     "tradedPerYear": 3.05
+    },
+    {
+     "id": "CALM1.5",
+     "averageExposure": 1.48,
+     "tradedPerYear": 0.07
+    },
+    {
+     "id": "REG",
+     "averageExposure": 0.71,
+     "tradedPerYear": 2.08
+    },
+    {
+     "id": "REGL",
+     "averageExposure": 1.19,
+     "tradedPerYear": 2.13
+    },
+    {
+     "id": "REGSLEEVE",
+     "averageExposure": 0.76,
+     "tradedPerYear": 3.45
+    },
+    {
+     "id": "60/40",
+     "averageExposure": 1,
+     "tradedPerYear": 0.04
+    },
+    {
+     "id": "90/60",
+     "averageExposure": 1.48,
+     "tradedPerYear": 0.11
+    },
+    {
+     "id": "PARITY1.5",
+     "averageExposure": 1.49,
+     "tradedPerYear": 0.31
+    },
+    {
+     "id": "90/60T",
+     "averageExposure": 1.09,
+     "tradedPerYear": 2.37
+    }
+   ],
+   "verdicts": [
+    {
+     "id": "VT21",
+     "returnLead": "behind",
+     "equalVol": "behind"
+    },
+    {
+     "id": "VT126",
+     "returnLead": "behind",
+     "equalVol": "behind"
+    },
+    {
+     "id": "VT21L",
+     "returnLead": "behind",
+     "equalVol": "behind"
+    },
+    {
+     "id": "VT126L",
+     "returnLead": "behind",
+     "equalVol": "behind"
+    },
+    {
+     "id": "VARL",
+     "returnLead": "behind",
+     "equalVol": "behind"
+    },
+    {
+     "id": "T10",
+     "returnLead": "behind",
+     "equalVol": "behind"
+    },
+    {
+     "id": "T12",
+     "returnLead": "behind",
+     "equalVol": "could be luck"
+    },
+    {
+     "id": "T10L",
+     "returnLead": "could be luck",
+     "equalVol": "could be luck"
+    },
+    {
+     "id": "T10+VT21",
+     "returnLead": "behind",
+     "equalVol": "behind"
+    },
+    {
+     "id": "T10+VT21L",
+     "returnLead": "behind",
+     "equalVol": "behind"
+    },
+    {
+     "id": "T12+VT126L",
+     "returnLead": "behind",
+     "equalVol": "behind"
+    },
+    {
+     "id": "HALF",
+     "returnLead": "behind",
+     "equalVol": "could be luck"
+    },
+    {
+     "id": "THIRDS",
+     "returnLead": "behind",
+     "equalVol": "could be luck"
+    },
+    {
+     "id": "FOUR+VT126",
+     "returnLead": "behind",
+     "equalVol": "could be luck"
+    },
+    {
+     "id": "FOUR+VT126L",
+     "returnLead": "behind",
+     "equalVol": "behind"
+    },
+    {
+     "id": "FOUR+T10+VT21L",
+     "returnLead": "behind",
+     "equalVol": "behind"
+    },
+    {
+     "id": "CALM1.5",
+     "returnLead": "behind",
+     "equalVol": "behind"
+    },
+    {
+     "id": "REG",
+     "returnLead": "behind",
+     "equalVol": "behind"
+    },
+    {
+     "id": "REGL",
+     "returnLead": "behind",
+     "equalVol": "behind"
+    },
+    {
+     "id": "REGSLEEVE",
+     "returnLead": "behind",
+     "equalVol": "behind"
+    },
+    {
+     "id": "60/40",
+     "returnLead": "behind",
+     "equalVol": "could be luck"
+    },
+    {
+     "id": "90/60",
+     "returnLead": "behind",
+     "equalVol": "behind"
+    },
+    {
+     "id": "PARITY1.5",
+     "returnLead": "behind",
+     "equalVol": "behind"
+    },
+    {
+     "id": "90/60T",
+     "returnLead": "behind",
+     "equalVol": "behind"
+    }
+   ]
+  },
+  "fund": {
+   "windows": {
+    "196307": {
+     "months": 760,
+     "market": {
+      "perYear": 10.83,
+      "volatility": 15.39,
+      "sharpe": 0.464,
+      "worstDrop": -50.31
+     },
+     "critical": {
+      "returnLead": 2.57,
+      "equalVol": 2.56
+     },
+     "rules": [
+      {
+       "id": "VT21",
+       "perYear": 10.11,
+       "volatility": 13.3,
+       "sharpe": 0.465,
+       "worstDrop": -42.07,
+       "lead": -0.72,
+       "sharpeDiff": 0.001,
+       "equalVolLead": 0.01,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9022,
+       "chanceEqualVol": 0.9194,
+       "aloneEqualVol": 0.4577,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.9811,
+       "found80": {
+        "returnLeadPerYear": 1.76,
+        "equalVolLeadPerYear": 1.8,
+        "sharpeDiff": 0.117
+       }
+      },
+      {
+       "id": "VT126",
+       "perYear": 9.8,
+       "volatility": 13.44,
+       "sharpe": 0.441,
+       "worstDrop": -43.13,
+       "lead": -1.03,
+       "sharpeDiff": -0.023,
+       "equalVolLead": -0.36,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9509,
+       "chanceEqualVol": 0.9923,
+       "aloneEqualVol": 0.748,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.9994,
+       "found80": {
+        "returnLeadPerYear": 1.89,
+        "equalVolLeadPerYear": 1.76,
+        "sharpeDiff": 0.114
+       }
+      },
+      {
+       "id": "VT21L",
+       "perYear": 10.24,
+       "volatility": 16.41,
+       "sharpe": 0.412,
+       "worstDrop": -47.51,
+       "lead": -0.59,
+       "sharpeDiff": -0.052,
+       "equalVolLead": -0.8,
+       "chanceReturn": 0.9992,
+       "aloneReturn": 0.7683,
+       "chanceEqualVol": 0.998,
+       "aloneEqualVol": 0.8503,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 1,
+       "found80": {
+        "returnLeadPerYear": 2.48,
+        "equalVolLeadPerYear": 2.55,
+        "sharpeDiff": 0.166
+       }
+      },
+      {
+       "id": "VT126L",
+       "perYear": 10.05,
+       "volatility": 16.18,
+       "sharpe": 0.406,
+       "worstDrop": -50.57,
+       "lead": -0.78,
+       "sharpeDiff": -0.059,
+       "equalVolLead": -0.9,
+       "chanceReturn": 0.9998,
+       "aloneReturn": 0.8217,
+       "chanceEqualVol": 0.999,
+       "aloneEqualVol": 0.8784,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 1,
+       "found80": {
+        "returnLeadPerYear": 2.64,
+        "equalVolLeadPerYear": 2.58,
+        "sharpeDiff": 0.167
+       }
+      },
+      {
+       "id": "VARL",
+       "perYear": 9.66,
+       "volatility": 16.54,
+       "sharpe": 0.378,
+       "worstDrop": -50.78,
+       "lead": -1.17,
+       "sharpeDiff": -0.086,
+       "equalVolLead": -1.33,
+       "chanceReturn": 0.9999,
+       "aloneReturn": 0.8676,
+       "chanceEqualVol": 0.9997,
+       "aloneEqualVol": 0.9167,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 1,
+       "found80": {
+        "returnLeadPerYear": 3.27,
+        "equalVolLeadPerYear": 3.28,
+        "sharpeDiff": 0.213
+       }
+      },
+      {
+       "id": "T10",
+       "perYear": 9.55,
+       "volatility": 11.45,
+       "sharpe": 0.475,
+       "worstDrop": -25.38,
+       "lead": -1.28,
+       "sharpeDiff": 0.011,
+       "equalVolLead": 0.17,
+       "chanceReturn": 0.9998,
+       "aloneReturn": 0.8138,
+       "chanceEqualVol": 0.9011,
+       "aloneEqualVol": 0.4377,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.9723,
+       "found80": {
+        "returnLeadPerYear": 4.43,
+        "equalVolLeadPerYear": 5.3,
+        "sharpeDiff": 0.344
+       }
+      },
+      {
+       "id": "T12",
+       "perYear": 9.81,
+       "volatility": 11.72,
+       "sharpe": 0.487,
+       "worstDrop": -24.53,
+       "lead": -1.02,
+       "sharpeDiff": 0.023,
+       "equalVolLead": 0.35,
+       "chanceReturn": 0.9988,
+       "aloneReturn": 0.7482,
+       "chanceEqualVol": 0.8695,
+       "aloneEqualVol": 0.3983,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.9556,
+       "found80": {
+        "returnLeadPerYear": 4.63,
+        "equalVolLeadPerYear": 5.3,
+        "sharpeDiff": 0.344
+       }
+      },
+      {
+       "id": "T10L",
+       "perYear": 12.4,
+       "volatility": 19.72,
+       "sharpe": 0.474,
+       "worstDrop": -53.6,
+       "lead": 1.56,
+       "sharpeDiff": 0.009,
+       "equalVolLead": 0.14,
+       "chanceReturn": 0.1725,
+       "aloneReturn": 0.0237,
+       "chanceEqualVol": 0.8375,
+       "aloneEqualVol": 0.3432,
+       "chanceReturn54": 0.2541,
+       "chanceEqualVol54": 0.9374,
+       "found80": {
+        "returnLeadPerYear": 2.42,
+        "equalVolLeadPerYear": 1.43,
+        "sharpeDiff": 0.093
+       }
+      },
+      {
+       "id": "T10+VT21",
+       "perYear": 9.12,
+       "volatility": 10.97,
+       "sharpe": 0.455,
+       "worstDrop": -24.88,
+       "lead": -1.72,
+       "sharpeDiff": -0.01,
+       "equalVolLead": -0.15,
+       "chanceReturn": 1,
+       "aloneReturn": 0.8878,
+       "chanceEqualVol": 0.94,
+       "aloneEqualVol": 0.5152,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.989,
+       "found80": {
+        "returnLeadPerYear": 4.49,
+        "equalVolLeadPerYear": 5.34,
+        "sharpeDiff": 0.347
+       }
+      },
+      {
+       "id": "T10+VT21L",
+       "perYear": 9.19,
+       "volatility": 13.81,
+       "sharpe": 0.392,
+       "worstDrop": -32.04,
+       "lead": -1.64,
+       "sharpeDiff": -0.073,
+       "equalVolLead": -1.12,
+       "chanceReturn": 0.9999,
+       "aloneReturn": 0.8543,
+       "chanceEqualVol": 0.9923,
+       "aloneEqualVol": 0.7421,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.9994,
+       "found80": {
+        "returnLeadPerYear": 4.89,
+        "equalVolLeadPerYear": 5.54,
+        "sharpeDiff": 0.36
+       }
+      },
+      {
+       "id": "T12+VT126L",
+       "perYear": 9.6,
+       "volatility": 13.38,
+       "sharpe": 0.429,
+       "worstDrop": -31.12,
+       "lead": -1.23,
+       "sharpeDiff": -0.035,
+       "equalVolLead": -0.55,
+       "chanceReturn": 0.9992,
+       "aloneReturn": 0.7686,
+       "chanceEqualVol": 0.9705,
+       "aloneEqualVol": 0.6078,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.9961,
+       "found80": {
+        "returnLeadPerYear": 5.2,
+        "equalVolLeadPerYear": 5.79,
+        "sharpeDiff": 0.376
+       }
+      },
+      {
+       "id": "HALF",
+       "perYear": 10.35,
+       "volatility": 12.43,
+       "sharpe": 0.506,
+       "worstDrop": -29.77,
+       "lead": -0.48,
+       "sharpeDiff": 0.041,
+       "equalVolLead": 0.64,
+       "chanceReturn": 0.9986,
+       "aloneReturn": 0.7288,
+       "chanceEqualVol": 0.6215,
+       "aloneEqualVol": 0.1856,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.7782,
+       "found80": {
+        "returnLeadPerYear": 2.34,
+        "equalVolLeadPerYear": 2.52,
+        "sharpeDiff": 0.164
+       }
+      },
+      {
+       "id": "THIRDS",
+       "perYear": 10.25,
+       "volatility": 11.77,
+       "sharpe": 0.52,
+       "worstDrop": -26.28,
+       "lead": -0.58,
+       "sharpeDiff": 0.055,
+       "equalVolLead": 0.85,
+       "chanceReturn": 0.9984,
+       "aloneReturn": 0.7185,
+       "chanceEqualVol": 0.6055,
+       "aloneEqualVol": 0.1776,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.7641,
+       "found80": {
+        "returnLeadPerYear": 2.97,
+        "equalVolLeadPerYear": 3.24,
+        "sharpeDiff": 0.211
+       }
+      },
+      {
+       "id": "FOUR+VT126",
+       "perYear": 10.17,
+       "volatility": 12.37,
+       "sharpe": 0.495,
+       "worstDrop": -38.31,
+       "lead": -0.66,
+       "sharpeDiff": 0.031,
+       "equalVolLead": 0.47,
+       "chanceReturn": 0.9992,
+       "aloneReturn": 0.7712,
+       "chanceEqualVol": 0.7398,
+       "aloneEqualVol": 0.2678,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.8764,
+       "found80": {
+        "returnLeadPerYear": 2.79,
+        "equalVolLeadPerYear": 2.75,
+        "sharpeDiff": 0.179
+       }
+      },
+      {
+       "id": "FOUR+VT126L",
+       "perYear": 10.67,
+       "volatility": 15.23,
+       "sharpe": 0.458,
+       "worstDrop": -44.16,
+       "lead": -0.16,
+       "sharpeDiff": -0.006,
+       "equalVolLead": -0.1,
+       "chanceReturn": 0.9828,
+       "aloneReturn": 0.5655,
+       "chanceEqualVol": 0.9404,
+       "aloneEqualVol": 0.5147,
+       "chanceReturn54": 0.9982,
+       "chanceEqualVol54": 0.9891,
+       "found80": {
+        "returnLeadPerYear": 3.36,
+        "equalVolLeadPerYear": 3.41,
+        "sharpeDiff": 0.222
+       }
+      },
+      {
+       "id": "FOUR+T10+VT21L",
+       "perYear": 9.52,
+       "volatility": 13.24,
+       "sharpe": 0.425,
+       "worstDrop": -28.92,
+       "lead": -1.31,
+       "sharpeDiff": -0.039,
+       "equalVolLead": -0.6,
+       "chanceReturn": 0.9994,
+       "aloneReturn": 0.7767,
+       "chanceEqualVol": 0.9716,
+       "aloneEqualVol": 0.6165,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.9963,
+       "found80": {
+        "returnLeadPerYear": 5.26,
+        "equalVolLeadPerYear": 6.04,
+        "sharpeDiff": 0.392
+       }
+      },
+      {
+       "id": "CALM1.5",
+       "perYear": 9.04,
+       "volatility": 17.98,
+       "sharpe": 0.33,
+       "worstDrop": -62.46,
+       "lead": -1.8,
+       "sharpeDiff": -0.135,
+       "equalVolLead": -2.08,
+       "chanceReturn": 0.9999,
+       "aloneReturn": 0.87,
+       "chanceEqualVol": 1,
+       "aloneEqualVol": 0.9414,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 1,
+       "found80": {
+        "returnLeadPerYear": 4.95,
+        "equalVolLeadPerYear": 4.4,
+        "sharpeDiff": 0.286
+       }
+      },
+      {
+       "id": "REG",
+       "perYear": 8.1,
+       "volatility": 10.66,
+       "sharpe": 0.376,
+       "worstDrop": -27.32,
+       "lead": -2.73,
+       "sharpeDiff": -0.088,
+       "equalVolLead": -1.36,
+       "chanceReturn": 1,
+       "aloneReturn": 0.975,
+       "chanceEqualVol": 0.996,
+       "aloneEqualVol": 0.8067,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.9998,
+       "found80": {
+        "returnLeadPerYear": 4.48,
+        "equalVolLeadPerYear": 5.23,
+        "sharpeDiff": 0.34
+       }
+      },
+      {
+       "id": "REGL",
+       "perYear": 10.65,
+       "volatility": 16.88,
+       "sharpe": 0.428,
+       "worstDrop": -39.04,
+       "lead": -0.18,
+       "sharpeDiff": -0.036,
+       "equalVolLead": -0.56,
+       "chanceReturn": 0.9847,
+       "aloneReturn": 0.5768,
+       "chanceEqualVol": 0.9873,
+       "aloneEqualVol": 0.7051,
+       "chanceReturn54": 0.9985,
+       "chanceEqualVol54": 0.9991,
+       "found80": {
+        "returnLeadPerYear": 3.23,
+        "equalVolLeadPerYear": 3.27,
+        "sharpeDiff": 0.212
+       }
+      },
+      {
+       "id": "REGSLEEVE",
+       "perYear": 7.45,
+       "volatility": 13.03,
+       "sharpe": 0.283,
+       "worstDrop": -40.27,
+       "lead": -3.38,
+       "sharpeDiff": -0.181,
+       "equalVolLead": -2.79,
+       "chanceReturn": 1,
+       "aloneReturn": 0.981,
+       "chanceEqualVol": 1,
+       "aloneEqualVol": 0.9467,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 1,
+       "found80": {
+        "returnLeadPerYear": 5.24,
+        "equalVolLeadPerYear": 5.92,
+        "sharpeDiff": 0.385
+       }
+      },
+      {
+       "id": "60/40",
+       "perYear": 9.31,
+       "volatility": 10.27,
+       "sharpe": 0.495,
+       "worstDrop": -29.26,
+       "lead": -1.53,
+       "sharpeDiff": 0.031,
+       "equalVolLead": 0.48,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9563,
+       "chanceEqualVol": 0.6753,
+       "aloneEqualVol": 0.2177,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.8274,
+       "found80": {
+        "returnLeadPerYear": 2.87,
+        "equalVolLeadPerYear": 2.19,
+        "sharpeDiff": 0.142
+       }
+      },
+      {
+       "id": "90/60",
+       "perYear": 10.47,
+       "volatility": 15.01,
+       "sharpe": 0.45,
+       "worstDrop": -47.38,
+       "lead": -0.36,
+       "sharpeDiff": -0.015,
+       "equalVolLead": -0.22,
+       "chanceReturn": 0.9979,
+       "aloneReturn": 0.7027,
+       "chanceEqualVol": 0.9719,
+       "aloneEqualVol": 0.6259,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.9964,
+       "found80": {
+        "returnLeadPerYear": 2.06,
+        "equalVolLeadPerYear": 2.22,
+        "sharpeDiff": 0.144
+       }
+      },
+      {
+       "id": "PARITY1.5",
+       "perYear": 8.15,
+       "volatility": 11.25,
+       "sharpe": 0.368,
+       "worstDrop": -29.45,
+       "lead": -2.68,
+       "sharpeDiff": -0.097,
+       "equalVolLead": -1.49,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9569,
+       "chanceEqualVol": 0.9964,
+       "aloneEqualVol": 0.8142,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.9999,
+       "found80": {
+        "returnLeadPerYear": 4.96,
+        "equalVolLeadPerYear": 5.55,
+        "sharpeDiff": 0.36
+       }
+      },
+      {
+       "id": "90/60T",
+       "perYear": 9.04,
+       "volatility": 11.22,
+       "sharpe": 0.441,
+       "worstDrop": -23.32,
+       "lead": -1.79,
+       "sharpeDiff": -0.024,
+       "equalVolLead": -0.37,
+       "chanceReturn": 1,
+       "aloneReturn": 0.8841,
+       "chanceEqualVol": 0.959,
+       "aloneEqualVol": 0.5691,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.994,
+       "found80": {
+        "returnLeadPerYear": 4.76,
+        "equalVolLeadPerYear": 5.64,
+        "sharpeDiff": 0.366
+       }
+      }
+     ]
+    },
+    "199401": {
+     "months": 394,
+     "market": {
+      "perYear": 10.88,
+      "volatility": 15.39,
+      "sharpe": 0.593,
+      "worstDrop": -50.31
+     },
+     "critical": {
+      "returnLead": 2.51,
+      "equalVol": 2.47
+     },
+     "rules": [
+      {
+       "id": "VT21",
+       "perYear": 10.03,
+       "volatility": 12.13,
+       "sharpe": 0.651,
+       "worstDrop": -36.38,
+       "lead": -0.84,
+       "sharpeDiff": 0.059,
+       "equalVolLead": 0.9,
+       "chanceReturn": 0.9996,
+       "aloneReturn": 0.7829,
+       "chanceEqualVol": 0.5875,
+       "aloneEqualVol": 0.156,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.7348,
+       "found80": {
+        "returnLeadPerYear": 3.24,
+        "equalVolLeadPerYear": 3.22,
+        "sharpeDiff": 0.209
+       }
+      },
+      {
+       "id": "VT126",
+       "perYear": 9.55,
+       "volatility": 12.34,
+       "sharpe": 0.607,
+       "worstDrop": -34.05,
+       "lead": -1.32,
+       "sharpeDiff": 0.015,
+       "equalVolLead": 0.22,
+       "chanceReturn": 1,
+       "aloneReturn": 0.8784,
+       "chanceEqualVol": 0.8709,
+       "aloneEqualVol": 0.3775,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.9426,
+       "found80": {
+        "returnLeadPerYear": 3.41,
+        "equalVolLeadPerYear": 3.09,
+        "sharpeDiff": 0.201
+       }
+      },
+      {
+       "id": "VT21L",
+       "perYear": 11.24,
+       "volatility": 14.01,
+       "sharpe": 0.66,
+       "worstDrop": -37.57,
+       "lead": 0.37,
+       "sharpeDiff": 0.067,
+       "equalVolLead": 1.04,
+       "chanceReturn": 0.9058,
+       "aloneReturn": 0.3759,
+       "chanceEqualVol": 0.6264,
+       "aloneEqualVol": 0.1742,
+       "chanceReturn54": 0.9698,
+       "chanceEqualVol54": 0.7704,
+       "found80": {
+        "returnLeadPerYear": 3.75,
+        "equalVolLeadPerYear": 4.09,
+        "sharpeDiff": 0.266
+       }
+      },
+      {
+       "id": "VT126L",
+       "perYear": 10.37,
+       "volatility": 14.03,
+       "sharpe": 0.604,
+       "worstDrop": -34.05,
+       "lead": -0.5,
+       "sharpeDiff": 0.012,
+       "equalVolLead": 0.18,
+       "chanceReturn": 0.9925,
+       "aloneReturn": 0.6448,
+       "chanceEqualVol": 0.8979,
+       "aloneEqualVol": 0.4152,
+       "chanceReturn54": 0.9993,
+       "chanceEqualVol54": 0.9589,
+       "found80": {
+        "returnLeadPerYear": 4.19,
+        "equalVolLeadPerYear": 4.32,
+        "sharpeDiff": 0.281
+       }
+      },
+      {
+       "id": "VARL",
+       "perYear": 10.99,
+       "volatility": 13.56,
+       "sharpe": 0.66,
+       "worstDrop": -32.57,
+       "lead": 0.11,
+       "sharpeDiff": 0.068,
+       "equalVolLead": 1.04,
+       "chanceReturn": 0.956,
+       "aloneReturn": 0.4701,
+       "chanceEqualVol": 0.7346,
+       "aloneEqualVol": 0.2431,
+       "chanceReturn54": 0.9903,
+       "chanceEqualVol54": 0.8566,
+       "found80": {
+        "returnLeadPerYear": 5.11,
+        "equalVolLeadPerYear": 5.67,
+        "sharpeDiff": 0.369
+       }
+      },
+      {
+       "id": "T10",
+       "perYear": 10.09,
+       "volatility": 10.92,
+       "sharpe": 0.714,
+       "worstDrop": -17.89,
+       "lead": -0.78,
+       "sharpeDiff": 0.122,
+       "equalVolLead": 1.87,
+       "chanceReturn": 0.9925,
+       "aloneReturn": 0.6213,
+       "chanceEqualVol": 0.6644,
+       "aloneEqualVol": 0.2049,
+       "chanceReturn54": 0.9993,
+       "chanceEqualVol54": 0.8034,
+       "found80": {
+        "returnLeadPerYear": 6.54,
+        "equalVolLeadPerYear": 8.14,
+        "sharpeDiff": 0.529
+       }
+      },
+      {
+       "id": "T12",
+       "perYear": 9.89,
+       "volatility": 12.09,
+       "sharpe": 0.642,
+       "worstDrop": -23.41,
+       "lead": -0.98,
+       "sharpeDiff": 0.049,
+       "equalVolLead": 0.76,
+       "chanceReturn": 0.9963,
+       "aloneReturn": 0.67,
+       "chanceEqualVol": 0.8394,
+       "aloneEqualVol": 0.3344,
+       "chanceReturn54": 0.9997,
+       "chanceEqualVol54": 0.9241,
+       "found80": {
+        "returnLeadPerYear": 6.25,
+        "equalVolLeadPerYear": 7.37,
+        "sharpeDiff": 0.479
+       }
+      },
+      {
+       "id": "T10L",
+       "perYear": 13.77,
+       "volatility": 19.33,
+       "sharpe": 0.642,
+       "worstDrop": -51.68,
+       "lead": 2.89,
+       "sharpeDiff": 0.05,
+       "equalVolLead": 0.76,
+       "chanceReturn": 0.0189,
+       "aloneReturn": 0.0018,
+       "chanceEqualVol": 0.4323,
+       "aloneEqualVol": 0.0869,
+       "chanceReturn54": 0.031,
+       "chanceEqualVol54": 0.5758,
+       "found80": {
+        "returnLeadPerYear": 2.97,
+        "equalVolLeadPerYear": 2.04,
+        "sharpeDiff": 0.133
+       }
+      },
+      {
+       "id": "T10+VT21",
+       "perYear": 9.61,
+       "volatility": 10.18,
+       "sharpe": 0.716,
+       "worstDrop": -17.33,
+       "lead": -1.27,
+       "sharpeDiff": 0.123,
+       "equalVolLead": 1.9,
+       "chanceReturn": 0.9983,
+       "aloneReturn": 0.7041,
+       "chanceEqualVol": 0.6628,
+       "aloneEqualVol": 0.2028,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.8019,
+       "found80": {
+        "returnLeadPerYear": 6.67,
+        "equalVolLeadPerYear": 8.21,
+        "sharpeDiff": 0.534
+       }
+      },
+      {
+       "id": "T10+VT21L",
+       "perYear": 10.72,
+       "volatility": 12.28,
+       "sharpe": 0.696,
+       "worstDrop": -22.07,
+       "lead": -0.15,
+       "sharpeDiff": 0.103,
+       "equalVolLead": 1.59,
+       "chanceReturn": 0.9719,
+       "aloneReturn": 0.5113,
+       "chanceEqualVol": 0.7284,
+       "aloneEqualVol": 0.2435,
+       "chanceReturn54": 0.9959,
+       "chanceEqualVol54": 0.8514,
+       "found80": {
+        "returnLeadPerYear": 6.96,
+        "equalVolLeadPerYear": 8.41,
+        "sharpeDiff": 0.547
+       }
+      },
+      {
+       "id": "T12+VT126L",
+       "perYear": 9.43,
+       "volatility": 12.62,
+       "sharpe": 0.588,
+       "worstDrop": -31.12,
+       "lead": -1.44,
+       "sharpeDiff": -0.005,
+       "equalVolLead": -0.07,
+       "chanceReturn": 0.9985,
+       "aloneReturn": 0.7162,
+       "chanceEqualVol": 0.9318,
+       "aloneEqualVol": 0.4831,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.9758,
+       "found80": {
+        "returnLeadPerYear": 7.49,
+        "equalVolLeadPerYear": 8.77,
+        "sharpeDiff": 0.57
+       }
+      },
+      {
+       "id": "HALF",
+       "perYear": 10.63,
+       "volatility": 12.06,
+       "sharpe": 0.699,
+       "worstDrop": -29.16,
+       "lead": -0.24,
+       "sharpeDiff": 0.107,
+       "equalVolLead": 1.64,
+       "chanceReturn": 0.9838,
+       "aloneReturn": 0.5579,
+       "chanceEqualVol": 0.3064,
+       "aloneEqualVol": 0.0573,
+       "chanceReturn54": 0.9984,
+       "chanceEqualVol54": 0.4348,
+       "found80": {
+        "returnLeadPerYear": 3.45,
+        "equalVolLeadPerYear": 3.62,
+        "sharpeDiff": 0.235
+       }
+      },
+      {
+       "id": "THIRDS",
+       "perYear": 10.53,
+       "volatility": 11.73,
+       "sharpe": 0.708,
+       "worstDrop": -23.73,
+       "lead": -0.35,
+       "sharpeDiff": 0.115,
+       "equalVolLead": 1.77,
+       "chanceReturn": 0.9859,
+       "aloneReturn": 0.5684,
+       "chanceEqualVol": 0.449,
+       "aloneEqualVol": 0.1052,
+       "chanceReturn54": 0.9985,
+       "chanceEqualVol54": 0.5928,
+       "found80": {
+        "returnLeadPerYear": 4.29,
+        "equalVolLeadPerYear": 4.85,
+        "sharpeDiff": 0.315
+       }
+      },
+      {
+       "id": "FOUR+VT126",
+       "perYear": 10.31,
+       "volatility": 11.36,
+       "sharpe": 0.711,
+       "worstDrop": -27.3,
+       "lead": -0.56,
+       "sharpeDiff": 0.119,
+       "equalVolLead": 1.83,
+       "chanceReturn": 0.992,
+       "aloneReturn": 0.6325,
+       "chanceEqualVol": 0.4341,
+       "aloneEqualVol": 0.0992,
+       "chanceReturn54": 0.9993,
+       "chanceEqualVol54": 0.5771,
+       "found80": {
+        "returnLeadPerYear": 4.85,
+        "equalVolLeadPerYear": 4.9,
+        "sharpeDiff": 0.319
+       }
+      },
+      {
+       "id": "FOUR+VT126L",
+       "perYear": 11.33,
+       "volatility": 13.05,
+       "sharpe": 0.706,
+       "worstDrop": -27.34,
+       "lead": 0.45,
+       "sharpeDiff": 0.113,
+       "equalVolLead": 1.74,
+       "chanceReturn": 0.918,
+       "aloneReturn": 0.3986,
+       "chanceEqualVol": 0.5615,
+       "aloneEqualVol": 0.1511,
+       "chanceReturn54": 0.9752,
+       "chanceEqualVol54": 0.7091,
+       "found80": {
+        "returnLeadPerYear": 5.44,
+        "equalVolLeadPerYear": 5.9,
+        "sharpeDiff": 0.383
+       }
+      },
+      {
+       "id": "FOUR+T10+VT21L",
+       "perYear": 11.42,
+       "volatility": 11.67,
+       "sharpe": 0.78,
+       "worstDrop": -17.65,
+       "lead": 0.54,
+       "sharpeDiff": 0.187,
+       "equalVolLead": 2.88,
+       "chanceReturn": 0.926,
+       "aloneReturn": 0.399,
+       "chanceEqualVol": 0.5282,
+       "aloneEqualVol": 0.1382,
+       "chanceReturn54": 0.9797,
+       "chanceEqualVol54": 0.6771,
+       "found80": {
+        "returnLeadPerYear": 7.52,
+        "equalVolLeadPerYear": 9.15,
+        "sharpeDiff": 0.594
+       }
+      },
+      {
+       "id": "CALM1.5",
+       "perYear": 11.58,
+       "volatility": 17.33,
+       "sharpe": 0.58,
+       "worstDrop": -47.92,
+       "lead": 0.71,
+       "sharpeDiff": -0.012,
+       "equalVolLead": -0.19,
+       "chanceReturn": 0.9063,
+       "aloneReturn": 0.3898,
+       "chanceEqualVol": 0.9419,
+       "aloneEqualVol": 0.5249,
+       "chanceReturn54": 0.9702,
+       "chanceEqualVol54": 0.9813,
+       "found80": {
+        "returnLeadPerYear": 7.23,
+        "equalVolLeadPerYear": 7.07,
+        "sharpeDiff": 0.46
+       }
+      },
+      {
+       "id": "REG",
+       "perYear": 9.54,
+       "volatility": 9.51,
+       "sharpe": 0.751,
+       "worstDrop": -17.13,
+       "lead": -1.33,
+       "sharpeDiff": 0.159,
+       "equalVolLead": 2.44,
+       "chanceReturn": 0.9989,
+       "aloneReturn": 0.7328,
+       "chanceEqualVol": 0.521,
+       "aloneEqualVol": 0.1317,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.6705,
+       "found80": {
+        "returnLeadPerYear": 6.35,
+        "equalVolLeadPerYear": 7.66,
+        "sharpeDiff": 0.498
+       }
+      },
+      {
+       "id": "REGL",
+       "perYear": 13.27,
+       "volatility": 15.34,
+       "sharpe": 0.733,
+       "worstDrop": -39.04,
+       "lead": 2.4,
+       "sharpeDiff": 0.141,
+       "equalVolLead": 2.16,
+       "chanceReturn": 0.1896,
+       "aloneReturn": 0.0329,
+       "chanceEqualVol": 0.2528,
+       "aloneEqualVol": 0.0408,
+       "chanceReturn54": 0.2734,
+       "chanceEqualVol54": 0.3726,
+       "found80": {
+        "returnLeadPerYear": 3.86,
+        "equalVolLeadPerYear": 4.41,
+        "sharpeDiff": 0.287
+       }
+      },
+      {
+       "id": "REGSLEEVE",
+       "perYear": 9.92,
+       "volatility": 11.08,
+       "sharpe": 0.69,
+       "worstDrop": -17.03,
+       "lead": -0.96,
+       "sharpeDiff": 0.097,
+       "equalVolLead": 1.5,
+       "chanceReturn": 0.9937,
+       "aloneReturn": 0.6462,
+       "chanceEqualVol": 0.7447,
+       "aloneEqualVol": 0.2597,
+       "chanceReturn54": 0.9995,
+       "chanceEqualVol54": 0.864,
+       "found80": {
+        "returnLeadPerYear": 7.1,
+        "equalVolLeadPerYear": 8.46,
+        "sharpeDiff": 0.55
+       }
+      },
+      {
+       "id": "60/40",
+       "perYear": 8.81,
+       "volatility": 9.69,
+       "sharpe": 0.671,
+       "worstDrop": -27.57,
+       "lead": -2.06,
+       "sharpeDiff": 0.079,
+       "equalVolLead": 1.21,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9222,
+       "chanceEqualVol": 0.474,
+       "aloneEqualVol": 0.1181,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.6213,
+       "found80": {
+        "returnLeadPerYear": 4.5,
+        "equalVolLeadPerYear": 3.47,
+        "sharpeDiff": 0.225
+       }
+      },
+      {
+       "id": "90/60",
+       "perYear": 10.79,
+       "volatility": 13.96,
+       "sharpe": 0.632,
+       "worstDrop": -41.45,
+       "lead": -0.09,
+       "sharpeDiff": 0.04,
+       "equalVolLead": 0.61,
+       "chanceReturn": 0.9738,
+       "aloneReturn": 0.5276,
+       "chanceEqualVol": 0.7452,
+       "aloneEqualVol": 0.287,
+       "chanceReturn54": 0.9966,
+       "chanceEqualVol54": 0.8642,
+       "found80": {
+        "returnLeadPerYear": 3.03,
+        "equalVolLeadPerYear": 3.47,
+        "sharpeDiff": 0.225
+       }
+      },
+      {
+       "id": "PARITY1.5",
+       "perYear": 7.93,
+       "volatility": 9.8,
+       "sharpe": 0.583,
+       "worstDrop": -29.45,
+       "lead": -2.95,
+       "sharpeDiff": -0.01,
+       "equalVolLead": -0.15,
+       "chanceReturn": 0.9999,
+       "aloneReturn": 0.8727,
+       "chanceEqualVol": 0.9362,
+       "aloneEqualVol": 0.5221,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.9782,
+       "found80": {
+        "returnLeadPerYear": 7.9,
+        "equalVolLeadPerYear": 9.49,
+        "sharpeDiff": 0.617
+       }
+      },
+      {
+       "id": "90/60T",
+       "perYear": 9.89,
+       "volatility": 10.05,
+       "sharpe": 0.749,
+       "worstDrop": -13.73,
+       "lead": -0.99,
+       "sharpeDiff": 0.156,
+       "equalVolLead": 2.4,
+       "chanceReturn": 0.9942,
+       "aloneReturn": 0.647,
+       "chanceEqualVol": 0.5774,
+       "aloneEqualVol": 0.1624,
+       "chanceReturn54": 0.9996,
+       "chanceEqualVol54": 0.7254,
+       "found80": {
+        "returnLeadPerYear": 7.1,
+        "equalVolLeadPerYear": 8.43,
+        "sharpeDiff": 0.548
+       }
+      }
+     ]
+    },
+    "201001": {
+     "months": 202,
+     "market": {
+      "perYear": 14.02,
+      "volatility": 14.87,
+      "sharpe": 0.865,
+      "worstDrop": -24.83
+     },
+     "critical": {
+      "returnLead": 2.48,
+      "equalVol": 2.56
+     },
+     "rules": [
+      {
+       "id": "VT21",
+       "perYear": 12.23,
+       "volatility": 12.06,
+       "sharpe": 0.903,
+       "worstDrop": -18.33,
+       "lead": -1.79,
+       "sharpeDiff": 0.038,
+       "equalVolLead": 0.56,
+       "chanceReturn": 1,
+       "aloneReturn": 0.942,
+       "chanceEqualVol": 0.8094,
+       "aloneEqualVol": 0.229,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.9091,
+       "found80": {
+        "returnLeadPerYear": 3.14,
+        "equalVolLeadPerYear": 2.93,
+        "sharpeDiff": 0.197
+       }
+      },
+      {
+       "id": "VT126",
+       "perYear": 11.23,
+       "volatility": 12.5,
+       "sharpe": 0.803,
+       "worstDrop": -20.22,
+       "lead": -2.8,
+       "sharpeDiff": -0.061,
+       "equalVolLead": -0.91,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9685,
+       "chanceEqualVol": 1,
+       "aloneEqualVol": 0.8025,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 1,
+       "found80": {
+        "returnLeadPerYear": 3.97,
+        "equalVolLeadPerYear": 3.71,
+        "sharpeDiff": 0.25
+       }
+      },
+      {
+       "id": "VT21L",
+       "perYear": 13.53,
+       "volatility": 14.08,
+       "sharpe": 0.874,
+       "worstDrop": -18.33,
+       "lead": -0.49,
+       "sharpeDiff": 0.009,
+       "equalVolLead": 0.14,
+       "chanceReturn": 0.9992,
+       "aloneReturn": 0.6432,
+       "chanceEqualVol": 0.9717,
+       "aloneEqualVol": 0.424,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.9934,
+       "found80": {
+        "returnLeadPerYear": 4.5,
+        "equalVolLeadPerYear": 4.57,
+        "sharpeDiff": 0.308
+       }
+      },
+      {
+       "id": "VT126L",
+       "perYear": 11.65,
+       "volatility": 14.14,
+       "sharpe": 0.753,
+       "worstDrop": -23.56,
+       "lead": -2.38,
+       "sharpeDiff": -0.112,
+       "equalVolLead": -1.67,
+       "chanceReturn": 1,
+       "aloneReturn": 0.8914,
+       "chanceEqualVol": 1,
+       "aloneEqualVol": 0.8672,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 1,
+       "found80": {
+        "returnLeadPerYear": 5.46,
+        "equalVolLeadPerYear": 5.08,
+        "sharpeDiff": 0.341
+       }
+      },
+      {
+       "id": "VARL",
+       "perYear": 13.01,
+       "volatility": 13.73,
+       "sharpe": 0.86,
+       "worstDrop": -16.1,
+       "lead": -1.01,
+       "sharpeDiff": -0.005,
+       "equalVolLead": -0.08,
+       "chanceReturn": 0.9999,
+       "aloneReturn": 0.7105,
+       "chanceEqualVol": 0.9857,
+       "aloneEqualVol": 0.4795,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.9984,
+       "found80": {
+        "returnLeadPerYear": 5.83,
+        "equalVolLeadPerYear": 6.18,
+        "sharpeDiff": 0.416
+       }
+      },
+      {
+       "id": "T10",
+       "perYear": 9.18,
+       "volatility": 11.18,
+       "sharpe": 0.714,
+       "worstDrop": -17.89,
+       "lead": -4.85,
+       "sharpeDiff": -0.151,
+       "equalVolLead": -2.25,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9956,
+       "chanceEqualVol": 1,
+       "aloneEqualVol": 0.8249,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 1,
+       "found80": {
+        "returnLeadPerYear": 5.65,
+        "equalVolLeadPerYear": 7.74,
+        "sharpeDiff": 0.52
+       }
+      },
+      {
+       "id": "T12",
+       "perYear": 10.06,
+       "volatility": 13.17,
+       "sharpe": 0.687,
+       "worstDrop": -23.41,
+       "lead": -3.97,
+       "sharpeDiff": -0.177,
+       "equalVolLead": -2.64,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9815,
+       "chanceEqualVol": 1,
+       "aloneEqualVol": 0.9388,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 1,
+       "found80": {
+        "returnLeadPerYear": 5.17,
+        "equalVolLeadPerYear": 5.69,
+        "sharpeDiff": 0.383
+       }
+      },
+      {
+       "id": "T10L",
+       "perYear": 17.08,
+       "volatility": 19.04,
+       "sharpe": 0.853,
+       "worstDrop": -27.09,
+       "lead": 3.05,
+       "sharpeDiff": -0.012,
+       "equalVolLead": -0.18,
+       "chanceReturn": 0.1366,
+       "aloneReturn": 0.02,
+       "chanceEqualVol": 0.9967,
+       "aloneEqualVol": 0.5671,
+       "chanceReturn54": 0.2101,
+       "chanceEqualVol54": 0.9996,
+       "found80": {
+        "returnLeadPerYear": 4.26,
+        "equalVolLeadPerYear": 2.32,
+        "sharpeDiff": 0.156
+       }
+      },
+      {
+       "id": "T10+VT21",
+       "perYear": 9.05,
+       "volatility": 10.39,
+       "sharpe": 0.749,
+       "worstDrop": -15.94,
+       "lead": -4.97,
+       "sharpeDiff": -0.115,
+       "equalVolLead": -1.72,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9976,
+       "chanceEqualVol": 1,
+       "aloneEqualVol": 0.7562,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 1,
+       "found80": {
+        "returnLeadPerYear": 5.55,
+        "equalVolLeadPerYear": 7.61,
+        "sharpeDiff": 0.512
+       }
+      },
+      {
+       "id": "T10+VT21L",
+       "perYear": 10.33,
+       "volatility": 12.71,
+       "sharpe": 0.726,
+       "worstDrop": -22.07,
+       "lead": -3.69,
+       "sharpeDiff": -0.139,
+       "equalVolLead": -2.06,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9445,
+       "chanceEqualVol": 1,
+       "aloneEqualVol": 0.7945,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 1,
+       "found80": {
+        "returnLeadPerYear": 6.8,
+        "equalVolLeadPerYear": 8.11,
+        "sharpeDiff": 0.545
+       }
+      },
+      {
+       "id": "T12+VT126L",
+       "perYear": 8.67,
+       "volatility": 13.46,
+       "sharpe": 0.581,
+       "worstDrop": -31.12,
+       "lead": -5.35,
+       "sharpeDiff": -0.283,
+       "equalVolLead": -4.21,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9732,
+       "chanceEqualVol": 1,
+       "aloneEqualVol": 0.9642,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 1,
+       "found80": {
+        "returnLeadPerYear": 7.81,
+        "equalVolLeadPerYear": 7.99,
+        "sharpeDiff": 0.537
+       }
+      },
+      {
+       "id": "HALF",
+       "perYear": 11.64,
+       "volatility": 12.1,
+       "sharpe": 0.855,
+       "worstDrop": -15.42,
+       "lead": -2.39,
+       "sharpeDiff": -0.01,
+       "equalVolLead": -0.14,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9946,
+       "chanceEqualVol": 0.9922,
+       "aloneEqualVol": 0.5141,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.9993,
+       "found80": {
+        "returnLeadPerYear": 2.82,
+        "equalVolLeadPerYear": 3.78,
+        "sharpeDiff": 0.254
+       }
+      },
+      {
+       "id": "THIRDS",
+       "perYear": 11.18,
+       "volatility": 12.18,
+       "sharpe": 0.816,
+       "worstDrop": -16.55,
+       "lead": -2.85,
+       "sharpeDiff": -0.049,
+       "equalVolLead": -0.73,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9972,
+       "chanceEqualVol": 1,
+       "aloneEqualVol": 0.7101,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 1,
+       "found80": {
+        "returnLeadPerYear": 3.01,
+        "equalVolLeadPerYear": 3.82,
+        "sharpeDiff": 0.257
+       }
+      },
+      {
+       "id": "FOUR+VT126",
+       "perYear": 11.42,
+       "volatility": 11.84,
+       "sharpe": 0.856,
+       "worstDrop": -21.43,
+       "lead": -2.6,
+       "sharpeDiff": -0.009,
+       "equalVolLead": -0.13,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9171,
+       "chanceEqualVol": 0.9884,
+       "aloneEqualVol": 0.5278,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.9987,
+       "found80": {
+        "returnLeadPerYear": 5.38,
+        "equalVolLeadPerYear": 5.88,
+        "sharpeDiff": 0.396
+       }
+      },
+      {
+       "id": "FOUR+VT126L",
+       "perYear": 12.04,
+       "volatility": 13.49,
+       "sharpe": 0.808,
+       "worstDrop": -24.94,
+       "lead": -1.99,
+       "sharpeDiff": -0.057,
+       "equalVolLead": -0.84,
+       "chanceReturn": 1,
+       "aloneReturn": 0.8141,
+       "chanceEqualVol": 0.9984,
+       "aloneEqualVol": 0.6579,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.9998,
+       "found80": {
+        "returnLeadPerYear": 6.55,
+        "equalVolLeadPerYear": 6.94,
+        "sharpeDiff": 0.467
+       }
+      },
+      {
+       "id": "FOUR+T10+VT21L",
+       "perYear": 10.49,
+       "volatility": 12.22,
+       "sharpe": 0.762,
+       "worstDrop": -17.65,
+       "lead": -3.53,
+       "sharpeDiff": -0.103,
+       "equalVolLead": -1.53,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9244,
+       "chanceEqualVol": 0.9999,
+       "aloneEqualVol": 0.7041,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 1,
+       "found80": {
+        "returnLeadPerYear": 7.23,
+        "equalVolLeadPerYear": 8.57,
+        "sharpeDiff": 0.577
+       }
+      },
+      {
+       "id": "CALM1.5",
+       "perYear": 15.17,
+       "volatility": 17.56,
+       "sharpe": 0.811,
+       "worstDrop": -27.9,
+       "lead": 1.15,
+       "sharpeDiff": -0.054,
+       "equalVolLead": -0.8,
+       "chanceReturn": 0.9645,
+       "aloneReturn": 0.3998,
+       "chanceEqualVol": 0.9964,
+       "aloneEqualVol": 0.6063,
+       "chanceReturn54": 0.9932,
+       "chanceEqualVol54": 0.9996,
+       "found80": {
+        "returnLeadPerYear": 10.71,
+        "equalVolLeadPerYear": 10.96,
+        "sharpeDiff": 0.737
+       }
+      },
+      {
+       "id": "REG",
+       "perYear": 11,
+       "volatility": 10.49,
+       "sharpe": 0.914,
+       "worstDrop": -17.13,
+       "lead": -3.02,
+       "sharpeDiff": 0.05,
+       "equalVolLead": 0.74,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9112,
+       "chanceEqualVol": 0.9415,
+       "aloneEqualVol": 0.3601,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.981,
+       "found80": {
+        "returnLeadPerYear": 6.57,
+        "equalVolLeadPerYear": 9.13,
+        "sharpeDiff": 0.614
+       }
+      },
+      {
+       "id": "REGL",
+       "perYear": 16.66,
+       "volatility": 16.39,
+       "sharpe": 0.94,
+       "worstDrop": -22.76,
+       "lead": 2.64,
+       "sharpeDiff": 0.076,
+       "equalVolLead": 1.13,
+       "chanceReturn": 0.4229,
+       "aloneReturn": 0.0671,
+       "chanceEqualVol": 0.8059,
+       "aloneEqualVol": 0.2325,
+       "chanceReturn54": 0.5592,
+       "chanceEqualVol54": 0.9065,
+       "found80": {
+        "returnLeadPerYear": 5.29,
+        "equalVolLeadPerYear": 5.81,
+        "sharpeDiff": 0.391
+       }
+      },
+      {
+       "id": "REGSLEEVE",
+       "perYear": 10.37,
+       "volatility": 12,
+       "sharpe": 0.764,
+       "worstDrop": -17.03,
+       "lead": -3.65,
+       "sharpeDiff": -0.101,
+       "equalVolLead": -1.5,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9244,
+       "chanceEqualVol": 0.9994,
+       "aloneEqualVol": 0.6958,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 1,
+       "found80": {
+        "returnLeadPerYear": 7.39,
+        "equalVolLeadPerYear": 9.09,
+        "sharpeDiff": 0.611
+       }
+      },
+      {
+       "id": "60/40",
+       "perYear": 9.73,
+       "volatility": 9.54,
+       "sharpe": 0.874,
+       "worstDrop": -21.96,
+       "lead": -4.29,
+       "sharpeDiff": 0.009,
+       "equalVolLead": 0.13,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9987,
+       "chanceEqualVol": 0.9735,
+       "aloneEqualVol": 0.4743,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.994,
+       "found80": {
+        "returnLeadPerYear": 4.08,
+        "equalVolLeadPerYear": 5.41,
+        "sharpeDiff": 0.364
+       }
+      },
+      {
+       "id": "90/60",
+       "perYear": 12.83,
+       "volatility": 13.59,
+       "sharpe": 0.854,
+       "worstDrop": -32.15,
+       "lead": -1.2,
+       "sharpeDiff": -0.011,
+       "equalVolLead": -0.16,
+       "chanceReturn": 1,
+       "aloneReturn": 0.8161,
+       "chanceEqualVol": 0.9893,
+       "aloneEqualVol": 0.5478,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 0.9988,
+       "found80": {
+        "returnLeadPerYear": 3.9,
+        "equalVolLeadPerYear": 6.21,
+        "sharpeDiff": 0.417
+       }
+      },
+      {
+       "id": "PARITY1.5",
+       "perYear": 7.02,
+       "volatility": 9.6,
+       "sharpe": 0.607,
+       "worstDrop": -29.45,
+       "lead": -7,
+       "sharpeDiff": -0.258,
+       "equalVolLead": -3.83,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9933,
+       "chanceEqualVol": 1,
+       "aloneEqualVol": 0.8682,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 1,
+       "found80": {
+        "returnLeadPerYear": 8.23,
+        "equalVolLeadPerYear": 13.3,
+        "sharpeDiff": 0.894
+       }
+      },
+      {
+       "id": "90/60T",
+       "perYear": 8.79,
+       "volatility": 9.6,
+       "sharpe": 0.776,
+       "worstDrop": -13.65,
+       "lead": -5.23,
+       "sharpeDiff": -0.089,
+       "equalVolLead": -1.32,
+       "chanceReturn": 1,
+       "aloneReturn": 0.9988,
+       "chanceEqualVol": 0.9994,
+       "aloneEqualVol": 0.6829,
+       "chanceReturn54": 1,
+       "chanceEqualVol54": 1,
+       "found80": {
+        "returnLeadPerYear": 5.41,
+        "equalVolLeadPerYear": 8.05,
+        "sharpeDiff": 0.541
+       }
+      }
+     ]
+    }
+   },
+   "activity": [
+    {
+     "id": "VT21",
+     "averageExposure": 0.92,
+     "tradedPerYear": 0.71
+    },
+    {
+     "id": "VT126",
+     "averageExposure": 0.91,
+     "tradedPerYear": 0.18
+    },
+    {
+     "id": "VT21L",
+     "averageExposure": 1.18,
+     "tradedPerYear": 2.21
+    },
+    {
+     "id": "VT126L",
+     "averageExposure": 1.13,
+     "tradedPerYear": 0.52
+    },
+    {
+     "id": "VARL",
+     "averageExposure": 1.17,
+     "tradedPerYear": 2.6
+    },
+    {
+     "id": "T10",
+     "averageExposure": 0.75,
+     "tradedPerYear": 1.46
+    },
+    {
+     "id": "T12",
+     "averageExposure": 0.73,
+     "tradedPerYear": 0.79
+    },
+    {
+     "id": "T10L",
+     "averageExposure": 1.35,
+     "tradedPerYear": 0.8
+    },
+    {
+     "id": "T10+VT21",
+     "averageExposure": 0.73,
+     "tradedPerYear": 1.63
+    },
+    {
+     "id": "T10+VT21L",
+     "averageExposure": 0.95,
+     "tradedPerYear": 3.06
+    },
+    {
+     "id": "T12+VT126L",
+     "averageExposure": 0.88,
+     "tradedPerYear": 1.24
+    },
+    {
+     "id": "HALF",
+     "averageExposure": 0.87,
+     "tradedPerYear": 0.73
+    },
+    {
+     "id": "THIRDS",
+     "averageExposure": 0.83,
+     "tradedPerYear": 0.74
+    },
+    {
+     "id": "FOUR+VT126",
+     "averageExposure": 0.9,
+     "tradedPerYear": 0.18
+    },
+    {
+     "id": "FOUR+VT126L",
+     "averageExposure": 1.13,
+     "tradedPerYear": 0.52
+    },
+    {
+     "id": "FOUR+T10+VT21L",
+     "averageExposure": 0.95,
+     "tradedPerYear": 3.05
+    },
+    {
+     "id": "CALM1.5",
+     "averageExposure": 1.48,
+     "tradedPerYear": 0.08
+    },
+    {
+     "id": "REG",
+     "averageExposure": 0.71,
+     "tradedPerYear": 2.08
+    },
+    {
+     "id": "REGL",
+     "averageExposure": 1.18,
+     "tradedPerYear": 2.13
+    },
+    {
+     "id": "REGSLEEVE",
+     "averageExposure": 0.76,
+     "tradedPerYear": 3.45
+    },
+    {
+     "id": "60/40",
+     "averageExposure": 1,
+     "tradedPerYear": 0.04
+    },
+    {
+     "id": "90/60",
+     "averageExposure": 1.48,
+     "tradedPerYear": 0.11
+    },
+    {
+     "id": "PARITY1.5",
+     "averageExposure": 1.49,
+     "tradedPerYear": 0.31
+    },
+    {
+     "id": "90/60T",
+     "averageExposure": 1.09,
+     "tradedPerYear": 2.37
+    }
+   ],
+   "verdicts": [
+    {
+     "id": "VT21",
+     "returnLead": "behind",
+     "equalVol": "could be luck"
+    },
+    {
+     "id": "VT126",
+     "returnLead": "behind",
+     "equalVol": "behind"
+    },
+    {
+     "id": "VT21L",
+     "returnLead": "behind",
+     "equalVol": "behind"
+    },
+    {
+     "id": "VT126L",
+     "returnLead": "behind",
+     "equalVol": "behind"
+    },
+    {
+     "id": "VARL",
+     "returnLead": "behind",
+     "equalVol": "behind"
+    },
+    {
+     "id": "T10",
+     "returnLead": "behind",
+     "equalVol": "could be luck"
+    },
+    {
+     "id": "T12",
+     "returnLead": "behind",
+     "equalVol": "could be luck"
+    },
+    {
+     "id": "T10L",
+     "returnLead": "could be luck",
+     "equalVol": "could be luck"
+    },
+    {
+     "id": "T10+VT21",
+     "returnLead": "behind",
+     "equalVol": "behind"
+    },
+    {
+     "id": "T10+VT21L",
+     "returnLead": "behind",
+     "equalVol": "behind"
+    },
+    {
+     "id": "T12+VT126L",
+     "returnLead": "behind",
+     "equalVol": "behind"
+    },
+    {
+     "id": "HALF",
+     "returnLead": "behind",
+     "equalVol": "could be luck"
+    },
+    {
+     "id": "THIRDS",
+     "returnLead": "behind",
+     "equalVol": "could be luck"
+    },
+    {
+     "id": "FOUR+VT126",
+     "returnLead": "behind",
+     "equalVol": "could be luck"
+    },
+    {
+     "id": "FOUR+VT126L",
+     "returnLead": "behind",
+     "equalVol": "behind"
+    },
+    {
+     "id": "FOUR+T10+VT21L",
+     "returnLead": "behind",
+     "equalVol": "behind"
+    },
+    {
+     "id": "CALM1.5",
+     "returnLead": "behind",
+     "equalVol": "behind"
+    },
+    {
+     "id": "REG",
+     "returnLead": "behind",
+     "equalVol": "behind"
+    },
+    {
+     "id": "REGL",
+     "returnLead": "behind",
+     "equalVol": "behind"
+    },
+    {
+     "id": "REGSLEEVE",
+     "returnLead": "behind",
+     "equalVol": "behind"
+    },
+    {
+     "id": "60/40",
+     "returnLead": "behind",
+     "equalVol": "could be luck"
+    },
+    {
+     "id": "90/60",
+     "returnLead": "behind",
+     "equalVol": "behind"
+    },
+    {
+     "id": "PARITY1.5",
+     "returnLead": "behind",
+     "equalVol": "behind"
+    },
+    {
+     "id": "90/60T",
+     "returnLead": "behind",
+     "equalVol": "behind"
+    }
+   ]
+  }
+ },
+ "older": {
+  "from": 193207,
+  "to": 196306,
+  "months": 372,
+  "market": {
+   "perYear": 14.66,
+   "volatility": 20.96,
+   "sharpe": 0.706,
+   "worstDrop": -49.46
+  },
+  "critical": {
+   "returnLead": 2.13,
+   "equalVol": 2.42
+  },
+  "rules": [
+   {
+    "id": "VT21",
+    "perYear": 11.27,
+    "volatility": 15.23,
+    "sharpe": 0.712,
+    "worstDrop": -50.26,
+    "lead": -3.39,
+    "sharpeDiff": 0.006,
+    "equalVolLead": 0.13,
+    "chanceReturn": 0.9977,
+    "aloneReturn": 0.9458,
+    "chanceEqualVol": 0.7911,
+    "aloneEqualVol": 0.4426,
+    "found80": {
+     "returnLeadPerYear": 5.18,
+     "equalVolLeadPerYear": 5.11,
+     "sharpeDiff": 0.244
+    }
+   },
+   {
+    "id": "VT126",
+    "perYear": 12.23,
+    "volatility": 14.71,
+    "sharpe": 0.79,
+    "worstDrop": -43.82,
+    "lead": -2.43,
+    "sharpeDiff": 0.084,
+    "equalVolLead": 1.76,
+    "chanceReturn": 0.9973,
+    "aloneReturn": 0.94,
+    "chanceEqualVol": 0.3445,
+    "aloneEqualVol": 0.1132,
+    "found80": {
+     "returnLeadPerYear": 3.77,
+     "equalVolLeadPerYear": 4.92,
+     "sharpeDiff": 0.235
+    }
+   },
+   {
+    "id": "VT21L",
+    "perYear": 11.65,
+    "volatility": 19.05,
+    "sharpe": 0.624,
+    "worstDrop": -68.01,
+    "lead": -3.01,
+    "sharpeDiff": -0.082,
+    "equalVolLead": -1.72,
+    "chanceReturn": 0.991,
+    "aloneReturn": 0.8868,
+    "chanceEqualVol": 0.9753,
+    "aloneEqualVol": 0.8016,
+    "found80": {
+     "returnLeadPerYear": 6.4,
+     "equalVolLeadPerYear": 6.37,
+     "sharpeDiff": 0.304
+    }
+   },
+   {
+    "id": "VT126L",
+    "perYear": 14.51,
+    "volatility": 18.49,
+    "sharpe": 0.774,
+    "worstDrop": -56.71,
+    "lead": -0.15,
+    "sharpeDiff": 0.068,
+    "equalVolLead": 1.44,
+    "chanceReturn": 0.861,
+    "aloneReturn": 0.545,
+    "chanceEqualVol": 0.5406,
+    "aloneEqualVol": 0.2172,
+    "found80": {
+     "returnLeadPerYear": 5.4,
+     "equalVolLeadPerYear": 6.65,
+     "sharpeDiff": 0.317
+    }
+   },
+   {
+    "id": "VARL",
+    "perYear": 10.47,
+    "volatility": 18.56,
+    "sharpe": 0.578,
+    "worstDrop": -73.96,
+    "lead": -4.19,
+    "sharpeDiff": -0.127,
+    "equalVolLead": -2.67,
+    "chanceReturn": 0.9925,
+    "aloneReturn": 0.8988,
+    "chanceEqualVol": 0.9857,
+    "aloneEqualVol": 0.8623,
+    "found80": {
+     "returnLeadPerYear": 8.44,
+     "equalVolLeadPerYear": 8.05,
+     "sharpeDiff": 0.384
+    }
+   },
+   {
+    "id": "T10",
+    "perYear": 6.87,
+    "volatility": 14.35,
+    "sharpe": 0.463,
+    "worstDrop": -47.66,
+    "lead": -7.79,
+    "sharpeDiff": -0.242,
+    "equalVolLead": -5.08,
+    "chanceReturn": 0.9996,
+    "aloneReturn": 0.9778,
+    "chanceEqualVol": 0.9971,
+    "aloneEqualVol": 0.9379,
+    "found80": {
+     "returnLeadPerYear": 9.32,
+     "equalVolLeadPerYear": 11.1,
+     "sharpeDiff": 0.53
+    }
+   },
+   {
+    "id": "T12",
+    "perYear": 8.58,
+    "volatility": 13.75,
+    "sharpe": 0.593,
+    "worstDrop": -47.27,
+    "lead": -6.08,
+    "sharpeDiff": -0.113,
+    "equalVolLead": -2.37,
+    "chanceReturn": 0.9996,
+    "aloneReturn": 0.9777,
+    "chanceEqualVol": 0.9792,
+    "aloneEqualVol": 0.8164,
+    "found80": {
+     "returnLeadPerYear": 7.45,
+     "equalVolLeadPerYear": 8.28,
+     "sharpeDiff": 0.395
+    }
+   },
+   {
+    "id": "T10L",
+    "perYear": 16.13,
+    "volatility": 26.02,
+    "sharpe": 0.666,
+    "worstDrop": -58.65,
+    "lead": 1.47,
+    "sharpeDiff": -0.04,
+    "equalVolLead": -0.84,
+    "chanceReturn": 0.5298,
+    "aloneReturn": 0.2136,
+    "chanceEqualVol": 0.9766,
+    "aloneEqualVol": 0.795,
+    "found80": {
+     "returnLeadPerYear": 4.75,
+     "equalVolLeadPerYear": 3.06,
+     "sharpeDiff": 0.146
+    }
+   },
+   {
+    "id": "T10+VT21",
+    "perYear": 6.28,
+    "volatility": 12.31,
+    "sharpe": 0.473,
+    "worstDrop": -52.54,
+    "lead": -8.38,
+    "sharpeDiff": -0.232,
+    "equalVolLead": -4.87,
+    "chanceReturn": 1,
+    "aloneReturn": 0.9868,
+    "chanceEqualVol": 0.9938,
+    "aloneEqualVol": 0.9055,
+    "found80": {
+     "returnLeadPerYear": 9.16,
+     "equalVolLeadPerYear": 12.04,
+     "sharpeDiff": 0.574
+    }
+   },
+   {
+    "id": "T10+VT21L",
+    "perYear": 6.92,
+    "volatility": 16.27,
+    "sharpe": 0.432,
+    "worstDrop": -63.84,
+    "lead": -7.74,
+    "sharpeDiff": -0.274,
+    "equalVolLead": -5.74,
+    "chanceReturn": 0.9994,
+    "aloneReturn": 0.9716,
+    "chanceEqualVol": 0.9979,
+    "aloneEqualVol": 0.9459,
+    "found80": {
+     "returnLeadPerYear": 10.17,
+     "equalVolLeadPerYear": 11.75,
+     "sharpeDiff": 0.561
+    }
+   },
+   {
+    "id": "T12+VT126L",
+    "perYear": 9.35,
+    "volatility": 15.4,
+    "sharpe": 0.594,
+    "worstDrop": -53.63,
+    "lead": -5.31,
+    "sharpeDiff": -0.112,
+    "equalVolLead": -2.35,
+    "chanceReturn": 0.997,
+    "aloneReturn": 0.9376,
+    "chanceEqualVol": 0.9663,
+    "aloneEqualVol": 0.7701,
+    "found80": {
+     "returnLeadPerYear": 8.73,
+     "equalVolLeadPerYear": 9.97,
+     "sharpeDiff": 0.476
+    }
+   },
+   {
+    "id": "HALF",
+    "perYear": 11.2,
+    "volatility": 16.19,
+    "sharpe": 0.674,
+    "worstDrop": -40.04,
+    "lead": -3.46,
+    "sharpeDiff": -0.032,
+    "equalVolLead": -0.67,
+    "chanceReturn": 0.9994,
+    "aloneReturn": 0.9733,
+    "chanceEqualVol": 0.9192,
+    "aloneEqualVol": 0.6333,
+    "found80": {
+     "returnLeadPerYear": 4.4,
+     "equalVolLeadPerYear": 5.22,
+     "sharpeDiff": 0.249
+    }
+   },
+   {
+    "id": "THIRDS",
+    "perYear": 10.38,
+    "volatility": 14.61,
+    "sharpe": 0.679,
+    "worstDrop": -43.37,
+    "lead": -4.27,
+    "sharpeDiff": -0.026,
+    "equalVolLead": -0.55,
+    "chanceReturn": 0.9996,
+    "aloneReturn": 0.9808,
+    "chanceEqualVol": 0.8961,
+    "aloneEqualVol": 0.5971,
+    "found80": {
+     "returnLeadPerYear": 4.98,
+     "equalVolLeadPerYear": 5.82,
+     "sharpeDiff": 0.278
+    }
+   },
+   {
+    "id": "REG",
+    "perYear": 6.11,
+    "volatility": 13.42,
+    "sharpe": 0.433,
+    "worstDrop": -48.57,
+    "lead": -8.55,
+    "sharpeDiff": -0.273,
+    "equalVolLead": -5.72,
+    "chanceReturn": 1,
+    "aloneReturn": 0.9879,
+    "chanceEqualVol": 0.9996,
+    "aloneEqualVol": 0.978,
+    "found80": {
+     "returnLeadPerYear": 8.7,
+     "equalVolLeadPerYear": 8.97,
+     "sharpeDiff": 0.428
+    }
+   },
+   {
+    "id": "REGL",
+    "perYear": 11.96,
+    "volatility": 21.99,
+    "sharpe": 0.581,
+    "worstDrop": -62.95,
+    "lead": -2.7,
+    "sharpeDiff": -0.125,
+    "equalVolLead": -2.62,
+    "chanceReturn": 0.9877,
+    "aloneReturn": 0.8669,
+    "chanceEqualVol": 0.9981,
+    "aloneEqualVol": 0.9503,
+    "found80": {
+     "returnLeadPerYear": 6.34,
+     "equalVolLeadPerYear": 5.22,
+     "sharpeDiff": 0.249
+    }
+   }
+  ]
+ }
+}

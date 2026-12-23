@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { deflateRawSync } from 'node:zlib'
+import { readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { align, parseTable, unzip } from '../lib/french.js'
@@ -139,16 +140,24 @@ test('only complete results are usable', () => {
 test('the website shows new results, and keeps the last good copy when something fails', async () => {
   let time = 0, calls = 0, answer
   const request = async url => { calls++; const x = answer(url); if (x instanceof Error) throw x; return new Response(typeof x === 'string' ? x : JSON.stringify(x), { status: x === '' ? 500 : 200 }) }
-  const newer = { ...results, through: 202611 }, serve = r => url => url.endsWith('results.json') ? r : board
+  // Months are counted from the saved data, so this test still works after every update.
+  const step = (m, n) => { const k = Math.floor(m / 100) * 12 + m % 100 - 1 + n; return Math.floor(k / 12) * 100 + k % 12 + 1 }
+  const next = step(results.through, 1), newer = { ...results, through: next }, contest = JSON.parse(readFileSync(new URL('../data/contest.json', import.meta.url), 'utf8'))
+  const serve = (r, c = contest) => url => url.endsWith('results.json') ? r : url.endsWith('contest.json') ? c : board
   const latest = createLatest(request, () => time)
   answer = () => Error('offline'); assert.equal((await latest()).results.through, results.through)
-  assert.equal((await latest()).results.through, results.through); assert.equal(calls, 2, 'waits a minute before trying again')
-  time += 61_000; answer = serve(newer); assert.equal((await latest()).results.through, 202611)
-  for (const bad of [() => '', () => '<html>', serve({ ...newer, strategies: [] }), serve({ ...results, through: 202609 })]) {
-    time += 31 * 60_000; answer = bad; assert.equal((await latest()).results.through, 202611)
+  assert.equal((await latest()).results.through, results.through); assert.equal(calls, 3, 'waits a minute before trying again')
+  time += 61_000; answer = serve(newer); assert.equal((await latest()).results.through, next)
+  for (const bad of [() => '', () => '<html>', serve({ ...newer, strategies: [] }), serve({ ...results, through: step(results.through, -1) })]) {
+    time += 31 * 60_000; answer = bad; assert.equal((await latest()).results.through, next)
   }
-  const page = homePage({ name: 'Test', url: 'https://example.com', repo: '' }, newer, board)
-  assert.match(page, /Data through November 2026/)
+  assert.match(homePage({ name: 'Test', url: 'https://example.com', repo: '' }, newer, board, contest), new RegExp(`Data through ${view.monthName(next)}`))
+  // A failed contest file is tried again after a minute and never hides the results. A new record replaces an old one.
+  const row = { month: 203001, ai: 'HALF', rule: 'FULL', reason: 'x', votes: ['HALF', 'HALF', 'HALF'], score: null }
+  time += 31 * 60_000; answer = serve(newer, ''); await latest(); time += 61_000
+  answer = serve(newer, { ...contest, fingerprint: 'one', rows: [row, { ...row, month: 203002 }] }); assert.equal((await latest()).contest.rows.length, 2)
+  time += 31 * 60_000; answer = serve(newer, { ...contest, fingerprint: 'one', rows: [row] }); assert.equal((await latest()).contest.rows.length, 2)
+  time += 31 * 60_000; answer = serve(newer, { ...contest, fingerprint: 'two', rows: [] }); assert.equal((await latest()).contest.rows.length, 0)
 })
 
 test('the scoreboard page reads well with scores', () => {

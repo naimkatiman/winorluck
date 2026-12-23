@@ -56,7 +56,7 @@ export function chartHTML(results, s) {
   const path = 'M' + at.map(p => p.join(' ')).join('L'), zero = y(0).toFixed(2), last = line.at(-1), since = year(results.publicSince)
   const levels = [[-3, '⅛×'], [-2, '¼×'], [-1, '½×'], [0, 'Same as the market'], [1, '2×'], [2, '4×']].filter(([v]) => v > bottom + 0.1 && v < top - (top - bottom) * 0.14)
   const times = 2 ** last, end = `${times >= 1 ? times.toFixed(1) : times.toFixed(2)}×`
-  return `<div class="plot" role="img" aria-label="${mixName(find(results, s).ideas)}: by ${monthName(results.through)} it had ${end} the money of the market.">
+  return `<div class="plot" role="img" aria-label="${mixName(find(results, s).ideas)}${s.exit ? ', with safety exit' : ''}: by ${monthName(results.through)} it had ${end} the money of the market.">
 <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
 <rect x="${x(since).toFixed(2)}" y="0" width="${(100 - x(since)).toFixed(2)}" height="100" class="late"/>
 ${levels.map(([v]) => `<line x1="0" x2="100" y1="${y(v).toFixed(2)}" y2="${y(v).toFixed(2)}" class="${v ? 'grid' : 'zero'}"/>`).join('')}
@@ -87,6 +87,6 @@ export function rankingHTML(results, s, exit) {
   const most = Math.max(...results.strategies.map(x => Math.abs(x.costs[s.costs].lead)))
   return list.map(({ ideas: mix, r, id }) => {
     const on = id === s.mix + (s.exit ? '-x' : ''), w = (Math.abs(r.lead) / most * 50).toFixed(1)
-    return `<li><button type="button" data-id="${id}" aria-pressed="${on}"><span class="n">${mixName(mix)}</span><span class="t"><i class="v-${r.verdict}" style="width:${w}%;${r.lead < 0 ? 'right' : 'left'}:50%"></i></span><b>${signed(r.lead)}</b><em>${labels[r.verdict]}</em></button></li>`
+    return `<li><button type="button" data-id="${id}" aria-pressed="${on}"><span class="n">${mixName(mix)}${exit ? '<span class="hide">, with safety exit</span>' : ''}</span><span class="t"><i class="v-${r.verdict}" style="width:${w}%;${r.lead < 0 ? 'right' : 'left'}:50%"></i></span><b>${signed(r.lead)}</b><em>${labels[r.verdict]}</em></button></li>`
   }).join('')
 }

@@ -42,6 +42,7 @@ try {
     const [mix, exit] = id.split('-')
     $('hint').textContent = ''
     set({ mix, exit: exit === 'x' })
+    $('verdict').focus({ preventScroll: true }) // the keyboard follows the screen
     $('try').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   })
   if (location.search) show()

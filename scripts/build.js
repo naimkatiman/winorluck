@@ -1,13 +1,13 @@
 // Builds the static copy of the website in dist/ from data/ and site/. No packages needed.
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { headers, homePage, lostPage } from '../lib/page.js'
-import { usable } from '../lib/usable.js'
+import { usable, usableContest } from '../lib/usable.js'
 
 const root = new URL('../', import.meta.url), dist = new URL('dist/', root)
 const read = async path => JSON.parse(await readFile(new URL(path, root), 'utf8'))
-const [site, results, board] = await Promise.all(['site/config.json', 'data/results.json', 'data/scoreboard.json'].map(read))
-if (!usable(results, board)) throw Error('The saved results are not complete.')
-const page = homePage(site, results, board)
+const [site, results, board, contest] = await Promise.all(['site/config.json', 'data/results.json', 'data/scoreboard.json', 'data/contest.json'].map(read))
+if (!usable(results, board) || !usableContest(contest)) throw Error('The saved results are not complete.')
+const page = homePage(site, results, board, contest)
 
 await rm(dist, { recursive: true, force: true })
 await mkdir(dist, { recursive: true })

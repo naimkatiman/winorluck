@@ -56,6 +56,16 @@ npm run build    # writes the website to dist/
 
 Two mixes were fixed on 23 December 2026, in [`data/scoreboard.json`](data/scoreboard.json). Every month from January 2027 is scored against the market. A saved score is never changed.
 
+## 24 more rules
+
+We also tested 24 rules for when to buy, sell, borrow or hold bonds. They were fixed before the results. None passes the luck test. Partly moving to cash in downtrends made the worst drop smaller (26% against 50%), but earned less: 0.6 points a year since 1963 and 3 points a year since 2010. See [all rules and results](research).
+
+## Can Gemini beat doing nothing?
+
+A paper-money contest between Gemini 4 Hydrogen (through OpenRouter), a plain trend rule and holding the market. The rules are in [CONTEST.md](CONTEST.md).
+
+It starts once the repository has a secret named `OPENROUTER_API_KEY`. To check the key, run the "Contest" workflow by hand: it makes one test call and saves nothing. Give the key a small monthly limit. One year should cost less than a dollar.
+
 ## How updates reach the website
 
 A GitHub job looks for new data twice a week. If every check passes, it saves the results in this repository. The website reads them from here and shows them within about an hour. If GitHub can't be reached or the file is damaged, visitors see the last copy that was published with the site.

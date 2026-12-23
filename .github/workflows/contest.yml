@@ -1,0 +1,33 @@
+# Once a month, asks Gemini for next month's decision. Without the OPENROUTER_API_KEY secret it does nothing.
+# It never runs for pull requests, so nobody else's code can see the key.
+name: Contest
+on:
+  schedule: [{ cron: '23 7 20-25 * *' }]
+  workflow_dispatch:
+    inputs:
+      test: { description: 'Make one test call and save nothing', type: boolean, default: true }
+permissions: { contents: write }
+concurrency: update
+jobs:
+  contest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: main } # the newest commit, also when this run had to wait for another
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - run: npm test
+      - name: Ask Gemini
+        run: node scripts/contest.js ${{ inputs.test && '--test' || '' }}
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      - name: Save the answers
+        if: ${{ !cancelled() }} # also when only some answers came
+        run: |
+          git diff --quiet -- data/contest.json && { echo "Nothing to save."; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data: contest decision" -- data/contest.json
+          for try in 1 2 3; do git push && exit 0; git pull --rebase origin main; done
+          exit 1
