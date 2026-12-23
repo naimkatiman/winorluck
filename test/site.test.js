@@ -11,6 +11,7 @@ import worker, { createLatest } from '../worker/index.js'
 import { homePage } from '../lib/page.js'
 import { usable } from '../lib/usable.js'
 import * as view from '../site/view.js'
+import { bins, marbles, plan } from '../site/3d/luck.js'
 
 const results = JSON.parse(await readFile(new URL('../data/results.json', import.meta.url), 'utf8'))
 const board = JSON.parse(await readFile(new URL('../data/scoreboard.json', import.meta.url), 'utf8'))
@@ -131,6 +132,9 @@ test('only complete results are usable', () => {
   assert.equal(broken(r => { r.strategies[2].costs.real.lead = '<script>' }), false)
   assert.equal(broken(r => { r.strategies[2].costs.low.line[5] = null }), false)
   assert.equal(broken(r => { r.decades[0] = '<b>' }), false)
+  assert.equal(broken(r => { delete r.luck }), false)
+  assert.equal(broken(r => { r.luck.real[3] = '<b>' }), false)
+  assert.equal(broken(r => { delete r.strategies[4].costs.low.score }), false)
   assert.equal(broken(r => { r.strategies[0].costs.real.verdict = 'toString' }), false)
   assert.equal(broken((r, b) => { b.rows = [{ month: 202701, rcp: 1 }] }), false)
   assert.equal(broken((r, b) => { b.rows = [{ month: 202701, recorded: '2027-03-05', rcp: 1.2, rcpq: -0.4 }] }), true)
@@ -158,6 +162,20 @@ test('the website shows new results, and keeps the last good copy when something
   answer = serve(newer, { ...contest, fingerprint: 'one', rows: [row, { ...row, month: 203002 }] }); assert.equal((await latest()).contest.rows.length, 2)
   time += 31 * 60_000; answer = serve(newer, { ...contest, fingerprint: 'one', rows: [row] }); assert.equal((await latest()).contest.rows.length, 2)
   time += 31 * 60_000; answer = serve(newer, { ...contest, fingerprint: 'two', rows: [] }); assert.equal((await latest()).contest.rows.length, 0)
+})
+
+test('every marble tells the truth', () => {
+  for (const [name, luck] of Object.entries(results.luck)) {
+    assert.equal(luck.reduce((a, b) => a + b, 0), 10_000)
+    for (const s of results.strategies) {
+      const { score, chance } = s.costs[name], { list, flagBin, beat, flag } = plan(luck, score, chance)
+      assert.equal(list.length, marbles); assert.equal(list.filter(m => m.beat).length, beat); assert.equal(beat, Math.round(chance * marbles))
+      assert.ok(list.every(m => m.beat ? m.bin >= flagBin : m.bin <= flagBin), 'orange marbles lie past the flag')
+      assert.ok(flag >= 0 && flag <= bins)
+      // The piles keep the real shape: no bin is more than two marbles away from its share.
+      luck.forEach((n, i) => assert.ok(Math.abs(list.filter(m => m.bin === i).length - n / 10_000 * marbles) <= 2, `${s.id} ${name} bin ${i}`))
+    }
+  }
 })
 
 test('the scoreboard page reads well with scores', () => {

@@ -1,0 +1,122 @@
+// One canvas behind the page. Each 3D scene ("station") is drawn only inside its own section of the page,
+// and only while that section is on screen. The page works without any of this.
+import { T, clamp, ease, studio } from './kit.js'
+
+/**
+ * A station is { group, hot?, view, update(dt, time), press?(action), hold?(...), over?(action), busy?() }.
+ * view: { look:[x,y,z], tall, wide, yaw, pitch, swing?, fov? }  `tall` x `wide` is the size that must fit into the stage.
+ * The page marks the section with data-station="name" and the free area inside it with data-stage="name".
+ */
+export function createWorld(canvas) {
+  const still = matchMedia('(prefers-reduced-motion: reduce)'), dark = matchMedia('(prefers-color-scheme: dark)')
+  const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
+  renderer.toneMapping = T.NeutralToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.setClearAlpha(0)
+  renderer.info.autoReset = false
+  let room = studio(renderer, dark.matches), width = 0, height = 0, dirty = 4, last = 0, time = 0, frame = 0, calls = 0, triangles = 0
+  const stations = new Map(), drift = { x: 0, y: 0, gx: 0, gy: 0 }, look = new T.Vector3()
+
+  function light(s) {
+    const night = dark.matches
+    s.scene.environment = room; s.scene.environmentIntensity = night ? 1 : 0.92
+    s.sun.intensity = night ? 0.9 : 2.5; s.fill.intensity = night ? 0.15 : 0.3
+    s.ground.material.color.set(night ? '#020a14' : '#0b3f66'); s.ground.material.opacity = night ? 0.55 : 0.34
+    s.night?.(night)
+  }
+  dark.addEventListener('change', () => { room.dispose(); room = studio(renderer, dark.matches); for (const s of stations.values()) light(s); dirty = 4 })
+
+  function add(name, station) {
+    const scene = new T.Scene(), camera = new T.PerspectiveCamera(station.view.fov ?? 24, 1, 0.5, 120), { look: [x, y, z], tall, wide } = station.view, reach = Math.max(tall, wide) * 0.85
+    const sun = new T.DirectionalLight('#fff3df', 2.5), fill = new T.HemisphereLight('#dff3ff', '#5aa9d6', 0.3)
+    sun.position.set(x - 5, y + 9, z + 8.5); sun.target.position.set(x, y - 1, z); sun.castShadow = true
+    sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 0.5, far: 40 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; sun.shadow.radius = 5
+    const ground = new T.Mesh(new T.PlaneGeometry(120, 120).rotateX(-Math.PI / 2), new T.ShadowMaterial()); ground.receiveShadow = true
+    scene.add(sun, sun.target, fill, ground, station.group)
+    const s = Object.assign(station, { name, scene, camera, sun, fill, ground, section: document.querySelector(`[data-station="${name}"]`), stage: document.querySelector(`[data-stage="${name}"]`) })
+    stations.set(name, s); light(s); dirty = 4
+    return s
+  }
+
+  function resize() {
+    width = document.documentElement.clientWidth; height = canvas.clientHeight
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(width, height, false); dirty = 4
+  }
+  function aim(s) {
+    const box = s.stage.getBoundingClientRect(), v = s.view, tan = Math.tan(s.camera.fov * Math.PI / 360), swing = v.swing ?? 1
+    const distance = height / (2 * tan * Math.min(box.height / v.tall, box.width / v.wide)), yaw = v.yaw + drift.x * 0.16 * swing, pitch = v.pitch - drift.y * 0.06 * swing
+    look.set(...v.look)
+    s.camera.position.set(look.x + Math.sin(yaw) * Math.cos(pitch) * distance, look.y + Math.sin(pitch) * distance, look.z + Math.cos(yaw) * Math.cos(pitch) * distance)
+    s.camera.aspect = width / height; s.camera.far = distance + 60; s.camera.near = Math.max(0.3, distance - 25); s.camera.lookAt(look)
+    s.camera.setViewOffset(width, height, width / 2 - box.left - box.width / 2, height / 2 - box.top - box.height / 2, width, height)
+  }
+
+  // ---- pointer
+  const ray = new T.Raycaster(), point = new T.Vector2(), inside = event => [...stations.values()].find(s => { const b = s.section.getBoundingClientRect(); return event.clientY >= b.top && event.clientY <= b.bottom })
+  const pick = (s, event) => {
+    if (!s?.hot?.length) return null
+    point.set(event.clientX / width * 2 - 1, 1 - event.clientY / height * 2); ray.setFromCamera(point, s.camera)
+    const hit = ray.intersectObjects(s.hot, false)[0]
+    return hit ? { action: hit.object.userData.action, instance: hit.instanceId, point: hit.point } : null
+  }
+  /** Where the pointer meets a plane of the scene: for dragging. */
+  const onPlane = (s, event, plane) => { point.set(event.clientX / width * 2 - 1, 1 - event.clientY / height * 2); ray.setFromCamera(point, s.camera); return ray.ray.intersectPlane(plane, new T.Vector3()) }
+  let pressed = null
+  const blocked = event => event.target.closest?.('a,button,input,label,summary,select,dialog,[data-solid]')
+  addEventListener('pointermove', event => {
+    if (event.pointerType !== 'touch') { drift.gx = event.clientX / width * 2 - 1; drift.gy = event.clientY / height * 2 - 1; dirty = Math.max(dirty, 2) }
+    if (pressed) {
+      pressed.far ||= Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) > 9
+      if (pressed.hit.action.drag) { pressed.s.drag?.('move', pressed.hit, { event, dx: event.clientX - pressed.x, dy: event.clientY - pressed.y, onPlane: plane => onPlane(pressed.s, event, plane) }); dirty = 60 }
+      return
+    }
+    if (event.pointerType === 'touch') return
+    const s = blocked(event) ? null : inside(event), hit = pick(s, event)
+    document.documentElement.style.cursor = hit ? (hit.action.drag ? 'grab' : 'pointer') : ''
+    for (const x of stations.values()) x.over?.(x === s ? hit : null)
+  }, { passive: true })
+  addEventListener('pointerdown', event => {
+    if (blocked(event) || event.button) return
+    const s = inside(event), hit = pick(s, event); if (!hit) return
+    pressed = { s, hit, x: event.clientX, y: event.clientY, at: performance.now(), far: false }
+    if (hit.action.drag) { s.drag?.('start', hit, { event, dx: 0, dy: 0, onPlane: plane => onPlane(s, event, plane) }); document.documentElement.style.cursor = 'grabbing'; event.preventDefault() }
+  })
+  // The page must not scroll while a finger drags something in the scene.
+  document.addEventListener('touchmove', event => { if (pressed?.hit.action.drag) event.preventDefault() }, { passive: false })
+  const release = event => {
+    if (!pressed) return
+    const p = pressed; pressed = null; document.documentElement.style.cursor = ''; dirty = 90
+    const tap = event.type === 'pointerup' && !p.far && performance.now() - p.at < 700
+    if (p.hit.action.drag) p.s.drag?.('end', p.hit, { event, tap, dx: event.clientX - p.x, dy: event.clientY - p.y, onPlane: plane => onPlane(p.s, event, plane) })
+    if (tap) p.s.press?.(p.hit)
+  }
+  addEventListener('pointerup', release); addEventListener('pointercancel', release)
+
+  // ---- loop
+  function draw(now) {
+    frame = requestAnimationFrame(draw)
+    // `real` keeps shows on time on slow devices; `dt` keeps springs steady.
+    const real = Math.min(0.4, (now - last) / 1000 || 0.016), dt = Math.min(0.05, real); last = now
+    if (document.hidden) return
+    const seen = [...stations.values()].map(s => [s, s.section.getBoundingClientRect()]).filter(([, b]) => b.bottom > 0 && b.top < height)
+    if (still.matches && dirty <= 0 && !seen.some(([s]) => s.busy?.())) return
+    dirty--; if (!still.matches) time += dt
+    drift.x = ease(drift.x, still.matches ? 0 : drift.gx, 5, dt); drift.y = ease(drift.y, still.matches ? 0 : drift.gy, 5, dt)
+    renderer.info.reset(); renderer.setScissorTest(false); renderer.clear(); renderer.setScissorTest(true)
+    for (const [s, b] of seen) {
+      s.update(dt, time, { real, still: still.matches, box: b, height }); aim(s)
+      const bottom = Math.min(height, b.bottom), from = Math.max(0, b.top)
+      renderer.setScissor(0, height - bottom, width, bottom - from); renderer.setViewport(0, 0, width, height)
+      renderer.render(s.scene, s.camera)
+    }
+    calls = renderer.info.render.calls; triangles = renderer.info.render.triangles
+  }
+  addEventListener('resize', resize); addEventListener('scroll', () => { dirty = 4 }, { passive: true })
+  resize()
+  return {
+    add, still, wake: (n = 90) => { dirty = n },
+    async begin() { for (const s of stations.values()) { aim(s); await renderer.compileAsync(s.scene, s.camera).catch(() => {}) } last = performance.now(); if (!frame) frame = requestAnimationFrame(draw) },
+    busy: name => !!stations.get(name)?.busy?.(),
+    /** Where a point of a scene is on the screen. Used by the checks. */
+    screen(name, x, y, z) { const v = new T.Vector3(x, y, z).project(stations.get(name).camera); return [(v.x + 1) / 2 * width, (1 - v.y) / 2 * height] },
+    info: () => ({ calls, triangles, stations: stations.size })
+  }
+}

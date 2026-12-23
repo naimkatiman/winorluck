@@ -1,12 +1,12 @@
 // Draws the parts of the page that change with the chosen strategy. Used by the build and by the browser.
 export const ideas = {
-  rising: { letter: 'r', name: 'Rising', text: 'Up the most over the past year' },
-  cheap: { letter: 'c', name: 'Cheap', text: 'Low price for what the company owns' },
+  rising: { letter: 'r', name: 'Rising', text: 'Up the most in a year' },
+  cheap: { letter: 'c', name: 'Cheap', text: 'Low price for its assets' },
   profitable: { letter: 'p', name: 'Profitable', text: 'High profit for its size' },
-  calm: { letter: 'q', name: 'Calm', text: 'Smallest daily price swings' }
+  calm: { letter: 'q', name: 'Calm', text: 'Smallest price swings' }
 }
 const letters = Object.values(ideas).map(x => x.letter).join('')
-export const costNames = { real: 'As they were', modern: 'Always 0.25%', low: 'Always 0.1%' }
+export const costNames = { real: 'As they were', modern: '0.25%', low: '0.1%' }
 export const start = { mix: 'rcp', exit: false, costs: 'real' }
 
 export function readState(query) {

@@ -1,5 +1,5 @@
 // Builds the static copy of the website in dist/ from data/ and site/. No packages needed.
-import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { headers, homePage, lostPage } from '../lib/page.js'
 import { usable, usableContest } from '../lib/usable.js'
 
@@ -9,14 +9,18 @@ const [site, results, board, contest] = await Promise.all(['site/config.json', '
 if (!usable(results, board) || !usableContest(contest)) throw Error('The saved results are not complete.')
 const page = homePage(site, results, board, contest)
 
+// One stylesheet: the shared one, then one file per section.
+const styles = (await readdir(new URL('site/styles/', root)).catch(() => [])).filter(f => f.endsWith('.css')).sort()
+const css = (await Promise.all(['style.css', ...styles.map(f => `styles/${f}`)].map(f => readFile(new URL(`site/${f}`, root), 'utf8')))).join('\n')
+
 await rm(dist, { recursive: true, force: true })
 await mkdir(dist, { recursive: true })
 const put = (name, text) => writeFile(new URL(name, dist), text)
 await Promise.all([
   put('index.html', page), put('404.html', lostPage(site)), put('results.json', JSON.stringify(results)), put('scoreboard.json', JSON.stringify(board)),
-  put('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${site.url}/sitemap.xml\n`),
+  put('style.css', css), put('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${site.url}/sitemap.xml\n`),
   put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${site.url}/</loc></url></urlset>\n`),
   put('_headers', `/*\n${Object.entries(headers).map(([k, v]) => `  ${k}: ${v}`).join('\n')}\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n`),
-  ...['app.js', 'view.js', 'style.css', 'favicon.svg', 'og.png', 'fonts'].map(f => cp(new URL(`site/${f}`, root), new URL(f, dist), { recursive: true }))
+  ...['app.js', 'view.js', 'parts', 'favicon.svg', 'og.png', 'fonts', '3d'].map(f => cp(new URL(`site/${f}`, root), new URL(f, dist), { recursive: true }))
 ])
 console.log(`Built dist/: "${page.match(/<h1>(.*?)<\/h1>/)[1]}"`)

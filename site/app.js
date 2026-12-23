@@ -1,19 +1,28 @@
 import { chartHTML, decadesHTML, figuresHTML, find, mixName, rankingHTML, readState, verdictHTML, writeState } from './view.js'
 
 const $ = id => document.getElementById(id)
-const boxes = [...document.querySelectorAll('input[name=idea]')]
+const boxes = [...document.querySelectorAll('input[name=idea]')], calm = matchMedia('(prefers-reduced-motion: reduce)')
+let world = null, hero = null
+// Sections with their own script in parts/. Each works without 3D and may add a scene to the world.
+const parts = []
 
 try {
   const response = await fetch('/results.json')
   if (!response.ok) throw Error(response.status)
   const results = await response.json()
-  let state = readState(location.search)
+  let state = readState(location.search), open = true // open: the result has been shown
+  const years = Math.floor((results.through - results.from) / 100), key = `<p class="key">Each marble is ${years} years of history, replayed with all the skill taken out. The flag is your strategy. <b>Marbles past the flag did just as well by luck.</b></p>`
+  const result = () => find(results, state).costs[state.costs]
 
+  const tell = () => {
+    $('verdict').innerHTML = open ? verdictHTML(results, state) : key
+    $('pull').textContent = open && hero ? 'Pull it again' : 'Pull the lever'
+    document.documentElement.classList.toggle('waiting', !open)
+  }
   const show = () => {
     for (const box of boxes) box.checked = state.mix.includes(box.value)
     $('exit').checked = state.exit
     for (const radio of document.querySelectorAll('input[name=costs]')) radio.checked = radio.value === state.costs
-    $('verdict').innerHTML = verdictHTML(results, state)
     $('chart').innerHTML = chartHTML(results, state)
     $('figures').innerHTML = figuresHTML(results, state)
     $('decades').innerHTML = decadesHTML(results, state)
@@ -23,30 +32,72 @@ try {
       list.innerHTML = rankingHTML(results, state, exit)
       if (inside) list.querySelector(`[data-id="${focus}"]`)?.focus({ preventScroll: true })
     }
+    tell()
   }
-  const set = change => {
+  const page = {
+    results, calm, boxes,
+    get state() { return state }, get result() { return result() }, get world() { return world },
+    /** Shows another strategy everywhere. how: 'wait' (the lever must be pulled) or 'play'. */
+    set: (change, how) => set(change, how)
+  }
+  let mounted = []
+  const send = how => { hero?.set(state, results.luck[state.costs], result(), calm.matches ? 'still' : how); world?.wake() }
+  const set = (change, how = 'wait') => {
     state = { ...state, ...change }
     history.replaceState(null, '', writeState(state) + location.hash)
-    show()
+    open = !hero || calm.matches
+    show(); send(how)
+    for (const part of mounted) part.change?.(state)
+  }
+  const choose = (mix, more) => {
+    $('hint').textContent = mix ? '' : 'A strategy needs at least one idea.'
+    if (mix) set({ mix, ...more })
+    return !!mix
+  }
+  const pull = () => {
+    if (hero && !calm.matches) { hero.play(); open = false; tell() } else { open = true; tell(); $('verdict').focus({ preventScroll: true }) }
   }
 
   $('picker').addEventListener('change', event => {
     const mix = boxes.filter(b => b.checked).map(b => b.value).join('')
-    $('hint').textContent = mix ? '' : 'A strategy needs at least one idea.'
-    if (!mix) { event.target.checked = true; return }
-    set({ mix, exit: $('exit').checked, costs: document.querySelector('input[name=costs]:checked').value })
+    if (!choose(mix, { exit: $('exit').checked, costs: document.querySelector('input[name=costs]:checked').value })) event.target.checked = true
   })
+  $('picker').addEventListener('submit', event => { event.preventDefault(); pull() })
   $('all').addEventListener('click', event => {
     const id = event.target.closest('button')?.dataset.id
     if (!id) return
     const [mix, exit] = id.split('-')
     $('hint').textContent = ''
-    set({ mix, exit: exit === 'x' })
+    set({ mix, exit: exit === 'x' }, 'play')
     $('verdict').focus({ preventScroll: true }) // the keyboard follows the screen
-    $('try').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    $('try').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' })
   })
   if (location.search) show()
+  mounted = (await Promise.all(parts.map(name => import(`./parts/${name}.js`).then(m => m.mount(page)).catch(error => console.error(name, error))))).filter(Boolean)
   document.documentElement.dataset.ready = 'yes'
+
+  // The 3D machine. Without it, everything above still works.
+  try {
+    if (!document.createElement('canvas').getContext('webgl2')) throw Error('no WebGL 2')
+    await document.fonts.load('600 40px Outfit').catch(() => {})
+    const [{ createWorld }, { machine }] = await Promise.all([import('./3d/world.js'), import('./3d/machine.js')])
+    world = createWorld($('world'))
+    hero = await machine({
+      pull, done() { open = true; tell() },
+      press(action) {
+        if (action.token) choose(boxes.map(b => b.value).filter(l => state.mix.includes(l) !== (l === action.token)).join(''))
+        if (action.exit) set({ exit: !state.exit })
+        if (action.knob) { const all = ['real', 'modern', 'low']; set({ costs: all[(all.indexOf(state.costs) + 1) % 3] }) }
+      }
+    })
+    world.add('machine', hero); open = calm.matches; tell()
+    send('play'); await world.begin()
+    document.documentElement.classList.add('live')
+    globalThis.winorluck = world
+    addEventListener('winorluck:empty', () => set({})) // used by scripts/pictures.cjs
+    // Other scenes load after the first one, so that it starts fast.
+    for (const part of mounted) try { await part.scene?.(world) } catch (error) { console.warn('A scene is off:', error.message) }
+  } catch (error) { console.warn('3D is off:', error.message); world = hero = null; open = true; tell() }
 } catch (error) {
   console.error(error)
   $('hint').textContent = 'The other strategies could not be loaded. Please refresh the page.'
