@@ -14,6 +14,7 @@ export function mount(page) {
     if (at >= 0 && i !== at) sound('ride', { lead: line[i] })
     at = i; const now = rideAt(results, line, i)
     $('ride-year').textContent = now.year; $('ride-times').textContent = now.times; $('ride-times').className = now.side
+    track?.label(now.times, now.side)
     slider.value = i; slider.setAttribute('aria-valuetext', now.spoken); root.style.setProperty('--at', timeOf(i) / timeOf(last()))
   }
   const button = yes => { if (yes === playing) return; playing = yes; play.classList.toggle('on', yes); play.setAttribute('aria-label', yes ? 'Pause the ride' : 'Play the ride') }
@@ -50,7 +51,8 @@ export function mount(page) {
     async scene(world) {
       const { ride } = await import('../3d/ride.js')
       const made = await ride({ results, on: { time: t => show(nearest(t)), stop: () => button(false), near: yes => root.classList.toggle('riding', yes) } })
-      track = made; load(true); world.add('ride', made); world.wake(); root.classList.add('on3d')
+      track = made; load(true); // paints the flag too
+      world.add('ride', made); world.wake(); root.classList.add('on3d')
     }
   }
 }
