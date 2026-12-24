@@ -175,7 +175,7 @@ export async function ride({ results, on }) {
   let platesDirty = true
 
   // ---- signs that pop up beside you during the ride
-  const years = []; for (let y = 1970; y <= last; y += 10) years.push(y)
+  const years = []; for (let y = 1980; y <= last; y += 20) years.push(y)
   const yearArt = sign(768, 384, c => years.forEach((y, i) => { c.fillStyle = colours.ink; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = font(100); c.fillText(y, i % 3 * 256 + 128, Math.floor(i / 3) * 128 + 70) })); yearArt.paint()
   const yearBoards = many(join([paint(new T.CylinderGeometry(0.025, 0.025, 0.55, 10).translate(0, 0.27, 0), '#d99a35'), paint(new T.RoundedBoxGeometry(0.86, 0.44, 0.09, 3, 0.044).translate(0, 0.68, 0), '#fffdf8')]), toy, years.length), yearText = cards(0.84, 0.42, yearArt, years.map((_, i) => [i % 3 * 256, Math.floor(i / 3) * 128, 256, 128])); let popped = -1
 
@@ -192,7 +192,7 @@ export async function ride({ results, on }) {
   })
   const beam = gz(feetAt[0] - feetAt[1]) + 0.5, centre = gz((feetAt[0] + feetAt[1]) / 2), board = new T.Group(); gate.add(board); board.position.z = centre
   const frame3 = new T.RoundedBoxGeometry(0.26, 0.86, beam, 4, 0.12), panel = new T.RoundedBoxGeometry(0.31, 0.66, beam - 0.22, 4, 0.1); board.add(shadows(new T.Mesh(frame3, enamel('#fffdf8'))), new T.Mesh(new T.RoundedBoxGeometry(0.29, 0.73, beam - 0.15, 4, 0.12), brass), new T.Mesh(panel, navy))
-  const newsArt = sign(1024, 224, (c, w, h) => { c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#ffc38f'; c.font = font(84); c.fillText(`Since ${Math.floor(results.publicSince / 100)}`, w / 2, h * 0.26); c.fillStyle = '#fff'; fit(c, 'the ideas are public', 118, w - 30); c.fillText('the ideas are public', w / 2, h * 0.72) }); newsArt.paint()
+  const newsArt = sign(1024, 224, (c, w, h) => { c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#ffb06e'; c.font = font(100); c.fillText(Math.floor(results.publicSince / 100), w / 2, h * 0.29); c.fillStyle = '#fff'; fit(c, 'the secret is out', 112, w - 30); c.fillText('the secret is out', w / 2, h * 0.74) }); newsArt.paint()
   const news = new T.Mesh(T.mergeGeometries([1, -1].map(s => new T.PlaneGeometry(2.9, 0.634).rotateY(s * Math.PI / 2).translate(s * 0.158, 0, 0))), new T.MeshBasicMaterial({ map: newsArt.texture, transparent: true, toneMapped: false })); board.add(news)
   water.uniforms.dips.value[1].set(poleT, shore + 0.34, 0.27)
 
