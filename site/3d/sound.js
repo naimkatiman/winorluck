@@ -54,6 +54,9 @@ const sounds = {
   ride({ lead }) { if (often('ride', 0.03)) { const hz = note(Math.round(lead * 7) + 5, 196); tone(hz, { long: 0.34, loud: 0.13, type: 'triangle' }); tone(hz * 2, { long: 0.16, loud: 0.03 }) } },
   /** A post in the tank: its height is its note. */
   post({ lead }) { if (often('post', 0.05)) { const hz = note(Math.round(lead * 2.2) + 9, 196); tone(hz, { long: 0.5, loud: 0.13 }); tone(hz * 3.01, { long: 0.12, loud: 0.03 }) } },
+  /** A fall: a whistle that sinks as far as the money did, then a thud. */
+  falling({ share }) { if (often('falling', 0.035)) tone(1150 * 2 ** (-share * 2.4), { long: 0.09, loud: 0.09, type: 'triangle' }) },
+  thud({ hard }) { tone(110, { to: 38, long: 0.3 + hard * 0.2, loud: 0.3 + hard * 0.35 }); hiss(260, { long: 0.14, loud: 0.3 + hard * 0.5, q: 0.8 }); buzz(Math.round(hard * 110)) },
   right() { chord([3, 5, 7], 0.08) }, wrong() { tone(196, { long: 0.2, loud: 0.2, type: 'triangle' }); tone(147, { wait: 0.16, long: 0.45, loud: 0.22, type: 'triangle' }) },
   dice() { for (let i = 0; i < 6; i++) hiss(700 + Math.random() * 900, { wait: i * (0.05 + i * 0.012), long: 0.04, loud: 0.45 - i * 0.05 }) },
   tap() { if (often('tap', 0.04)) { tone(620, { to: 420, long: 0.05, loud: 0.12 }); hiss(2600, { long: 0.014, loud: 0.1 }) } },

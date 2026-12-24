@@ -178,6 +178,14 @@ test('every marble tells the truth', () => {
   }
 })
 
+test('the four ways to win show the numbers of the study', () => {
+  const page = homePage({ name: 'Test', url: 'https://example.com', repo: '' }, results, board), rules = JSON.parse(readFileSync(new URL('../data/rules.json', import.meta.url), 'utf8'))
+  const rows = [...page.matchAll(/data-return="([-\d.]+)" data-drop="([-\d.]+)"/g)].map(m => [Number(m[1]), Number(m[2])])
+  assert.equal(rows.length, 4)
+  for (const id of ['THIRDS', 'T10L', 'REG']) { const r = rules.rules.find(x => x.id === id); assert.ok(rows.some(([a, b]) => Math.abs(a - r.perYear) < 0.06 && Math.abs(b - r.drop) < 0.6), id) }
+  assert.match(page, /None of the 24 rules/)
+})
+
 test('the scoreboard page reads well with scores', () => {
   const rows = [{ month: 202701, recorded: '', rcp: 1.2, rcpq: -0.4 }, { month: 202702, recorded: '', rcp: -0.5, rcpq: -0.1 }]
   const page = homePage({ name: 'Test', url: 'https://example.com', repo: '' }, results, { ...board, rows })
