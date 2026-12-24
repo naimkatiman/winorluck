@@ -1,0 +1,48 @@
+#how{position:relative;padding:0 max(5vw,16px) clamp(16px,2.6vh,26px);background:var(--sky)}
+#how:is(.live *){background:none}
+#how .i-show,#how .i-foot{max-width:1360px;margin-inline:auto}
+#how .i-show{position:relative;padding-top:clamp(26px,4.6vh,52px)}
+#how .i-say{display:grid;gap:10px;position:relative;z-index:1;pointer-events:none}
+#how h2{font-size:clamp(33px,4.4vw,58px);line-height:1}
+#how .i-say p{font-size:18px}
+#how .i-stage,#how .i-lines,#how .i-pull{display:none}
+#how .i-parts{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;align-items:start}
+#how .i-parts button{font:600 17px/1.1 Outfit,system-ui,sans-serif;color:var(--ink);background:var(--card);border:0;border-radius:14px;min-height:46px;padding:0 16px;cursor:pointer}
+#how .i-parts button:hover,#how .near button{background:#ffe2cf;color:#10223a}
+#how .open button,#how .open button:hover{background:#c94700;color:#fff}
+#how .i-card{scroll-margin-block:14px;background:var(--card);border-radius:22px;padding:20px 22px 22px;display:grid;gap:9px;margin-top:8px}
+#how .i-card h3{font-size:25px;line-height:1.08}
+#how .i-card p{font-size:16px;line-height:1.5}
+#how .i-card dl{margin:0;display:grid;gap:8px}#how .i-card dl div{display:grid;gap:0}#how dt{font-weight:600}#how dd{font-size:15px;line-height:1.42}
+#how .i-live{border-top:1px solid var(--line);padding-top:9px}
+#how.one .i-parts li:not(.open) .i-card{display:none}
+#how:not(.one) .i-parts button{display:none}
+#how .i-foot{position:relative;margin-top:14px;min-height:46px}
+#how summary{cursor:pointer;width:fit-content;font-weight:600;min-height:46px;align-content:center;text-decoration:underline;text-underline-offset:3px}
+#how .i-links{position:absolute;right:0;top:0;display:flex;gap:4px 22px;max-width:none}#how .i-links a{min-height:46px;align-content:center;font-weight:500}
+#how .how{background:var(--card);border-radius:28px;padding:clamp(20px,3vw,40px);margin-top:8px;font-size:15.5px}#how .how h3{font-size:22px}#how .how ul+h3{margin-top:12px}
+#how.soon .i-show{min-height:clamp(600px,calc(100svh - 62px),1100px)}
+/* With the 3D scene the buttons sit on the parts and one card shows at a time. */
+#how.on .i-show{height:clamp(600px,calc(100svh - 62px),1100px);display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);gap:0 20px;align-content:start}
+#how.on .i-say{grid-area:1/1/2/3}
+#how.on .i-stage{display:block;position:absolute;inset:7% -1.5% 0 27%;pointer-events:none}
+#how.on .i-lines{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#how .i-lines path{stroke:#fff;stroke-width:1.5;fill:none}#how .i-lines circle{fill:#fff}#how .i-lines .ring{fill:none;stroke:#fff;stroke-width:1.5}
+#how .i-lines .on path,#how .i-lines .on .ring{stroke-width:2.5}
+#how.on .i-parts{display:block;margin:20px 0 0;grid-area:3/1}
+#how.on .i-parts button{position:absolute;left:0;top:0;min-height:44px;white-space:nowrap;box-shadow:0 3px 10px rgb(16 34 58/.16);will-change:transform}
+#how.on .i-card{margin:0;position:relative;z-index:1}
+#how.on .i-pull{grid-area:2/1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;font-weight:600;font-size:15px;margin-top:18px;position:relative;z-index:1}
+#inside-pull{appearance:none;-webkit-appearance:none;display:block;width:100%;height:44px;background:none;cursor:pointer;border-radius:22px}
+#inside-pull::-webkit-slider-runnable-track{height:14px;border-radius:7px;background:linear-gradient(#ff6a13,#ff6a13) 0/calc(15px + var(--at,1)*(100% - 30px)) 100% no-repeat,light-dark(#e6f4fc,#1b4468);box-shadow:inset 0 2px 3px rgb(16 34 58/.25)}
+#inside-pull::-moz-range-track{height:14px;border-radius:7px;background:light-dark(#e6f4fc,#1b4468);box-shadow:inset 0 2px 3px rgb(16 34 58/.25)}#inside-pull::-moz-range-progress{height:14px;border-radius:7px;background:#ff6a13}
+#inside-pull::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-8px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#ffe3cf 0 9%,#ff8b45 24%,#ff6a13 52%,#c94700);box-shadow:0 4px 7px rgb(16 34 58/.35);cursor:grab}
+#inside-pull::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:50%;background:radial-gradient(circle at 34% 28%,#ffe3cf 0 9%,#ff8b45 24%,#ff6a13 52%,#c94700);box-shadow:0 4px 7px rgb(16 34 58/.35)}
+@media(max-width:900px){
+#how.on .i-show{height:auto;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(400px,63svh) auto auto}
+#how .i-say p{font-size:16px}
+#how.on .i-say{grid-area:1/1}#how.on .i-stage{position:relative;inset:auto;grid-area:2/1;margin-inline:calc(-1*max(5vw,16px))}
+#how.on .i-pull{grid-area:3/1;margin-top:0}#how.on .i-parts{grid-area:4/1;margin-top:4px}
+#how.on .i-parts button{min-height:44px;padding:0 11px;font-size:14px;border-radius:12px}
+#how .i-card{padding:16px 18px 18px;gap:7px}#how .i-card h3{font-size:22px}#how .i-card p{font-size:15.5px;line-height:1.45}
+#how .i-links{position:static;flex-wrap:wrap;gap:0 20px}}
