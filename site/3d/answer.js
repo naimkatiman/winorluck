@@ -177,7 +177,7 @@ export async function answer(ways, on) {
         const sy = clamp(r.squash[0], 0.6, 1.25), sx = 1 + (1 - sy) * 0.5, up = y + bob + seat, tip = falling ? -0.16 : tense * 0.22 - r.wave * 0.05, sway = Math.sin(time * 1.3 + r.i * 2) * 0.03 * (still ? 0 : 1), nod = r.i === chosen && r.wave > 0.1 ? 0.12 : 0
         shirt.put(r.i, place(r.x, up, front, 0, 0, sway, sx * big, sy * big, sx * big)); const fy = up + 0.5 * big * (sy - 1)
         const looks = place(r.x, fy + 0.02, front, tip * 0.6, nod + sway, sway * 1.4, big); face.put(r.i, looks)
-        const open = still ? 0 : r.arms > 0.35 ? 1 : 0; smile.put(r.i, open ? gone : r.mode === 'down' && ways[r.i].drop < -40 ? sad.multiplyMatrices(looks, frown) : looks); shout.put(r.i, open ? place(r.x, fy + 0.02 - 0.45 * big * (falling ? 0.25 : -0.2), front, tip * 0.6, nod + sway, sway * 1.4, big, big * (falling ? 1.25 : 0.8), big) : gone)
+        const open = still ? 0 : r.arms > 0.35 ? 1 : 0; smile.put(r.i, open ? gone : r.mode === 'down' && ways[r.i].drop < -20 ? sad.multiplyMatrices(looks, frown) : looks); shout.put(r.i, open ? place(r.x, fy + 0.02 - 0.45 * big * (falling ? 0.25 : -0.2), front, tip * 0.6, nod + sway, sway * 1.4, big, big * (falling ? 1.25 : 0.8), big) : gone)
         for (const s of [-1, 1]) {
           const w = s > 0 ? r.wave : 0, a = r.arms, lift = Math.max(a, w), jig = falling ? Math.sin(time * 34 + s) * 0.12 : w ? Math.sin(time * 7) * 0.3 * w : 0
           arm.put(r.i * 2 + (s > 0 ? 1 : 0), place(r.x + s * 0.155 * sx * big, up + 0.27 * sy * big, front + 0.02, mix(-1.02, -2.75, lift), 0, s * mix(0.12, 0.8, lift) + jig, big * (1 + 0.25 * lift)))
