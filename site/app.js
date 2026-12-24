@@ -13,7 +13,7 @@ if (globalThis.AudioContext) {
   document.addEventListener('click', event => { if (event.target.closest('button,summary,a,.cost label,.exit') && !event.target.closest('#sound,#pull,[data-side],[data-bet]')) sound('tap') })
 }
 // Sections with their own script in parts/. Each works without 3D and may add a scene to the world.
-const parts = ['ride', 'guess', 'field', 'answer', 'vault', 'inside']
+const parts = ['end', 'ride', 'guess', 'field', 'answer', 'vault', 'inside']
 
 try {
   const response = await fetch('/results.json')

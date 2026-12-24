@@ -12,7 +12,7 @@ export function createWorld(canvas) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
   renderer.toneMapping = T.NeutralToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.setClearAlpha(0)
   renderer.info.autoReset = false
-  let room = studio(renderer, dark.matches), warmRoom = studio(renderer, dark.matches, true), width = 0, height = 0, dirty = 4, last = 0, time = 0, frame = 0, calls = 0, triangles = 0
+  let room = studio(renderer, dark.matches), warmRoom = studio(renderer, dark.matches, true), width = 0, height = 0, dirty = 4, last = 0, time = 0, frame = 0, calls = 0, triangles = 0, front = null
   const stations = new Map(), drift = { x: 0, y: 0, gx: 0, gy: 0 }, look = new T.Vector3()
 
   function light(s) {
@@ -23,7 +23,16 @@ export function createWorld(canvas) {
     s.ground.material.color.set(night ? '#020a14' : '#0b3f66'); s.ground.material.opacity = night ? 0.55 : 0.34
     s.night?.(night)
   }
-  dark.addEventListener('change', () => { room.dispose(); warmRoom.dispose(); room = studio(renderer, dark.matches); warmRoom = studio(renderer, dark.matches, true); for (const s of stations.values()) light(s); dirty = 4 })
+  dark.addEventListener('change', () => { room.dispose(); warmRoom.dispose(); room = studio(renderer, dark.matches); warmRoom = studio(renderer, dark.matches, true); for (const s of stations.values()) light(s); dress(); dirty = 4 })
+
+  /** A layer in front of all stations, in pixels of the page: { scene, camera, update(dt, time, info), night? }. */
+  function dress() {
+    if (!front) return
+    front.scene.environment = room; front.scene.environmentIntensity = dark.matches ? 0.95 : 0.74
+    for (const m of metals) m.envMap = warmRoom
+    front.night?.(dark.matches)
+  }
+  async function over(layer) { front = layer; dress(); layer.update(0.016, time, { still: still.matches, width, height }); await renderer.compileAsync(layer.scene, layer.camera).catch(() => {}); layer.ready = true; dirty = 4 }
 
   function add(name, station) {
     const scene = new T.Scene(), camera = new T.PerspectiveCamera(station.view.fov ?? 24, 1, 0.5, 120), { look: [x, y, z], tall, wide } = station.view, reach = Math.max(tall, wide) * 0.85
@@ -121,16 +130,20 @@ export function createWorld(canvas) {
       renderer.setScissor(0, height - bottom, width, bottom - from); renderer.setViewport(0, 0, width, height)
       renderer.render(s.scene, s.camera)
     }
+    if (front?.ready && front.update(dt, time, { still: still.matches, width, height })) {
+      renderer.setScissor(0, 0, width, height); renderer.setViewport(0, 0, width, height)
+      renderer.autoClear = false; renderer.clearDepth(); renderer.render(front.scene, front.camera); renderer.autoClear = true
+    }
     calls = renderer.info.render.calls; triangles = renderer.info.render.triangles
   }
   addEventListener('resize', resize); addEventListener('scroll', () => { dirty = 4 }, { passive: true })
   resize()
   return {
-    add, still, wake: (n = 90) => { dirty = n },
+    add, over, still, view: name => stations.get(name)?.view, wake: (n = 90) => { dirty = n },
     async begin() { for (const s of stations.values()) { aim(s); await renderer.compileAsync(s.scene, s.camera).catch(() => {}) } last = performance.now(); if (!frame) frame = requestAnimationFrame(draw) },
     busy: name => !!stations.get(name)?.busy?.(),
     /** Where a point of a scene is on the screen. Used by the checks. */
     screen(name, x, y, z) { const v = new T.Vector3(x, y, z).project(stations.get(name).camera); return [(v.x + 1) / 2 * width, (1 - v.y) / 2 * height] },
-    info: () => ({ calls, triangles, stations: stations.size })
+    info: () => ({ calls, triangles, stations: stations.size }), get front() { return front }
   }
 }

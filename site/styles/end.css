@@ -1,0 +1,11 @@
+#end{position:relative;padding:clamp(26px,4vh,44px) max(5vw,16px) clamp(34px,6vh,64px);display:grid;justify-items:center;text-align:center;gap:18px}
+#end .e-cup{display:none;width:100%}#end.on .e-cup{display:block;height:clamp(320px,47svh,520px)}
+#end h2{font-size:clamp(32px,4.4vw,58px);line-height:1.06;letter-spacing:-.015em}
+#end .e-again{font:600 23px/1 Outfit,system-ui,sans-serif;color:#fff;background:#c94700;border:0;border-radius:16px;min-height:66px;padding:0 34px;cursor:pointer;box-shadow:0 5px 0 #8a3000;margin-top:6px}
+#end .e-again:hover{background:#b84100}#end .e-again:active{transform:translateY(4px);box-shadow:0 1px 0 #8a3000}
+/* Room between the sections for the marble's rails. */
+:is(#ride,#guess,#all,#best,#scoreboard,#how,#end){margin-top:clamp(84px,11.5vh,118px)}
+/* Stations the marble has passed light up in the menu. */
+nav a{position:relative}nav a::before{content:"";position:absolute;left:50%;top:1px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:#ffb52e;box-shadow:0 0 0 2.5px color-mix(in srgb,var(--ink) 82%,transparent);transform:scale(0);transition:transform .35s cubic-bezier(.3,1.7,.5,1)}nav a.lit::before{transform:none}
+@media(max-width:900px){nav[popover] a::before{left:-15px;top:50%;margin:-4px 0 0}#end h2{font-size:clamp(22px,7.2vw,46px)}#end.on .e-cup{height:clamp(290px,43svh,400px)}}
+@media(prefers-reduced-motion:reduce){nav a::before{transition:none}}

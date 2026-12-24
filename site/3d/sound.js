@@ -61,6 +61,17 @@ const sounds = {
   thud({ hard }) { tone(110, { to: 38, long: 0.3 + hard * 0.2, loud: 0.3 + hard * 0.35 }); hiss(260, { long: 0.14, loud: 0.3 + hard * 0.5, q: 0.8 }); buzz(Math.round(hard * 110)) },
   /** A heavy door that rattles and stays shut. */
   locked() { for (let i = 0; i < 5; i++) { hiss(500 + (i % 2) * 260, { wait: i * 0.085, long: 0.06, loud: 0.5 - i * 0.07, q: 2 }); tone(92, { wait: i * 0.085, to: 70, long: 0.08, loud: 0.3 - i * 0.04 }) } tone(1320, { wait: 0.5, long: 0.3, loud: 0.06 }); buzz([20, 40, 20, 40, 30]) },
+  // The long roll. Every toy has its own sound; together they make a melody.
+  bell() { if (often('bell', 0.12)) for (const [k, loud, long] of [[1, 0.13, 1.3], [2.76, 0.05, 0.7], [5.4, 0.025, 0.3]]) tone(1046 * k, { long, loud }) },
+  bar({ n, pan = 0 }) { if (often('bar', 0.045)) { const hz = note(12 - n % 11, 261.6); tone(hz, { long: 0.36, loud: 0.12, pan }); tone(hz * 3.93, { long: 0.08, loud: 0.035, pan }) } },
+  clack() { if (often('clack', 0.1)) { hiss(900, { long: 0.05, loud: 0.5 }); tone(190, { to: 120, long: 0.1, loud: 0.22 }) } },
+  flap({ n = 0 }) { if (often('flap', 0.05)) { hiss(1500, { long: 0.05, loud: 0.25, q: 1 }); tone(note(7 + n * 2, 261.6), { long: 0.3, loud: 0.09, type: 'triangle' }) } },
+  lamp() { if (often('lamp', 0.1)) { hiss(3200, { long: 0.02, loud: 0.25, q: 5 }); tone(note(12, 261.6), { wait: 0.03, long: 0.5, loud: 0.07 }) } },
+  swirl() { if (often('swirl', 0.3)) for (let i = 0; i < 7; i++) tone(note(10 - i, 261.6), { wait: i * (0.085 - i * 0.006), long: 0.16, loud: 0.07, type: 'triangle' }) },
+  loop() { if (often('loop', 0.2)) tone(330, { to: 990, long: 0.32, loud: 0.09, type: 'triangle' }) },
+  gears() { if (often('gears', 0.2)) for (let i = 0; i < 7; i++) hiss(2000 + (i % 2) * 500, { wait: i * (0.04 + i * 0.008), long: 0.018, loud: 0.26, q: 6 }) },
+  cup() { hiss(2600, { long: 0.03, loud: 0.3, q: 4 }); chord([0, 2, 4, 5, 7, 10], 0.075); buzz([12, 40, 12]) },
+  lift() { hiss(500, { long: 0.5, loud: 0.3, q: 0.7 }); tone(150, { to: 1200, long: 2, loud: 0.09, type: 'triangle' }) },
   right() { chord([3, 5, 7], 0.08) }, wrong() { tone(196, { long: 0.2, loud: 0.2, type: 'triangle' }); tone(147, { wait: 0.16, long: 0.45, loud: 0.22, type: 'triangle' }) },
   dice() { for (let i = 0; i < 6; i++) hiss(700 + Math.random() * 900, { wait: i * (0.05 + i * 0.012), long: 0.04, loud: 0.45 - i * 0.05 }) },
   tap() { if (often('tap', 0.04)) { tone(620, { to: 420, long: 0.05, loud: 0.12 }); hiss(2600, { long: 0.014, loud: 0.1 }) } },
