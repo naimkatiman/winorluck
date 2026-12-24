@@ -6,7 +6,7 @@ import { sound } from '../3d/sound.js'
 
 export function mount({ results, calm }) {
   const root = document.getElementById('guess'), ask = root.querySelector('.ask'), cards = root.querySelector('.cards'), act = root.querySelector('.act')
-  let game, at = 0, score = 0, state = 'ask', scene = null, picked = 0, wake = () => {}
+  let game, marks = [], at = 0, score = 0, state = 'ask', scene = null, picked = 0, wake = () => {}
   const letter = i => 'AB'[i], round = () => game[at], name = r => mixName(r.ideas) + (r.exit ? ', with safety exit' : ''), say = (title, text) => { const html = `<h2>${title}</h2><p>${text}</p>`; if (ask.innerHTML !== html) ask.innerHTML = html }
   const button = (id, words, main) => `<button type="button" data-do="${id}"${main ? ' class="main"' : ''}>${words}</button>`
   // The keyboard follows the game, but the game never takes the focus from another part of the page.
@@ -21,8 +21,8 @@ export function mount({ results, calm }) {
     if (state === 'ask') { say('Which one is a real strategy?', at ? `Round ${at + 1} of ${rounds}. The other is coin flips.` : 'The other is just coin flips.'); act.innerHTML = '' }
     if (told) {
       const right = picked === r.real
-      say(right ? `Right, ${letter(r.real)} is real` : `No, ${letter(r.real)} is real`, `<span class="who">${letter(r.real)} is the strategy “${name(r)}”. </span>${letter(1 - r.real)} is a random walk: coin flips.`)
-      act.innerHTML = `<span class="tally">${score} right so far</span>${button('next', at === rounds - 1 ? 'See your score' : 'Next round', true)}`
+      say(right ? `Right! ${letter(r.real)} is real` : `No, ${letter(r.real)} is real`, `<span class="who">${letter(r.real)} is the strategy “${name(r)}”. </span>${letter(1 - r.real)} is a random walk: coin flips.`)
+      act.innerHTML = `<span class="tally"><span class="lamps" aria-hidden="true">${Array.from({ length: rounds }, (_, i) => `<i class="${i > at ? '' : marks[i] ? 'yes' : 'no'}"></i>`).join('')}</span>${score} right so far</span>${button('next', at === rounds - 1 ? 'See your score' : 'Next round', true)}`
     }
     if (state === 'end') {
       const o = outcome(score)
@@ -40,6 +40,7 @@ export function mount({ results, calm }) {
   function pick(side) {
     if (state !== 'ask') return
     hold(); state = 'wait'; root.dataset.state = state; picked = side; const right = side === round().real; if (right) score++
+    marks[at] = right
     sound('dice')
     if (scene) { scene.reveal(side, right, score, calm.matches); wake() } else tell()
   }
@@ -60,7 +61,7 @@ export function mount({ results, calm }) {
 
   return {
     async scene(world) {
-      const { guess } = await import('../3d/guess.js'), made = await guess({ pick, told: tell })
+      const { guess } = await import('../3d/guess.js'), made = await guess({ pick, told: tell, from: Math.floor(results.from / 100), to: Math.floor(results.through / 100) })
       world.add('guess', made); wake = n => world.wake(n)
       // The mountains grow when the visitor arrives.
       const begin = () => { scene = made; root.classList.add('on'); if (state === 'end') scene.finish(); else { play(); if (state === 'told') { state = 'ask'; if (picked === round().real) score--; pick(picked) } } }

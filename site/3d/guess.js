@@ -1,14 +1,14 @@
 // Skill or luck? Two paper mountains on turntables: one is a real strategy, the other is coin flips.
 // Pick one: the fake spins round and shows a die, the real one raises its name flag. Five rounds, then 32 coins
 // show what guessing would have scored.
-import { T, backOut, clamp, colours, ease, enamel, metal, mix, model, random, shadows, sign, smooth, spring } from './kit.js'
+import { T, backOut, clamp, colours, ease, enamel, metal, mix, model, pill, random, shadows, sign, smooth, spring } from './kit.js'
 
 const points = 128, half = 1.62, low = 0.34, high = 1.88, thick = 0.07       // the mountain
 const deck = 0.98, frontZ = 0.4, backZ = 0.16, rodZ = 0.76                    // plinth height, depth of the sheets
 const hills = [{ z: 0.52, share: 0.66, span: 7, colour: '#a9d9f3' }, { z: 0.64, share: 0.36, span: 15, colour: '#3f8fc4' }] // softer copies of the line, in front
 const beat = 0.42, landing = 0.95                                            // seconds: suspense, until the die lies still
 const wide = { look: [0, 1.96, 0], tall: 4.25, wide: 9.5, yaw: 0, pitch: 0.17 }
-const narrow = { look: [0, 3.62, 0], tall: 7.65, wide: 4.3, yaw: 0.1, pitch: 0.13 }
+const narrow = { look: [0, 3.55, 0], tall: 7.85, wide: 4.3, yaw: 0.1, pitch: 0.13 }
 const finalWide = { look: [0, 1.55, 0], tall: 3.9, wide: 7.4, yaw: 0, pitch: 0.2 }
 const finalNarrow = { look: [0, 3.2, 0], tall: 7.2, wide: 6.9, yaw: 0, pitch: 0.2 }
 
@@ -69,9 +69,11 @@ export async function guess(on) {
     const bars = new T.InstancedMesh(bar, orange, points - 1), dots = new T.InstancedMesh(joint, orange, points)
     for (const m of [bars, dots]) { m.frustumCulled = false; m.castShadow = m.receiveShadow = true }
     parent.add(bars, dots)
-    const rod = new T.Group(); parent.add(rod); small(new T.CylinderGeometry(0.018, 0.018, half * 2 + 0.2, 12).rotateZ(Math.PI / 2), brass, rod, 0, 0, rodZ)
+    const mark = pill(1.02, 0.2, '#fff', '#8a5a10'); mark.paint('Same as market'); mark.mesh.renderOrder = 2; mark.mesh.position.set(-half + 0.62, 0, rodZ + 0.03)
+    const rod = new T.Group(); parent.add(rod); rod.add(mark.mesh); small(new T.CylinderGeometry(0.018, 0.018, half * 2 + 0.2, 12).rotateZ(Math.PI / 2), brass, rod, 0, 0, rodZ)
     const posts = [-1, 1].map(s => { small(new T.SphereGeometry(0.042, 14, 10), brass, rod, s * (half + 0.1), 0, rodZ); return small(new T.CylinderGeometry(0.016, 0.016, 1, 10).translate(0, -0.5, 0), brass, rod, s * (half + 0.1), 0, rodZ) })
     const y = new Float32Array(points), under = new Float32Array(points), xs = Array.from({ length: points }, (_, i) => mix(-half, half, i / (points - 1))), z = frontZ - 0.1
+    ;[on.from, on.to].forEach((year, i) => { const p = pill(0.5, 0.2, '#fff', colours.ink); p.paint(String(year)); p.mesh.renderOrder = 2; p.mesh.position.set((i ? 1 : -1) * (half - 0.2), 0.13, rodZ - 0.06); parent.add(p.mesh) })
     return {
       /** heights: one per point. */
       draw(heights) {
@@ -130,7 +132,7 @@ export async function guess(on) {
     // the name flag
     const flag = new T.Group(), art = sign(1024, 384, (c, w, h, names, note) => {
       c.fillStyle = colours.ink; c.fillRect(0, 0, w, h); c.fillStyle = colours.orange; c.fillRect(0, h - 26, w, 26); c.textAlign = 'center'; c.textBaseline = 'middle'
-      const rows = [...names.map(words => [words, '#ffffff', 1]), ...(note ? [[note, '#ffd9bd', 0.72]] : [])], room = h - 60, all = rows.reduce((a, r) => a + r[2], 0)
+      const rows = [['The real strategy', '#ff9a57', 0.62], ...names.map(words => [words, '#ffffff', 1]), ...(note ? [[note, '#ffd9bd', 0.72]] : [])], room = h - 60, all = rows.reduce((a, r) => a + r[2], 0)
       let y = 18; for (const [words, colour, share] of rows) { const tall = room * share / all; text(c, words, w / 2, y + tall * 0.54, Math.min(190, tall * 0.86), w - 90, colour); y += tall }
     })
     hill.add(flag); flag.visible = false
@@ -174,6 +176,12 @@ export async function guess(on) {
   const you = new T.Group(), youArt = sign(512, 224, (c, w, h) => { c.fillStyle = colours.ink; c.fillRect(0, 0, w, h); c.textAlign = 'center'; c.textBaseline = 'middle'; text(c, 'You', w / 2, h * 0.54, 160, w - 40, '#ffffff') }); youArt.paint(); end.add(you)
   mesh(new T.CylinderGeometry(0.024, 0.024, 0.95, 14).translate(0, 0.475, 0), brass, you); mesh(new T.SphereGeometry(0.052, 18, 12), brass, you, 0, 0.96); const youCloth = mesh(new T.PlaneGeometry(0.78, 0.34), lit(youArt.texture), you, 0.41, 0.76)
 
+  // ---- the payoff: a warm spotlight on the winner, and paper confetti for a right guess
+  const beam = new T.SpotLight('#ffe2b4', 0, 16, 0.42, 0.7, 1.2); group.add(beam, beam.target)
+  const scraps = 170, toy = random(9), confetti = new T.InstancedMesh(new T.PlaneGeometry(0.12, 0.075), new T.MeshStandardMaterial({ roughness: 0.6, side: T.DoubleSide }), scraps), fly = Array.from({ length: scraps }, () => ({ a: toy() * Math.PI * 2, out: 0.4 + toy() * 2.7, up: 5 + toy() * 4.6, drag: 0.8 + toy() * 0.7, spin: 3 + toy() * 9, tilt: toy() * 6, x: (toy() - 0.5) * 2.4 }))
+  confetti.frustumCulled = false; confetti.visible = false; group.add(confetti); fly.forEach((_, i) => confetti.setColorAt(i, new T.Color(['#ff6a13', '#ffc53d', '#2f9e6e', '#7c8cf8', '#ffffff'][i % 5])))
+  let glow = 0, sunBase = null, offset = ''
+
   // ---- state
   let score = 0, drumTurn = [0, 0], results = [], playing = 0, picked = null, clock = 0, told = true, finale = 0, finaleGoal = 0, finaleClock = 0, blink = 0, youSize = [0, 0]
   const view = { ...wide, look: [...wide.look], swing: 0.7 }
@@ -184,7 +192,7 @@ export async function guess(on) {
     over(hit) { for (const s of stands) s.over = told ? 0 : hit?.action.side === s.side ? 1 : 0 },
     press({ action }) { if (!told && picked === null) on.pick(action.side) },
     /** At night a warm lamp shines on the game. */
-    night(on) { if (on) { api.sun.intensity = 2.3; api.sun.color.set('#ffe3bf'); api.scene.environmentIntensity = 1.5 } else api.sun.color.set('#fff3df'); for (const m of signs) m.emissiveIntensity = on ? 0.5 : 0 },
+    night(on) { sunBase = null; if (on) { api.sun.intensity = 2.3; api.sun.color.set('#ffe3bf'); api.scene.environmentIntensity = 1.5 } else api.sun.color.set('#fff3df'); for (const m of signs) m.emissiveIntensity = on ? 0.5 : 0 },
     /** A new round: both mountains fold down and new ones grow. */
     round(r, i, name, note) {
       const all = r.lines.flat(), lo = Math.min(...all), hi = Math.max(...all)
@@ -202,7 +210,7 @@ export async function guess(on) {
     },
     finish() { finaleGoal = 1; finaleClock = 0; for (let i = 0; i < 32; i++) coinMesh.setColorAt(i, coinList[i].k === score ? mine : gold); coinMesh.instanceColor.needsUpdate = true },
     reset() { score = 0; results = []; finaleGoal = 0 },
-    busy: () => !told || finale !== finaleGoal || stands.some(s => s.age < 2),
+    busy: () => !told || confetti.visible || finale !== finaleGoal || stands.some(s => s.age < 2),
     update(dt, time, { still }) {
       const box = api.stage.getBoundingClientRect(), tight = box.width < box.height * 1.15
       if (still) { dt = 0.016; finale = finaleGoal; finaleClock = 9 }
@@ -211,10 +219,22 @@ export async function guess(on) {
       for (const k of ['tall', 'wide', 'yaw', 'pitch']) view[k] = mix(base[k], last[k], f); for (let i = 0; i < 3; i++) view.look[i] = mix(base.look[i], last.look[i], f)
       if (picked !== null) { clock += dt; if (!told && clock > beat + landing) { told = true; on.told() } }
 
+      const told2 = picked !== null && clock > beat + 0.45 && !finaleGoal, winner = stands.find(s => s.real)
+      glow = still ? +told2 : ease(glow, +told2, 5, dt); sunBase ??= api.sun.intensity; api.sun.intensity = sunBase * (1 - glow * 0.36); beam.intensity = glow * 46
+      if (winner) { const { x, y, z } = winner.root.position; beam.position.set(x * 0.6, y + 6.4, z + 5.6); beam.target.position.set(x, y + 1.3, z) }
+      const burst = clock - beat - 0.62; confetti.visible = picked !== null && results[playing] && burst > 0 && burst < 3.4 && !still && !finaleGoal
+      if (confetti.visible && winner) fly.forEach((c, i) => {
+        const fade = (1 - Math.exp(-burst * 1.6)) / 1.6, y = winner.root.position.y + 1.5 + c.up * fade - c.drag * burst * burst * 0.62
+        confetti.setMatrixAt(i, matrix.compose(at.set(winner.root.position.x + c.x + Math.cos(c.a) * c.out * fade * 2 + Math.sin(burst * 3 + c.tilt) * 0.09, Math.max(0.02, y), winner.root.position.z + 0.7 + Math.sin(c.a) * c.out * fade), turn.setFromEuler(new T.Euler(c.tilt + burst * c.spin, burst * c.spin * 0.6, c.tilt)), grow.setScalar(clamp((3.4 - burst) * 2.5)))); confetti.instanceMatrix.needsUpdate = true
+      })
+      const spread = tight || !box.width ? '' : `${Math.round(Math.min(box.height / view.tall, box.width / view.wide) * 2.78 * 2)}px`; if (spread !== offset) { offset = spread; api.section.style.setProperty('--spread', spread || '0px') }
+
       for (const s of stands) {
         const d = s.side ? 1 : -1, out = smooth(finale * 1.25) * 9.5
         if (tight) { s.root.position.set(d * out, s.side ? 0 : 3.55, s.side ? 0.4 : -1.1); s.root.rotation.y = 0; s.shade.visible = !!s.side } else { s.root.position.set(d * (2.78 + out), 0, 0); s.root.rotation.y = -d * 0.13; s.shade.visible = true }
         s.root.visible = finale < 0.98
+        // the real one steps forward, the fake one steps back
+        const step = s.real ? glow : -glow; s.root.position.z += step * (tight ? 0.35 : 0.42); s.root.scale.setScalar(1 + step * 0.03); if (!tight) s.root.position.x += Math.max(0, step) * d * 0.1
         // hover: the plinth looks up at you
         s.lean = ease(s.lean, s.over, 12, dt); s.root.position.y += s.lean * 0.07; s.root.position.z += s.lean * 0.12
         s.press = spring(...s.press, 0, dt, 420, 20); s.push.position.z = 0.985 - clamp(s.press[0] * 0.3, -0.02, 0.1)

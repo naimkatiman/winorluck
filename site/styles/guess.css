@@ -30,6 +30,12 @@
 #guess.on .cards button:active b{transform:translateY(4px);box-shadow:0 1px 0 #8a3000}
 #guess.on[data-state=wait] .cards{visibility:hidden}
 #guess.on[data-state=told] .cards,#guess.on[data-state=end] .cards,#guess.on .act:empty{display:none}
-/* On a phone the flag in the scene shows the name. */
-@media(max-width:560px){#guess.on .who{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}#guess{--stage:max(330px,calc(100svh - 262px))}#guess .ask{min-height:104px;gap:6px}#guess .ask p{font-size:16px;line-height:1.4}#guess .act button{padding:0 20px}#guess .fair{margin-top:2px}}
+/* The flag in the scene shows the name. */
+#guess.on .who{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:560px){#guess{--stage:max(330px,calc(100svh - 262px))}#guess .ask{min-height:104px;gap:6px}#guess .ask p{font-size:16px;line-height:1.4}#guess .act button{padding:0 20px}#guess .fair{margin-top:2px}}
 #guess summary{min-height:44px;align-content:center}
+/* Each button stands under its own plinth. */
+@media(min-width:901px){#guess.on .cards{max-width:none;gap:calc(var(--spread,220px) - 210px)}#guess.on .cards b{min-width:210px;min-height:58px;font-size:21px}}
+#guess .tally{display:flex;align-items:center;gap:12px}#guess .lamps{display:flex;gap:6px}#guess .lamps i{width:16px;height:16px;border-radius:50%;border:2.5px solid var(--ink)}#guess .lamps .yes{background:#ff8a3c}#guess .lamps .no{background:var(--ink)}
+#guess[data-state=told] .ask h2{animation:pop .5s cubic-bezier(.2,1.7,.4,1)}
+@keyframes pop{from{transform:scale(.6)}}@media(prefers-reduced-motion:reduce){#guess .ask h2{animation:none!important}}
