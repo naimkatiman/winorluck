@@ -178,6 +178,15 @@ test('every marble tells the truth', () => {
   }
 })
 
+test('a bet is judged by the verdict and nothing else', () => {
+  assert.deepEqual(['won', 'unproven', 'luck', 'behind'].map(v => view.betWon('skill', v)), [true, true, false, null])
+  assert.deepEqual(['won', 'unproven', 'luck', 'behind'].map(v => view.betWon('luck', v)), [false, false, true, null])
+  for (const r of results.strategies) for (const costs of ['real', 'modern', 'low']) for (const bet of ['skill', 'luck']) {
+    const [mix, exit] = r.id.split('-'), html = view.verdictHTML(results, { mix, exit: !!exit, costs }, bet, { right: 1, total: 2 }), right = view.betWon(bet, r.costs[costs].verdict)
+    assert.match(html, right === null ? /Neither! It lost/ : right ? /class="call yes"><b>Good call/ : /class="call no"/); assert.doesNotMatch(html, /undefined|NaN/)
+  }
+})
+
 test('the four ways to win show the numbers of the study', () => {
   const page = homePage({ name: 'Test', url: 'https://example.com', repo: '' }, results, board), rules = JSON.parse(readFileSync(new URL('../data/rules.json', import.meta.url), 'utf8'))
   const rows = [...page.matchAll(/data-return="([-\d.]+)" data-drop="([-\d.]+)"/g)].map(m => [Number(m[1]), Number(m[2])])

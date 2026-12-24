@@ -61,9 +61,9 @@ export async function machine(on) {
       c.font = '600 232px Outfit, sans-serif'; c.fillStyle = '#ff8a3c'; return c.fillText(number, from, h * 0.55)
     }
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'
-    let px = 124; do c.font = `600 ${px}px Outfit, sans-serif`; while (c.measureText(big).width > w - 110 && (px -= 4) > 40)
-    c.fillText(big, w / 2, small ? h * 0.36 : h * 0.53)
-    if (small) { c.fillStyle = '#ffb27d'; px = 78; do c.font = `600 ${px}px Outfit, sans-serif`; while (c.measureText(small).width > w - 90 && (px -= 2) > 24); c.fillText(small, w / 2, h * 0.775) }
+    let px = 166; do c.font = `600 ${px}px Outfit, sans-serif`; while (c.measureText(big).width > w - 110 && (px -= 4) > 40)
+    c.fillText(big, w / 2, small ? h * 0.365 : h * 0.53)
+    if (small) { c.fillStyle = '#ffb27d'; px = 74; do c.font = `600 ${px}px Outfit, sans-serif`; while (c.measureText(small).width > w - 90 && (px -= 2) > 24); c.fillText(small, w / 2, h * 0.8) }
   })
   const screen = get(body, 'Screen')
   screen.material = new T.MeshBasicMaterial({ map: words.texture, toneMapped: false }); words.texture.flipY = false
@@ -154,12 +154,12 @@ export async function machine(on) {
   }
 
   function say(big, small = '', number) { if (shown !== big + small) { shown = big + small; words.paint(big, small, number) } }
-  const idle = () => say('Skill or luck?', 'Pull the lever')
+  const idle = () => say('Skill or luck?', 'Place your bet')
   function finish() {
     done = true
     prize.clear(); prize.add(shadows(prizes[result.verdict].clone())); prize.children[0].position.set(0, 0, 0); prizeGoal = 1
-    const p = clamp(result.chance), text = p < 0.01 ? '<1%' : `${Math.round(p * 100)}%`
-    if (result.verdict === 'behind') say('Behind the market', 'Doing nothing made more money'); else say({ won: 'It passed!', unproven: 'Unproven lately', luck: 'Could be luck' }[result.verdict], 'Luck did as well this often', text)
+    const p = clamp(result.chance), times = p > 0.99 ? 'over 99 times' : p < 0.01 ? 'less than once' : `${Math.round(p * 100)} times`
+    if (result.verdict === 'behind') say('Behind the market', 'Doing nothing made more money'); else say({ won: 'It passed!', unproven: 'Unproven lately', luck: 'Could be luck' }[result.verdict], `Luck did as well ${times} in 100`)
     less.paint('Luck did worse'); more.paint('Luck did as well')
     mood.set({ won: '#ffd34d', unproven: '#ffa63d', luck: '#ff8a3c', behind: '#7fb4ff' }[result.verdict])
     less.mesh.userData.on = Math.round(p * 100) < 100; more.mesh.userData.on = true
@@ -186,7 +186,7 @@ export async function machine(on) {
       if (clock > 0) draining = 1e-3
       done = true; idle()
     },
-    play(quick) { tried = true; sound('lever'); lay(state.plan); draining = 0; clock = 0; speed = quick ? 1.6 : 1; landed = passed = 0; done = false; prizeGoal = 0; pullSpeed = Math.max(pullSpeed, 9) },
+    play(quick, bet) { tried = true; if (bet) say(`You say: ${bet}`, 'Let’s see…'); sound('lever'); lay(state.plan); draining = 0; clock = 0; speed = quick ? 1.6 : 1; landed = passed = 0; done = false; prizeGoal = 0; pullSpeed = Math.max(pullSpeed, 9) },
     update(dt, time, { real, still }) {
       if (narrow !== innerWidth < 901) { narrow = innerWidth < 901; api.view.wide = narrow ? 5.5 : 6.6; api.view.look[0] = narrow ? 0.12 : -0.12; prize.position.set(narrow ? -2.05 : -2.75, 0, narrow ? 2 : 1) }
       // lever

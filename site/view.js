@@ -33,18 +33,27 @@ const year = m => Math.floor(m / 100)
 
 export const labels = { won: 'Won', unproven: 'Unproven since 1994', luck: 'Could be luck', behind: 'Behind' }
 
-export function verdictHTML(results, s) {
+/** Was the visitor's bet right? null: neither, because the strategy lost to the market. */
+export const betWon = (bet, verdict) => verdict === 'behind' ? null : (bet === 'luck') === (verdict === 'luck')
+const calls = {
+  skill: { won: 'Good call. This looks like skill.', unproven: 'Good call for the long run.', luck: 'You bet on skill. Not proven!', behind: 'Neither! It lost to the market.' },
+  luck: { won: 'You bet on luck. This looks like skill.', unproven: 'You bet on luck. In the long run it did better than that.', luck: 'Good call. Luck could have done it.', behind: 'Neither! It lost to the market.' }
+}
+export function verdictHTML(results, s, bet, tally) {
   const r = find(results, s).costs[s.costs], since = year(results.publicSince)
-  const best = p => `If none of the 30 strategies had any real edge, the best of them would still look this good ${percent(p)} of the time.`
+  const best = p => `We replayed history 10,000 times with no skill in it. The best of 30 lucky strategies did as well ${percent(p)} of the time.`
   const text = {
     won: ['It won, and it still does.', `${best(r.chance)} Since ${since} its lead also passes that test.`],
     unproven: [`It won in the long run, but is unproven since ${since}.`, `${best(r.chance)} But by ${since} the best-known of these ideas were public. ${r.recentLead > 0 ? `Its lead since then is small enough to be luck (${percent(r.recentChance)}).` : 'Since then it has trailed the market.'}`],
-    luck: ['It came out ahead, but that could be luck.', `${best(r.chance)} So we can’t tell skill from luck here.`],
+    luck: ['It came out ahead, but that could be luck.', `${best(r.chance)} To pass, that must be 5% or less.`],
     behind: ['It did worse than the market.', 'Owning the whole US market and doing nothing would have made more money.']
   }[r.verdict]
   const cheap = s.costs !== 'real' && ['won', 'unproven'].includes(r.verdict) ? ' Remember that nobody could trade this cheaply before the 1990s.' : ''
   const calmer = r.drop - results.market.drop >= 10 ? ` But its worst drop was smaller: ${Math.round(-r.drop)}%, against ${Math.round(-results.market.drop)}% for the market.` : ''
-  return `<h2 class="v-${r.verdict}">${text[0]}</h2><p>${text[1]}${cheap}${calmer}</p>`
+  const right = bet && betWon(bet, r.verdict), call = bet ? `<p class="call ${right === null ? 'none' : right ? 'yes' : 'no'}"><b>${calls[bet][r.verdict]}</b>${tally?.total > 1 ? ` <span>${tally.right} of ${tally.total} bets right</span>` : ''}</p>` : ''
+  // How far luck got, against the mark it has to stay under.
+  const gauge = r.verdict === 'behind' ? '' : `<div class="gauge" style="--at:${(r.chance * 100).toFixed(1)}%"><i></i><em></em><span>Passes up to 5%</span><span>Luck did as well: ${percent(r.chance).replace('about ', '')}</span></div>`
+  return `${call}<h2 class="v-${r.verdict}">${text[0]}</h2>${gauge}<p>${text[1]}${cheap}${calmer}</p>`
 }
 
 export function chartHTML(results, s) {

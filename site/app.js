@@ -1,4 +1,4 @@
-import { chartHTML, decadesHTML, figuresHTML, find, mixName, rankingHTML, readState, verdictHTML, writeState } from './view.js'
+import { betWon, chartHTML, decadesHTML, figuresHTML, find, mixName, rankingHTML, readState, verdictHTML, writeState } from './view.js'
 
 import { marbles } from './3d/luck.js'
 import { sound, toggle } from './3d/sound.js'
@@ -10,7 +10,7 @@ const ear = $('sound')
 if (globalThis.AudioContext) {
   ear.hidden = false
   ear.addEventListener('click', async () => ear.setAttribute('aria-pressed', await toggle()))
-  document.addEventListener('click', event => { if (event.target.closest('button,summary,a,.cost label,.exit') && !event.target.closest('#sound,#pull,[data-side]')) sound('tap') })
+  document.addEventListener('click', event => { if (event.target.closest('button,summary,a,.cost label,.exit') && !event.target.closest('#sound,#pull,[data-side],[data-bet]')) sound('tap') })
 }
 // Sections with their own script in parts/. Each works without 3D and may add a scene to the world.
 const parts = ['ride', 'guess', 'field', 'answer', 'vault', 'inside']
@@ -22,12 +22,15 @@ try {
   const able = !calm.matches && !!document.createElement('canvas').getContext('webgl2')
   let state = readState(location.search), open = !able // open: the result has been shown
   const years = Math.floor((results.through - results.from) / 100), key = `<p class="key">We replayed ${years} years of history 10,000 times with all the skill taken out. Each marble stands for ${10_000 / marbles} replays. The flag is your strategy. <b>Marbles past the flag did just as well by luck.</b></p>`
+  let bet = null, tally = { right: 0, total: 0 }
   const result = () => find(results, state).costs[state.costs]
 
   const tell = () => {
-    $('verdict').innerHTML = open ? verdictHTML(results, state) : key
+    $('verdict').innerHTML = open ? verdictHTML(results, state, bet, tally) : key
     $('pull').textContent = open && hero ? 'Pull it again' : 'Pull the lever'
     document.documentElement.classList.toggle('waiting', !open)
+    $('pull').hidden = !($('bets').hidden = open || !able)
+    for (const button of $('bets').querySelectorAll('button')) button.setAttribute('aria-pressed', button.dataset.bet === bet)
   }
   const show = () => {
     for (const box of boxes) box.checked = state.mix.includes(box.value)
@@ -56,7 +59,7 @@ try {
   const set = (change, how = 'wait') => {
     state = { ...state, ...change }
     history.replaceState(null, '', writeState(state) + location.hash)
-    open = !hero || calm.matches
+    open = !hero || calm.matches; bet = null
     show(); send(how)
     for (const part of mounted) part.change?.(state)
   }
@@ -66,13 +69,14 @@ try {
     return !!mix
   }
   const pull = () => {
-    if (hero && !calm.matches) { hero.play(); if (innerWidth < 901) $('stage').scrollIntoView({ behavior: 'smooth', block: 'center' }); open = false; tell() } else { open = true; tell(); $('verdict').focus({ preventScroll: true }) }
+    if (hero && !calm.matches) { hero.play(false, bet); if (innerWidth < 901) $('stage').scrollIntoView({ behavior: 'smooth', block: 'center' }); open = false; tell() } else { open = true; tell(); $('verdict').focus({ preventScroll: true }) }
   }
 
   $('picker').addEventListener('change', event => {
     const mix = boxes.filter(b => b.checked).map(b => b.value).join('')
     if (!choose(mix, { exit: $('exit').checked, costs: document.querySelector('input[name=costs]:checked').value })) event.target.checked = true
   })
+  $('bets').addEventListener('click', event => { const button = event.target.closest('button'); if (button && !hero?.busy()) { bet = button.dataset.bet; pull() } })
   $('picker').addEventListener('submit', event => { event.preventDefault(); pull() })
   $('all').addEventListener('click', event => {
     const id = event.target.closest('button')?.dataset.id
@@ -95,7 +99,11 @@ try {
     const [{ createWorld }, { machine }] = await Promise.all([import('./3d/world.js'), import('./3d/machine.js')])
     world = createWorld($('world'))
     hero = await machine({
-      pull, done() { open = true; tell() },
+      pull, done() {
+        const right = bet && !open ? betWon(bet, result().verdict) : null
+        if (right !== null) { tally.total++; tally.right += right }
+        open = true; tell()
+      },
       press(action) {
         if (action.token) choose(boxes.map(b => b.value).filter(l => state.mix.includes(l) !== (l === action.token)).join(''))
         if (action.exit) set({ exit: !state.exit })
