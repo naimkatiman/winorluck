@@ -19,6 +19,12 @@ test('the count is right before, during and after the first month', () => {
   assert.match(says(0, '2027-03-31'), /should appear around now/); assert.match(says(0, '2027-04-01'), /is not in yet/)
 })
 
+test('next to the clock the days are not said again, and the clock starts one day away', () => {
+  for (const [n, date, before] of [[0, '2026-12-24', 9], [0, '2027-01-01', 60], [0, '2027-03-01', 67], [1, '2027-03-20', 13]]) {
+    const w = waiting(made(n), day(date)); assert.equal(w.before, before); assert.doesNotMatch(w.rest, /\bdays?\b|undefined/); assert.match(w.rest, /^(The|January 2027 is)/)
+  }
+})
+
 test('after a score it counts to the next one', () => {
   assert.equal(says(1, '2027-03-20'), '12 days until April 2027. The next result, for February 2027, should appear around then.')
   assert.match(says(1, '2027-04-10'), /^108 days since we locked it\. The next result, for February 2027, should appear around now/)

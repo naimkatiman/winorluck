@@ -20,13 +20,14 @@ export const lockedName = board => dayName(written(board.locked))
 /** The month whose result comes next. */
 export const upcoming = board => board.rows.length ? plus(board.rows.at(-1).month, 1) : board.first
 
-/** What everybody is waiting for on this day: { kind, days, unit, text, label }. The text follows "8 days "; the label is for the clock. */
+/** What everybody is waiting for on this day: { kind, days, unit, text, label, rest, before }.
+ * The text follows "8 days "; the label is for the clock; `rest` is what is left to say next to the clock; `before` is the number one day earlier. */
 export function waiting(board, today) {
   const next = upcoming(board), when = due(next), which = board.rows.length ? 'next' : 'first', name = monthName(next)
-  const say = (kind, days, text, label) => { const unit = days === 1 ? 'day' : 'days'; return { kind, days, unit, text, label: `${unit} ${label}` } }
-  if (!board.rows.length && today < first(next)) return say('start', first(next) - today, `until ${name}, the first month that counts. Its result should appear around ${monthName(when)}.`, `until ${name}`)
-  if (today < first(when)) return say('result', first(when) - today, `until ${monthName(when)}. The ${which} result, for ${name}, should appear around then.`, `until ${monthName(when)}`)
-  return say('late', Math.max(0, today - written(board.locked)), `since we locked it. The ${which} result, for ${name}, ${today <= last(when) ? 'should appear around now' : 'is not in yet'}.`, 'since we locked it')
+  const say = (kind, days, text, label, rest) => { const unit = days === 1 ? 'day' : 'days'; return { kind, days, unit, text, label: `${unit} ${label}`, rest, before: kind === 'late' ? Math.max(0, days - 1) : days + 1 } }
+  if (!board.rows.length && today < first(next)) return say('start', first(next) - today, `until ${name}, the first month that counts. Its result should appear around ${monthName(when)}.`, `until ${name}`, `${name} is the first month that counts. Its result should appear around ${monthName(when)}.`)
+  if (today < first(when)) return say('result', first(when) - today, `until ${monthName(when)}. The ${which} result, for ${name}, should appear around then.`, `until ${monthName(when)}`, `The ${which} result, for ${name}, should appear around then.`)
+  return say('late', Math.max(0, today - written(board.locked)), `since we locked it. The ${which} result, for ${name}, ${today <= last(when) ? 'should appear around now' : 'is not in yet'}.`, 'since we locked it', `The ${which} result, for ${name}, ${today <= last(when) ? 'should appear around now' : 'is not in yet'}.`)
 }
 
 /** The day to look again: the end of the month in which the result should appear, or of a later month. */

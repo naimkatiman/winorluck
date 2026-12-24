@@ -1,8 +1,8 @@
-#guess{--stage:max(330px,calc(100svh - 272px));min-height:100svh;padding:clamp(26px,4.5vh,52px) max(5vw,16px) 18px;display:flex;flex-direction:column;position:relative;background:var(--sky)}
+#guess{--stage:max(340px,calc(100svh - clamp(26px,4.5vh,52px) - clamp(84px,12vh,110px) - 138px));min-height:100svh;padding:clamp(26px,4.5vh,52px) max(5vw,16px) 14px;display:flex;flex-direction:column;position:relative;background:var(--sky)}
 #guess:is(.live *){background:none}
 #guess>*{width:100%;max-width:1720px;margin-inline:auto}
 #guess .ask{display:grid;gap:8px;justify-items:center;text-align:center;outline:none;min-height:clamp(84px,12vh,110px);align-content:start}
-#guess .ask h2{font-size:clamp(30px,4.2vw,56px);line-height:1;letter-spacing:-.015em}
+#guess .ask h2{font-size:clamp(30px,4.2vw,56px);line-height:1;letter-spacing:-.015em}#guess .ask h2 span{white-space:nowrap}
 #guess .ask p{font-size:18px;text-wrap:balance;max-width:none}
 #guess .play3{position:relative;flex:none;display:grid;min-height:var(--stage)}
 #guess .play3>*{grid-area:1/1}
@@ -12,30 +12,37 @@
 #guess .cards button{cursor:pointer}#guess .cards button:disabled{cursor:default;opacity:1}
 #guess svg{width:100%;height:clamp(150px,34vh,320px);overflow:visible;display:block}
 #guess svg *{vector-effect:non-scaling-stroke}
-#guess .hill{fill:light-dark(#fff,#1b4468)}#guess .crest{fill:none;stroke:var(--hot);stroke-width:3;stroke-linejoin:round}#guess svg line{stroke:#b5821b;stroke-width:2}
-#guess .fake .hill{fill:#d8ad75}#guess .fake .crest{stroke:#8a5f2c}
+#guess .deep{fill:light-dark(#1d74b8,#14527f)}#guess .hill{fill:light-dark(#fff,#e9eef2)}#guess .crest{fill:none;stroke:var(--hot);stroke-width:3;stroke-linejoin:round}#guess svg line{stroke:#b5821b;stroke-width:2}
+#guess .fake .hill{fill:#e6c394}#guess .fake .deep{fill:#c08d50}#guess .fake .crest{stroke:#6d4517}
 #guess .cards b{justify-self:center;font-weight:600;padding:12px 26px;border-radius:14px;background:var(--card);min-height:50px}
 #guess .cards button:not(:disabled):hover b{background:#c94700;color:#fff}
-#guess .act{display:flex;flex-wrap:wrap;gap:10px 14px;justify-content:center;align-items:center;min-height:64px}
+#guess .act{display:flex;flex-wrap:wrap;gap:12px 26px;justify-content:center;align-items:center;min-height:72px}
 #guess .act button{font:600 20px/1 Outfit,system-ui,sans-serif;border:0;border-radius:16px;min-height:54px;padding:0 28px;cursor:pointer;background:var(--card);color:var(--ink)}
 #guess .act .main{color:#fff;background:#c94700;box-shadow:0 5px 0 #8a3000}#guess .act .main:hover{background:#b84100}#guess .act .main:active{transform:translateY(4px);box-shadow:0 1px 0 #8a3000}
 #guess .act a{font-weight:600;padding:14px 6px}
-#guess .tally{font-weight:600}#guess .note:empty{display:none}#guess .note{font-weight:600}
-#guess .fair{font-size:14.5px;text-align:center;margin-top:8px}#guess summary{cursor:pointer;display:inline-block;padding:10px 6px;text-decoration:underline;text-underline-offset:3px}#guess .fair p{margin:4px auto 10px;text-align:left}
-/* With the 3D scene the mountains are the charts. The real buttons stay, below them. */
-#guess.on .play3{min-height:0;grid-template-rows:var(--stage) auto}
-#guess.on .cards{grid-area:2/1;display:flex;justify-content:center;gap:clamp(12px,2vw,24px);height:64px}
+#guess .note:empty{display:none}#guess .note{font-weight:600}
+#guess .fair{font-size:14.5px;text-align:center;margin-top:4px}#guess summary{cursor:pointer;display:inline-block;padding:10px 6px;min-height:44px;align-content:center;text-decoration:underline;text-underline-offset:3px}#guess .fair p{margin:4px auto 10px;text-align:left}
+#guess .tally{display:flex;align-items:center;gap:14px;font-weight:600;font-size:17px}#guess .lamps{display:flex;gap:7px}#guess .lamps i{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--ink)}#guess .lamps .yes{background:#ff7a22}#guess .lamps .no{background:var(--ink)}#guess .lamps .now{box-shadow:inset 0 0 0 3.5px var(--sky);background:var(--ink)}
+/* With the 3D scene the mountains are the charts, and the real buttons lie unseen over the buttons of the toy. */
+#guess.on .play3{min-height:0;height:var(--stage)}
 #guess.on svg{display:none}
-#guess.on .cards b{background:#c94700;color:#fff;box-shadow:0 5px 0 #8a3000;font-size:20px;min-width:min(200px,40vw);min-height:54px;display:grid;place-content:center;grid-auto-flow:column;white-space:pre}
-#guess.on .cards button:active b{transform:translateY(4px);box-shadow:0 1px 0 #8a3000}
+#guess.on .cards{position:absolute;inset:0;max-width:none;display:block;pointer-events:none}
+#guess.on .cards button{position:absolute;border-radius:60px;pointer-events:auto;outline-offset:1px;outline-width:4px;-webkit-tap-highlight-color:transparent}
+#guess.on .cards button b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;min-height:0;padding:0}
+#guess.on [data-side="0"]{left:var(--ax,8%);top:var(--ay,74%);width:var(--aw,36%);height:var(--ah,80px)}
+#guess.on [data-side="1"]{left:var(--bx,56%);top:var(--by,74%);width:var(--bw,36%);height:var(--bh,80px)}
 #guess.on[data-state=wait] .cards{visibility:hidden}
-#guess.on[data-state=told] .cards,#guess.on[data-state=end] .cards,#guess.on .act:empty{display:none}
-/* The flag in the scene shows the name. */
-#guess.on .who{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media(max-width:560px){#guess{--stage:max(330px,calc(100svh - 262px))}#guess .ask{min-height:104px;gap:6px}#guess .ask p{font-size:16px;line-height:1.4}#guess .act button{padding:0 20px}#guess .fair{margin-top:2px}}
-#guess summary{min-height:44px;align-content:center}
-/* Each button stands under its own plinth. */
-@media(min-width:901px){#guess.on .cards{max-width:none;gap:calc(var(--spread,220px) - 210px)}#guess.on .cards b{min-width:210px;min-height:58px;font-size:21px}}
-#guess .tally{display:flex;align-items:center;gap:12px}#guess .lamps{display:flex;gap:6px}#guess .lamps i{width:16px;height:16px;border-radius:50%;border:2.5px solid var(--ink)}#guess .lamps .yes{background:#ff8a3c}#guess .lamps .no{background:var(--ink)}
-#guess[data-state=told] .ask h2{animation:pop .5s cubic-bezier(.2,1.7,.4,1)}
+#guess.on[data-state=told] .cards,#guess.on[data-state=end] .cards{display:none}
+#guess[data-state=told] .ask h2,#guess[data-state=end] .ask h2{animation:pop .5s cubic-bezier(.2,1.7,.4,1)}
 @keyframes pop{from{transform:scale(.6)}}@media(prefers-reduced-motion:reduce){#guess .ask h2{animation:none!important}}
+/* On a phone the toy is a tower, and the real buttons stand below it, near the thumb. */
+@media(max-width:560px){
+#guess{--stage:max(330px,calc(100svh - 294px));padding-top:22px}#guess .ask{min-height:100px;gap:8px}#guess .ask h2{font-size:clamp(28px,8.8vw,36px)}#guess .ask h2 .more{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#guess .ask p{font-size:16px;line-height:1.4}
+#guess[data-state=end]{--stage:max(300px,calc(100svh - 372px))}#guess[data-state=end] .ask{min-height:168px}#guess[data-state=end] .ask h2{font-size:clamp(28px,8.6vw,35px)}#guess[data-state=end] .ask h2 span{display:block;font-size:1.75em;line-height:1.05}
+#guess .act{min-height:116px;align-content:end;gap:14px 12px}#guess .tally{width:100%;justify-content:center}#guess .act button{padding:0 20px}#guess .fair{margin-top:0}
+#guess.on .cards{inset:auto 0 -116px;height:56px;display:grid;gap:12px;visibility:visible}
+#guess.on .cards button{position:static;width:auto;height:56px;border-radius:16px}
+#guess.on .cards button b{position:static;width:100%;height:56px;clip-path:none;overflow:visible;display:grid;place-content:center;grid-auto-flow:column;white-space:pre;border-radius:16px;background:var(--card);color:var(--ink);font-size:20px}
+#guess.on[data-state=wait] .cards button{opacity:0}
+#guess.on[data-state=ask] .act,#guess.on[data-state=wait] .act{align-content:start;padding-top:18px}
+}

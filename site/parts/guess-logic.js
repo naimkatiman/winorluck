@@ -62,11 +62,14 @@ export function deal(results, seed) {
 /** How many of the 32 ways five coins can fall give each score: 1, 5, 10, 10, 5, 1. */
 export const coins = Array.from({ length: rounds + 1 }, (_, k) => { let c = 1; for (let i = 0; i < k; i++) c = c * (rounds - i) / (i + 1); return c })
 
-/** The result in words. Every number follows from `coins`. */
+/** The result in words. Every number follows from `coins`: of 32 coins that guess too, how many do worse and how many do better. */
 export function outcome(score) {
   const note = [
     'Five coin tosses miss them all once in 32 tries.', 'A coin would get 2 or 3.', 'A coin would get 2 or 3.',
     'A coin would get 2 or 3.', 'A coin gets 4 or more about once in 5 tries.', 'A coin gets all five once in 32 tries.'
   ][score]
-  return { title: `${score} of ${rounds}`, note, share: `I got ${score} of ${rounds} telling real stock strategies from coin flips. ${note}` }
+  const rank = ['Perfectly wrong!', 'Beaten by a coin!', 'You’re a human coin!', 'You’re a human coin!', 'Sharp eye, or lucky coin?', 'All five! Skill or luck?'][score]
+  const sum = list => list.reduce((a, x) => a + x, 0), worse = sum(coins.slice(0, score)), better = sum(coins.slice(score + 1)), count = n => n || 'none'
+  const against = `If 32 coins guessed too, ${count(worse)} would do worse than you and ${count(better)} better.`
+  return { title: `${score} of ${rounds}`, note, rank, worse, better, against, share: `I got ${score} of ${rounds} telling real stock strategies from coin flips. ${note}` }
 }

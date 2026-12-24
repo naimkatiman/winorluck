@@ -6,6 +6,19 @@
 
 WinOrLuck tests 30 simple strategies on US stock returns since July 1963, after trading costs, and says plainly how each one did. Pick a mix on the website, or run it all yourself.
 
+## What you can do on the website
+
+Everything is drawn live in 3D, and every part also works by keyboard and without 3D.
+
+- **Luck machine:** load coins, bet on skill or luck, pull the lever. 125 marbles show how often luck did as well. Then take your ticket.
+- **The ride:** sit in the car from 1963 to today. The water is the market.
+- **Guess:** which chart is a real strategy, and which is only coin flips?
+- **All 30:** posts in a tank. Turn the wheel to cut the trading costs.
+- **The answer:** four drop towers. Height is the return, the fall is the worst drop.
+- **The vault:** two strategies, locked before their first month.
+
+How it is built is in [`site/3d/README.md`](site/3d/README.md).
+
 ## What it finds
 
 Data through October 2026, at realistic trading costs:
@@ -51,6 +64,8 @@ npm run build    # writes the website to dist/
 ```
 
 `update` refuses to save anything if a file is damaged, a month is missing, a return looks impossible, or a result changed more than expected.
+
+After new monthly data, `node scripts/tickets.cjs <playwright folder> <browser>` redraws the pictures for shared tickets. Until then a shared ticket shows the general picture.
 
 ## The live scoreboard
 
