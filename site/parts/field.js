@@ -70,7 +70,7 @@ export function mount(page) {
   /** Says once that the posts can be pressed. It comes when the posts stand still, and leaves after the first touch. */
   const hint = seen => {
     if (!seen) return
-    if (!cued) { cued = performance.now() + 3400; cue.textContent = touch ? slides ? 'Tap a post, or slide' : 'Tap a post' : 'Click a post' }
+    if (!cued) { cued = performance.now() + 3400; cue.textContent = slides ? 'Tap a post, or slide' : 'Turn the wheel' }
     if (performance.now() > cued && cue.hidden) { cue.hidden = false; field.point(over ?? picked) }
     if (!cue.hidden && !slides) { const [x, y] = field.air(), box = cue.parentElement.getBoundingClientRect(); cue.style.translate = `${(x - box.left).toFixed(1)}px ${(y - box.top).toFixed(1)}px` }
   }
@@ -81,6 +81,7 @@ export function mount(page) {
 
   section.addEventListener('click', event => {
     const costs = event.target.closest('[data-costs]')?.dataset.costs
+    if (costs) learned()
     if (costs && costs !== page.state.costs) page.set({ costs })
   })
   addEventListener('pointerdown', event => { touch = event.pointerType === 'touch' }, { capture: true, passive: true })
@@ -115,6 +116,7 @@ export function mount(page) {
           stage, follow,
           slides(on) { slides = on; section.classList.toggle('slides', on) },
           over(id) { if (id !== over) point(id) },
+          cost(costs) { learned(); if (costs !== page.state.costs) page.set({ costs }) },
           press(id) { learned(); if (slides) field.turn(id); if (touch && id !== picked && id !== own()) { picked = id; point(null) } else load(id) }
         })
         field.set(page.state)

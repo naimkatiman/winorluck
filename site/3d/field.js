@@ -1,6 +1,6 @@
 // The field of 30: a glass tank of water. The water level is the market, each post is one strategy, and the top of a post is its real lead.
 import { T, clamp, colours, ease, enamel, metal, mix, random, shadows, sign, smooth, spring } from './kit.js'
-import { signed } from '../view.js'
+import { costNames, signed } from '../view.js'
 import { beneath, beneathGLSL, causticGLSL, pool, spill, wavesGLSL } from './pool.js'
 import { sound } from './sound.js'
 
@@ -293,16 +293,50 @@ gl_FragColor=vec4(vec3(1.),clamp((edge+shine+.025)*power*(.4+.6*dim),0.,1.));}`
   buoy.add(shadows(float), shadows(mast, false), shadows(board, false), print); group.add(buoy)
   const drift = { x: [wide / 2 - 1.35, 0], tilt: [0, 0], nod: [0, 0] }, buoyZ = 1.28
 
+  // ---- the valve beside the tank: turn it to the right and trading gets cheaper
+  const steps = Object.keys(costNames), notch = 1.02, turnOf = costs => (steps.indexOf(costs) - 1) * notch
+  const valve = new T.Group(), wheel = new T.Group(), valveY = 2.36, valveX = wide / 2 + 1.84, valveZ = 0.75, grown = 1.24; valve.scale.setScalar(grown); valve.position.set(valveX, 0, valveZ); group.add(valve)
+  const dial = sign(880, 1000, (c, w, h, now) => {
+    c.fillStyle = '#1a2c49'; c.fillRect(0, 0, w, h); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fdfbf5'; c.font = '600 108px Outfit, sans-serif'; c.fillText('Trading costs', w / 2, 92)
+    const cx = w / 2, cy = h * 0.61
+    for (let i = 0; i <= 16; i++) { const a = -notch + i / 16 * notch * 2, big = i % 8 === 0; c.save(); c.translate(cx, cy); c.rotate(a); c.fillStyle = big && i / 8 === steps.indexOf(now) ? colours.orange : big ? '#fdfbf5' : '#6d85a8'; c.fillRect(big ? -8 : -3, -318, big ? 16 : 6, big ? 42 : 24); c.restore() }
+    for (const [i, words] of [[0, ['Real']], [1, ['0.25%']], [2, ['0.1%']]]) { c.fillStyle = steps[i] === now ? '#ff9a57' : '#c9d6e8'; c.font = `600 ${steps[i] === now ? 104 : 88}px Outfit, sans-serif`; c.fillText(words[0], [124, cx, w - 124][i], [322, 226, 322][i]) }
+  })
+  {
+    // Parts of one colour become one mesh each: the stand and the wheel cost a handful of draw calls together.
+    const lots = new Map(), add = (geometry, material, x = 0, y = 0, z = 0, parent = valve) => { const m = new T.Object3D(); m.position.set(x, y, z); const key = `${parent.uuid}${material.uuid}`; if (!lots.has(key)) lots.set(key, { parent, material, parts: [] }); lots.get(key).parts.push([geometry, m]); return m }
+    const pipe = (points, r) => add(new T.TubeGeometry(new T.CatmullRomCurve3(points.map(p => new T.Vector3(...p)), false, 'catmullrom', 0.2), 40, r, 18), materials.brass)
+    add(new T.RoundedBoxGeometry(2.36, 2.66, 0.2, 5, 0.1), materials.cream, 0, valveY + 0.13, -0.16); add(new T.RoundedBoxGeometry(2.2, 2.5, 0.1, 4, 0.05), materials.brass, 0, valveY + 0.13, -0.09)
+    const face = new T.Mesh(new T.PlaneGeometry(2.09, 2.375), new T.MeshBasicMaterial({ map: dial.texture, toneMapped: false })); face.position.set(0, valveY + 0.13, -0.035); valve.add(face)
+    for (const x of [-0.98, 0.98]) for (const y of [-1.12, 1.12]) add(new T.SphereGeometry(0.045, 14, 8).scale(1, 1, 0.5), materials.brass, x, valveY + 0.13 + y, -0.03)
+    // It stands on a pipe that comes out of the tank.
+    pipe([[-1.5, 0.86, -0.3], [-0.9, 0.86, -0.3], [-0.24, 0.86, -0.3], [0, 1.02, -0.3], [0, 1.4, -0.3]], 0.13); add(lathe([[0.13, 0], [0.24, 0], [0.24, 0.1], [0.13, 0.1]], 28), materials.brass, 0, 1.0, -0.3)
+    add(new T.CylinderGeometry(0.1, 0.1, 0.8, 20), materials.brass, 0, 0.45, -0.3); add(lathe([[0, 0], [0.62, 0], [0.66, 0.04], [0.66, 0.12], [0.6, 0.17], [0.2, 0.2], [0.14, 0.3], [0, 0.3]], 44), materials.ink, 0, 0, -0.3)
+    // the wheel
+    wheel.position.set(0, valveY - 0.14, 0.2); valve.add(wheel)
+    const red = enamel(colours.orange, { roughness: 0.24 }); add(new T.TorusGeometry(0.6, 0.095, 20, 64), red, 0, 0, 0, wheel)
+    for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2, spoke = add(new T.CapsuleGeometry(0.052, 0.44, 6, 14), red, Math.sin(a) * 0.32, Math.cos(a) * 0.32, 0, wheel); spoke.rotation.z = -a; const grip = add(new T.SphereGeometry(0.125, 20, 14), i ? red : materials.cream, Math.sin(a) * 0.6, Math.cos(a) * 0.6, 0.02, wheel); grip.scale.setScalar(i ? 0.95 : 1.25) }
+    add(lathe([[0, 0.2], [0.09, 0.19], [0.17, 0.13], [0.2, 0.04], [0.2, -0.08], [0, -0.08]], 32).rotateX(Math.PI / 2), materials.brass, 0, 0, 0, wheel); add(new T.CylinderGeometry(0.075, 0.075, 0.3, 18).rotateX(Math.PI / 2), materials.brass, 0, valveY - 0.14, 0.05)
+    for (const { parent, material, parts } of lots.values()) {
+      const at = [], normal = []
+      for (const [geometry, m] of parts) { m.updateMatrix(); const g = (geometry.index ? geometry.toNonIndexed() : geometry).applyMatrix4(m.matrix); for (const v of g.attributes.position.array) at.push(v); for (const v of g.attributes.normal.array) normal.push(v) }
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(at, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(normal, 3)); parent.add(shadows(new T.Mesh(g, material)))
+    }
+  }
+  const grip = new T.Mesh(new T.BoxGeometry(2.36, 2.66, 0.3), new T.MeshBasicMaterial({ visible: false })); grip.position.set(0, valveY + 0.13, 0.12); grip.userData.action = { valve: true, drag: true }; valve.add(grip)
+  const twist = { at: [0, 0], held: null, over: 0, size: 1 }, clock = p => Math.atan2(p.x - valveX, p.y - wheel.position.y * grown), rim2 = new T.Plane(new T.Vector3(0, 0, 1), -(valveZ + 0.2 * grown))
+
   const lamp = new T.PointLight('#ffe8c8', 0, 0, 1.6); lamp.position.set(-2.5, level + 3.4, 4.2); group.add(lamp)
 
   // ---- the view: the whole tank where there is room, else a part of it that slides with the finger
   const full = level + high + 0.72, tilt = 0.15, view = { look: [0, full * 0.49, 0], tall: full + deepness * 0.12, wide: 1, yaw: 0, pitch: tilt, swing: 0.35, fov: 15 }
   const glide = { on: false, at: 0, speed: 0, goal: 0, held: false, low: 0, high: 0, half: 9 }
   function frame(area) {
-    const all = wide + 2.7, slides = area.width / all < 50; glide.half = area.width / (area.height / view.tall) / 2
+    const all = wide + 5.2, slides = area.width / (wide + 2.7) < 50; glide.half = area.width / (area.height / view.tall) / 2
     if (glide.on !== slides) { glide.on = slides; on.slides?.(slides) }
     view.wide = slides ? 1 : all; view.pitch = slides ? 0.2 : tilt
-    if (slides) { glide.low = Math.min(0, -wide / 2 - 1.35 + glide.half); glide.high = Math.max(0, wide / 2 + 0.45 - glide.half) } else view.look[0] = -0.62
+    if (slides) { glide.low = Math.min(0, -wide / 2 - 1.35 + glide.half); glide.high = Math.max(0, wide / 2 + 0.45 - glide.half) } else view.look[0] = 0.86
+    valve.visible = !slides
   }
 
   // ---- state
@@ -335,7 +369,7 @@ gl_FragColor=vec4(vec3(1.),clamp((edge+shine+.025)*power*(.4+.6*dim),0.,1.));}`
   const catcher = new T.Raycaster(), finger = new T.Vector2(), plane = new T.Plane(new T.Vector3(0, 1, 0), -level), hit = new T.Vector3(); let last = null
 
   const api = {
-    group, hot: [hits], view,
+    group, view, get hot() { return glide.on ? [hits] : [hits, grip] },
     night(dark) {
       const mood = dark ? night : day
       for (const k of ['water', 'deep', 'sky', 'top']) shared[k].value.set(mood[k])
@@ -344,17 +378,26 @@ gl_FragColor=vec4(vec3(1.),clamp((edge+shine+.025)*power*(.4+.6*dim),0.,1.));}`
       if (api.sun) { api.sun.position.set(-8.5, view.look[1] + 9, 4.2); api.sun.intensity = dark ? 1.1 : 3.1; api.rim.intensity = dark ? 1.3 : 1.9; api.rim.color.set('#d5edff'); api.sun.color.set('#ffe6c0'); api.ground.material.opacity = dark ? 0.55 : 0.4 }
     },
     set(next) {
-      const change = state && next.costs !== state.costs; state = { ...next }
+      const change = state && next.costs !== state.costs; state = { ...next }; dial.paint(state.costs); if (!twist.held && calm) twist.at = [turnOf(state.costs), 0]
       if (change) { arrange(false); for (const p of posts) p.wait = seen ? 0.05 + p.order * 0.035 : 0; busy = 5; if (seen && !calm) waves.slosh(0.012) }
       if (seen) glide.goal = mine().to[0]
     },
     point(id) { lit = id ?? null }, hop(id) { const p = byId.get(id); if (p) { p.hop = 0; busy = 1.5 } },
-    over(hit) { on.over(hit?.instance === undefined ? null : posts[hit.instance].id) },
+    /** Turning the wheel by hand: it clicks into three places. */
+    drag(phase, hit, { onPlane, tap }) {
+      const p = onPlane(rim2); if (!p) return
+      if (phase === 'start') twist.held = { last: clock(p), at: twist.at[0] }
+      const h = twist.held; if (!h) return
+      const a = clock(p); h.at += Math.atan2(Math.sin(a - h.last), Math.cos(a - h.last)); h.last = a
+      if (phase === 'end') { twist.held = null; if (tap) on.cost(steps[(steps.indexOf(state.costs) + 1) % steps.length]); return }
+      const near = steps[clamp(Math.round(h.at / notch) + 1, 0, 2)]; if (near !== state.costs) { sound('tap'); on.cost(near) }
+    },
+    over(hit) { twist.over = hit?.action.valve ? 1 : 0; on.over(hit?.instance === undefined ? null : posts[hit.instance].id) },
     press(hit) { if (hit.instance !== undefined) { const p = posts[hit.instance]; if (!calm) { waves.push(p.x, p.z, 0.6, -0.03, 0.3); busy = Math.max(busy, 2) } on.press(p.id) } },
     /** The top of a post on the screen, for the label. */
     where(id) { const p = byId.get(id); return screen(seenX(p), p.y[0] + (id === state.mix + (state.exit ? '-x' : '') ? 0.8 : 0.02), p.z) },
     /** Clear air over the posts of the right half, for the hint. */
-    air() { const p = posts.filter(p => !p.exit).reduce((a, b) => Math.abs(b.to[0] - 1.8) < Math.abs(a.to[0] - 1.8) ? b : a); return screen(p.to[0], Math.max(level + 0.3, p.y[0] + 0.14), p.z) },
+    air() { if (!glide.on) return screen(valveX, (valveY + 1.52) * grown, valveZ); const p = posts.filter(p => !p.exit).reduce((a, b) => Math.abs(b.to[0] - 1.8) < Math.abs(a.to[0] - 1.8) ? b : a); return screen(p.to[0], Math.max(level + 0.3, p.y[0] + 0.14), p.z) },
     // ---- a finger that slides: the tank moves, and the post in the middle is chosen
     get glide() { return glide },
     hold() { glide.held = true; glide.from = glide.at; glide.speed = 0 },
@@ -417,6 +460,11 @@ gl_FragColor=vec4(vec3(1.),clamp((edge+shine+.025)*power*(.4+.6*dim),0.,1.));}`
       const own = mine(), t = clamp(own.hop / 0.55)
       flag.position.set(own.x, own.y[0] - 0.02 + Math.sin(Math.PI * t) * 1.1, own.z)
       const p = cloth.attributes.position; for (let i = 0; i < p.count; i++) { const x = flat[i * 3], y = flat[i * 3 + 1]; p.setXYZ(i, x, y * (1 - x * 0.55), Math.sin(x * 8 - time * 4.2) * 0.07 * x * 1.6) } p.needsUpdate = true; cloth.computeVertexNormals()
+
+      { // the wheel follows the hand, else it falls into its notch
+        const h = twist.held, goal = h ? clamp(h.at, -notch * 1.12, notch * 1.12) : turnOf(state.costs); twist.at = still ? [turnOf(state.costs), 0] : h ? [ease(twist.at[0], goal, 26, dt), 0] : spring(...twist.at, goal, dt, 130, 13)
+        twist.size = ease(twist.size, h ? 1.05 : twist.over ? 1.07 : 1, 14, dt); wheel.rotation.z = -twist.at[0]; wheel.scale.setScalar(twist.size)
+      }
 
       // the level line
       const pick = byId.get(lit) ?? own, y = pick.y[0], from = seenX(pick), to = rulerX + 0.34, thick = 0.032, label = signed(pick.s.costs[state.costs].lead)
