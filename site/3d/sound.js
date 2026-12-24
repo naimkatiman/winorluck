@@ -54,6 +54,8 @@ const sounds = {
   ride({ lead }) { if (often('ride', 0.03)) { const hz = note(Math.round(lead * 7) + 5, 196); tone(hz, { long: 0.34, loud: 0.13, type: 'triangle' }); tone(hz * 2, { long: 0.16, loud: 0.03 }) } },
   /** A post in the tank: its height is its note. */
   post({ lead }) { if (often('post', 0.05)) { const hz = note(Math.round(lead * 2.2) + 9, 196); tone(hz, { long: 0.5, loud: 0.13 }); tone(hz * 3.01, { long: 0.12, loud: 0.03 }) } },
+  /** Something breaks through the water. */
+  splash({ hard }) { if (!often('splash', 0.06)) return; hiss(700 + hard * 500, { long: 0.22 + hard * 0.2, loud: 0.12 + hard * 0.22, q: 0.7 }); hiss(2600, { wait: 0.05, long: 0.16, loud: 0.05 + hard * 0.08, q: 0.9 }); tone(320, { to: 760, wait: 0.09, long: 0.07, loud: 0.05 }); tone(420, { to: 990, wait: 0.17, long: 0.06, loud: 0.035 }) },
   /** A fall: a whistle that sinks as far as the money did, then a thud. */
   falling({ share }) { if (often('falling', 0.035)) tone(1150 * 2 ** (-share * 2.4), { long: 0.09, loud: 0.09, type: 'triangle' }) },
   thud({ hard }) { tone(110, { to: 38, long: 0.3 + hard * 0.2, loud: 0.3 + hard * 0.35 }); hiss(260, { long: 0.14, loud: 0.3 + hard * 0.5, q: 0.8 }); buzz(Math.round(hard * 110)) },

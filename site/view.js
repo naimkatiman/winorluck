@@ -6,7 +6,7 @@ export const ideas = {
   calm: { letter: 'q', name: 'Calm', text: 'Smallest price swings' }
 }
 const letters = Object.values(ideas).map(x => x.letter).join('')
-export const costNames = { real: 'As they were', modern: '0.25%', low: '0.1%' }
+export const costNames = { real: 'Real costs of the time', modern: '0.25%', low: '0.1%' }
 export const start = { mix: 'rcp', exit: false, costs: 'real' }
 
 export function readState(query) {

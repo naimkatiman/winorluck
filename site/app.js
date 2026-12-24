@@ -1,5 +1,6 @@
 import { chartHTML, decadesHTML, figuresHTML, find, mixName, rankingHTML, readState, verdictHTML, writeState } from './view.js'
 
+import { marbles } from './3d/luck.js'
 import { sound, toggle } from './3d/sound.js'
 
 const $ = id => document.getElementById(id)
@@ -20,7 +21,7 @@ try {
   const results = await response.json()
   const able = !calm.matches && !!document.createElement('canvas').getContext('webgl2')
   let state = readState(location.search), open = !able // open: the result has been shown
-  const years = Math.floor((results.through - results.from) / 100), key = `<p class="key">Each marble is ${years} years of history, replayed with all the skill taken out. The flag is your strategy. <b>Marbles past the flag did just as well by luck.</b></p>`
+  const years = Math.floor((results.through - results.from) / 100), key = `<p class="key">We replayed ${years} years of history 10,000 times with all the skill taken out. Each marble stands for ${10_000 / marbles} replays. The flag is your strategy. <b>Marbles past the flag did just as well by luck.</b></p>`
   const result = () => find(results, state).costs[state.costs]
 
   const tell = () => {
