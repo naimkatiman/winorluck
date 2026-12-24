@@ -1,11 +1,22 @@
-#end{position:relative;padding:clamp(26px,4vh,44px) max(5vw,16px) clamp(34px,6vh,64px);display:grid;justify-items:center;text-align:center;gap:18px}
-#end .e-cup{display:none;width:100%}#end.on .e-cup{display:block;height:clamp(320px,62svh,720px)}@media(min-width:1180px){#end h2 br{display:none}}
-#end h2{font-size:clamp(32px,4.4vw,58px);line-height:1.06;letter-spacing:-.015em}
-#end .e-again{font:600 23px/1 Outfit,system-ui,sans-serif;color:#fff;background:#c94700;border:0;border-radius:16px;min-height:66px;padding:0 34px;cursor:pointer;box-shadow:0 5px 0 #8a3000;margin-top:6px}
+#end{position:relative;padding:clamp(26px,4vh,44px) max(5vw,16px) clamp(34px,6vh,64px);display:grid;justify-items:center;align-items:center;text-align:center;gap:18px}
+#end .e-cup{display:none;width:100%}#end.on .e-cup{display:block;height:clamp(300px,46svh,440px);order:-1}
+#end h2{font-size:clamp(32px,4.4vw,60px);line-height:1.04;letter-spacing:-.02em;text-wrap:balance}
+#end .e-next>p{font:500 20px/1.2 Outfit,system-ui,sans-serif;margin:22px 0 12px}
+#end .e-coins{display:grid;grid-template-columns:repeat(4,minmax(0,92px));gap:clamp(6px,1.6vw,20px);justify-content:center}
+#end .e-coins button{font:600 17px/1 Outfit,system-ui,sans-serif;color:inherit;background:none;border:0;padding:0;cursor:pointer;display:grid;justify-items:center;gap:12px;border-radius:20px}
+#end .e-coins button::before{content:"";width:100%;aspect-ratio:1;border-radius:50%;background:center/contain no-repeat;transition:transform .2s,opacity .3s}
+#end .e-coins [aria-pressed=false]{color:color-mix(in srgb,var(--ink) 72%,transparent)}#end .e-coins [aria-pressed=false]::before{transform:scale(.72);filter:saturate(.35) opacity(.62)}
+#end .e-coins [aria-pressed=true]{text-decoration:underline;text-decoration-color:var(--ink);text-decoration-thickness:3px;text-underline-offset:7px}
+#end.on.landed .e-coins button::before{opacity:0}
+#end .e-coins .no{animation:e-no .4s}@keyframes e-no{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+#end .e-again{font:600 23px/1 Outfit,system-ui,sans-serif;color:#fff;background:#c94700;border:0;border-radius:16px;min-height:66px;padding:0 38px;cursor:pointer;box-shadow:0 5px 0 #8a3000;margin-top:32px}
 #end .e-again:hover{background:#b84100}#end .e-again:active{transform:translateY(4px);box-shadow:0 1px 0 #8a3000}
+@media(min-width:901px){#end.on{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);max-width:1720px;margin-inline:auto;text-align:left;justify-items:start;padding-left:clamp(100px,8vw,150px);gap:0 24px}#end.on .e-cup{height:clamp(480px,100svh - 176px,900px);order:0}#end.on .e-coins{justify-content:start;grid-template-columns:repeat(4,clamp(84px,7.8vw,124px))}#end.on h2{font-size:clamp(44px,5.2vw,84px)}#end.on{padding-block:20px 14px}#end.on .e-next>p{margin-top:28px}}
 /* Room between the sections for the marble's rails. */
 :is(#ride,#guess,#all,#best,#scoreboard,#how,#end){margin-top:clamp(84px,11.5vh,118px)}
 /* Stations the marble has passed light up in the menu. */
 nav a{position:relative}nav a::before{content:"";position:absolute;left:50%;top:1px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:#ffb52e;box-shadow:0 0 0 2.5px color-mix(in srgb,var(--ink) 82%,transparent);transform:scale(0);transition:transform .35s cubic-bezier(.3,1.7,.5,1)}nav a.lit::before{transform:none}
-@media(max-width:900px){nav[popover] a::before{left:-15px;top:50%;margin:-4px 0 0}#end h2{font-size:clamp(22px,7.2vw,46px)}#end.on .e-cup{height:clamp(290px,43svh,400px)}}
-@media(prefers-reduced-motion:reduce){nav a::before{transition:none}}
+@media(max-width:900px){nav[popover] a::before{left:-15px;top:50%;margin:-4px 0 0}#end h2{font-size:clamp(22px,7.2vw,46px)}}
+@media(prefers-reduced-motion:reduce){nav a::before,#end .e-coins button::before{transition:none}#end .e-coins .no{animation:none}}
+/* The last words stand on the same sky as the bowl. */
+footer.band{background:none;padding-top:10px}

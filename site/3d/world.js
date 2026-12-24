@@ -38,6 +38,7 @@ export function createWorld(canvas) {
     // Printed words keep a little light of their own, so that a shadow never makes them hard to read.
     s.group.traverse(o => { const m = o.material; if (m?.emissiveMap && m.emissiveMap === m.map) m.emissiveIntensity = Math.max(m.emissiveIntensity, 0.32) })
   }
+  still.addEventListener('change', () => { dirty = 4 })
   dark.addEventListener('change', () => { room.dispose(); warmRoom.dispose(); room = studio(renderer, dark.matches); warmRoom = studio(renderer, dark.matches, true); for (const s of stations.values()) light(s); dress(); dirty = 4 })
 
   /** A layer in front of all stations, in pixels of the page: { scene, camera, update(dt, time, info), night? }. */
@@ -153,7 +154,7 @@ export function createWorld(canvas) {
       const area = [height - bottom, bottom - from]; s.floor3.material.uniforms.ends.value.set((height - b.bottom) * ratio, (height - b.top) * ratio); post.before(s, area, dt, still.matches); post.shine(s, dt)
       renderer.render(s.scene, s.camera); post.after(s, area)
     }
-    if (front?.ready && front.update(dt, time, { still: still.matches, width, height })) {
+    if (front?.ready && front.update(dt, time, { still: still.matches, width, height, real })) {
       renderer.setScissor(0, 0, width, height); renderer.setViewport(0, 0, width, height)
       air.on = air.room = 0 // this layer is measured in pixels: the near lamp of a set does not reach it
       renderer.autoClear = false; renderer.clearDepth(); renderer.render(front.scene, front.camera); renderer.autoClear = true

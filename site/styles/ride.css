@@ -5,7 +5,7 @@
 #ride h2{font-size:clamp(33px,4.4vw,58px);line-height:1}
 #ride .r-say p{font-size:18px;max-width:27em;text-wrap:balance}
 #ride .r-stage{max-width:1640px}
-#ride .r-now{grid-area:1/1;justify-self:end;width:auto!important;margin:-18px -24px 0 0!important;padding:18px 24px 14px;border-radius:26px;transition:background .45s,color .45s;position:relative;z-index:1;text-align:right;pointer-events:none;font-variant-numeric:tabular-nums}
+#ride .r-now{grid-area:1/1;justify-self:end;width:auto!important;margin:-18px -24px 0 0!important;padding:18px 24px 14px;border-radius:26px;transition:background .45s,color .45s,transform .45s;position:relative;z-index:1;text-align:right;pointer-events:none;font-variant-numeric:tabular-nums}
 #ride .r-now{display:grid;grid-template-columns:auto auto;column-gap:18px;align-items:center;text-align:left}
 #ride .r-now strong{display:block;font:600 clamp(60px,7vw,96px)/.86 Outfit,sans-serif;letter-spacing:-.03em}
 #ride .r-now p{max-width:none;font-size:16px;margin:0;font-weight:500;white-space:nowrap}
@@ -42,6 +42,11 @@ html:not([data-ready]) #ride .r-bar button,html:not([data-ready]) #ride .r-time{
 #ride .r-bar{grid-template-columns:auto minmax(0,1fr);gap:2px 14px}#ride .r-bar .caption{grid-column:1/-1;grid-row:1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;column-gap:12px;text-align:left}#ride .caption span{font-size:13.5px}#ride-play{width:52px;height:52px}
 #ride #figures{grid-template-columns:auto auto;gap:9px 24px;margin-top:9px}#ride #figures b{font-size:clamp(23px,6.6vw,38px);margin:0}#ride #figures dt,#ride #figures span{font-size:14px;line-height:1.25}}
 #ride .r-bar .caption span{transition:opacity .3s}#ride.riding .r-bar .caption span{opacity:0}
-@media(max-width:900px){#ride .r-now{transition:background .45s,color .45s,transform .45s}#ride.riding .r-now{transform:translateY(-90px);background:#10223a;color:#fff}#ride.riding .r-now .behind{background:#2a6ea8}}
-@media(min-width:901px){#ride.riding .r-now{background:#10223a;color:#fff}#ride.riding .r-now .behind{background:#2a6ea8}}
 @media(min-width:620px) and (max-width:900px){#ride #figures{grid-template-columns:repeat(4,auto)}#ride #figures b{font-size:30px}}
+/* While riding: a dark sign with the year and your lead, and one slim bar. */
+#ride .r-desk{transition:max-width .55s cubic-bezier(.4,0,.2,1),border-radius .55s,padding .55s}
+#ride.riding .r-now{background:#10223a;color:#fff}#ride.riding .r-now .behind{background:#2a6ea8}
+#ride.riding .r-desk{max-width:860px;border-radius:44px;padding:11px 32px 11px 14px}#ride.riding .caption span{display:none}
+#ride.on3d #figures{margin-top:6px}#ride.on3d #figures b{font-size:clamp(25px,2.3vw,33px);display:inline}#ride.on3d #figures dd span{display:inline;margin-left:9px;white-space:nowrap}
+@media(max-width:900px){#ride.riding .r-now{transform:translateY(-84px)}#ride.riding .r-desk{padding:8px 14px 10px;border-radius:26px}#ride.on3d #figures{gap:5px 20px}#ride.on3d #figures b{font-size:25px}#ride.on3d #figures dd span{display:block;margin:0}}
+@media(prefers-reduced-motion:reduce){#ride .r-desk{transition:none}}

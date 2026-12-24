@@ -1,5 +1,6 @@
 // The ride: the water is the market. Your strategy is a coaster track above it (ahead) or below it (behind).
 // Heights come from `line` in results.json and nothing else: one doubling against the market is always `unit` tall.
+// The track is a calm version of that line (each half year with its neighbours); the number on the flag is never smoothed.
 import { T, clamp, colours, ease, enamel, metal, mix, model, random, shadows, sign, smooth, spring } from './kit.js'
 import { submerge, waterMaterial, waterState } from './water.js'
 
@@ -144,7 +145,7 @@ export async function ride({ results, on }) {
   // The gap between the water and the track, filled in lightly.
   const veils = [1, -1].map(s => {
     const n = 361, g = new T.BufferGeometry(), at = new Float32Array(n * 6), tone = new Float32Array(n * 8), index = []; for (let i = 0; i < n - 1; i++) index.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 2, i * 2 + 1, i * 2 + 3)
-    const c = hue(s > 0 ? '#ff7a2c' : '#021c44'); for (let i = 0; i < n; i++) { tone.set([c.r, c.g, c.b, s > 0 ? 0.16 : 0.1], i * 8); tone.set([c.r, c.g, c.b, s > 0 ? 0.5 : 0.62], i * 8 + 4) }
+    const c = hue(s > 0 ? '#ff7a2c' : '#021c44'); for (let i = 0; i < n; i++) { tone.set([c.r, c.g, c.b, s > 0 ? 0.3 : 0.1], i * 8); tone.set([c.r, c.g, c.b, 0.62], i * 8 + 4) }
     g.setAttribute('position', new T.BufferAttribute(at, 3)); g.setAttribute('color', new T.BufferAttribute(tone, 4)); g.setIndex(index)
     const m = put(g, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: T.DoubleSide }), false); m.frustumCulled = false; m.receiveShadow = false; m.renderOrder = s > 0 ? 3 : 1
     return { s, n, at, g, m }
@@ -214,7 +215,7 @@ export async function ride({ results, on }) {
   for (let t = from + 1; t < open - 1.6; t += 0.75 + next() * 0.75) { const depth = next(); if (years.some(y => Math.abs(y - first - t) < 1.7) && depth < 0.5) continue; kinds[next() < 0.55 ? 0 : 1].push([t, mix(shore - 0.5, back + 0.4, depth), 0.85 + next() * 0.65, next()]) }
   kinds.forEach((list, k) => { const m = many(k ? tallTree : roundTree, leaf, list.length); list.forEach(([t, side, s, c], i) => { m.setMatrixAt(i, onWay(t, side, land - 0.02, c * 6, s)); m.setColorAt(i, greens[Math.floor(c * 4)]) }) })
   const crowd = [], shirtsOf = ['#ffbe2e', '#2f9e6e', '#7c8cf8', '#ff5a08'], hats = ['#ffffff', '#ff5a08', '#ffbe2e', '#7c8cf8']
-  for (let t = open + 1.9; t < span - 7.5; t += 1.2) { const row = crowd.length % 3; if (years.some(y => Math.abs(y - first - t) < 1.5) && row === 0) continue; crowd.push({ t: t + next() * 0.4, side: shore - [0.42, 1.0, 1.5][row] - next() * 0.12, size: 0.78 + next() * 0.16, c: Math.floor(next() * 4), turn: (next() - 0.5) * 0.9, hop: 0 }) }
+  for (let t = open + 1.9; t < span + 2.2; t += 1.2) { const row = t < span - 7.5 ? crowd.length % 3 : 2; if (years.some(y => Math.abs(y - first - t) < 1.5) && row === 0) continue; crowd.push({ t: t + next() * 0.4, side: shore - [0.42, 1.0, 1.5][row] - next() * 0.12, size: 0.78 + next() * 0.16, c: Math.floor(next() * 4), turn: (next() - 0.5) * 0.9, hop: 0 }) }
   const bodies = many(piece('Shirt'), toy, crowd.length), heads = many(join([piece('Face'), piece('Smile')]), toy, crowd.length, false), caps = many(piece('Hat').translate(0, 0.645, 0), toy, crowd.length), armShape = piece('Arm'), arms = many(armShape, toy, crowd.length * 2, false)
   let facing = 0; const armAt = new T.Matrix4(), body = new T.Matrix4()
   const stand = (c, i, y, cheer = 0) => {
@@ -244,15 +245,17 @@ export async function ride({ results, on }) {
   const theirFlag = banner(0.74, 0.27, (c, w, h) => { c.fillStyle = '#fffaf0'; c.fillRect(0, 0, w, h); c.fillStyle = colours.ink; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = font(68); c.fillText('Market', w / 2, h * 0.54) }); theirFlag.paint(); flag.paint()
 
   // ---- the market: a duck on the water
-  const duck = new T.Group(); group.add(duck); {
+  const duck = new T.Group(), duckHead = new T.Group(), feathers = enamel('#ffffff', { vertexColors: true, roughness: 0.22 }); group.add(duck); {
     const b = new T.SphereGeometry(0.3, 28, 20), p = b.attributes.position
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), tail = smooth((-z - 0.08) / 0.24); p.setXYZ(i, x * (1 - tail * 0.45), y * (y < 0 ? 0.62 : 0.72) * (1 - tail * 0.3) + tail * tail * 0.17, z * 1.18) } b.computeVertexNormals()
     const yellow = '#ffc21a', wing = s => paint(ball(0.15, s * 0.245, 0.03, -0.05, 0.42, 0.72, 1.15).rotateX(-0.12), '#ffb300')
-    duck.add(hold(new T.Mesh(join([paint(b, yellow), paint(ball(0.19, 0, 0.34, 0.17), yellow), paint(ball(0.085, 0, 0.315, 0.36, 1.25, 0.42, 1), '#ff6a13'), wing(1), wing(-1), ...[-1, 1].flatMap(s => [paint(ball(0.03, s * 0.105, 0.395, 0.318, 1, 1.2, 0.7, 10), colours.ink), paint(ball(0.01, s * 0.1, 0.41, 0.342, 1, 1, 1, 6), '#ffffff')]), paint(new T.CylinderGeometry(0.011, 0.011, 0.55, 8).translate(0, 0.4, -0.16), '#d99a35')]), enamel('#ffffff', { vertexColors: true, roughness: 0.22 }))))
+    duck.add(hold(new T.Mesh(join([paint(b, yellow), wing(1), wing(-1), paint(new T.CylinderGeometry(0.013, 0.013, 0.78, 8).translate(0, 0.5, -0.16), '#d99a35')]), feathers)))
+    duckHead.add(hold(new T.Mesh(join([paint(ball(0.19, 0, 0.34, 0.17), yellow), paint(ball(0.085, 0, 0.315, 0.36, 1.25, 0.42, 1), '#ff6a13'), ...[-1, 1].flatMap(s => [paint(ball(0.03, s * 0.105, 0.395, 0.318, 1, 1.2, 0.7, 10), colours.ink), paint(ball(0.01, s * 0.1, 0.41, 0.342, 1, 1, 1, 6), '#ffffff')])]).translate(0, 0, -0.17), feathers))); duckHead.position.z = 0.17; duck.add(duckHead)
   }
 
   // ---- state
-  const points = 128; let old = [0], line = [0], wave = 1, count = points
+  const points = 128; let old = [0], line = [0], raw = [], wave = 1, count = points
+  const calm = list => { let a = list; for (let k = 0; k < 3; k++) a = a.map((v, i) => i && i < a.length - 1 ? (a[i - 1] + 2 * v + a[i + 1]) / 4 : v); return a }
   const timeOf = i => i >= count - 1 ? span : i / 2, spread = 0.72
   /** The calmest curve that goes exactly through every published point (a cubic spline). */
   const curve = list => {
@@ -334,8 +337,9 @@ export async function ride({ results, on }) {
     group, view, canvas: 800,
     get time() { return time }, get playing() { return playing }, get span() { return span },
     /** Another strategy: the track moves to its new heights, from the past to today. */
-    set(list, decades, still) {
-      if (line.length === list.length && list.every((v, i) => v === line[i])) return
+    set(given, decades, still) {
+      if (raw.length === given.length && given.every((v, i) => v === raw[i])) return
+      raw = given; const list = calm(given)
       const before = line.length === list.length ? list.map((_, i) => (height(timeOf(i)) - level) / unit) : list.map(() => 0); line = list; count = list.length; old = before; mineOld = curve(old); mineNow = curve(line); plan(); wave = still ? 1 : 0; dirty = true; fitted = ''
       plates.forEach((p, i) => { p.goal = decades[i]; if (still || p.value === null) { p.value = p.goal; p.spin = 1 } else p.spin = -i * 0.09 }); for (const b of boards) b.art.paint(); platesDirty = true
     },
@@ -357,7 +361,7 @@ export async function ride({ results, on }) {
       const key = `${Math.round(room.width)}x${Math.round(room.height)}x${tall}`
       if (key !== fitted) { const again = fitted === ''; fitted = key; aimed = frame(room.width, room.height); platesDirty = true; if (!home || !again || still) home = aimed }
       if (home !== aimed) { const next = { ...aimed, look: home.look.clone().lerp(aimed.look, 1 - Math.exp(-3 * dt)) }; for (const k of ['wide', 'tall', 'yaw', 'pitch', 'fov', 'tight']) next[k] = ease(home[k], aimed[k], 3, dt); home = Math.abs(next.wide - aimed.wide) + Math.abs(next.tall - aimed.tall) < 0.004 ? aimed : next }
-      if (still) { end(); wave = 1; time = goal; playing = false; speed = 0 }
+      if (still) { end(); wave = 1; time = goal; speed = 0; near = 0; if (playing) { playing = false; on.stop?.() } }
       // The first time you arrive, the track rises out of the water while car and duck run through all the years.
       if (intro === 'wait') { if (area.top > tall * 0.45 || area.bottom < tall * 0.5) { if (wave) { mineOld = curve(line.map(() => 0)); wave = 0; dirty = true } } else intro = 0 }
       if (typeof intro === 'number') { intro = Math.min(1, intro + real / 3.4); wave = intro; time = goal = span * smooth((intro - 0.1) / 0.9); dirty = true; if (intro >= 1) { intro = null; cheer = 1 } }
@@ -389,7 +393,7 @@ export async function ride({ results, on }) {
       if (repaint) boards[style].art.paint()
       if (platesDirty || style && view.yaw !== plateYaw) {
         platesDirty = home !== aimed; plateYaw = view.yaw
-        boards.forEach((b, k) => { b.rim.visible = b.flap.visible = b.text.visible = k === style; if (k !== style) return
+        boards.forEach((b, k) => { b.rim.visible = b.flap.visible = b.text.visible = k === style && near < 0.4; if (k !== style) return
           plates.forEach((p, i) => {
             if (k) { const y = view.yaw; const far = 1 + 0.3 * (1 - p.t / span); place(p.stand.x - Math.cos(home.yaw) * 0.75 + Math.sin(home.yaw) * 0.35, 1.45, p.stand.z + Math.sin(home.yaw) * 0.75 + Math.cos(home.yaw) * 0.35, -0.35, y, 0, far) } else place(p.centre.x, p.centre.y, p.centre.z, -p.slope, p.turn, 0)
             b.rim.setMatrixAt(i, dummy.matrix); const flip = armAt.makeRotationX(p.spin < 0 ? 0 : smooth(p.spin) * Math.PI * 2); body.multiplyMatrices(dummy.matrix, flip); b.flap.setMatrixAt(i, body); b.text.setMatrixAt(i, body.multiply(armAt.makeTranslation(0, 0, 0.068)))
@@ -398,11 +402,11 @@ export async function ride({ results, on }) {
 
       // ---- the camera: close behind and above the car, or the whole landscape
       const follow = !still && (playing || held || idle < 3.4) ? 1 : 0; near = ease(near, follow, follow ? 2.4 : 1.5, dt); if (Math.abs(near - follow) < 0.0005) near = follow
-      if (wide !== near > 0.4) on.near?.(wide = near > 0.4)
+      if (wide !== near > 0.4) { on.near?.(wide = near > 0.4); platesDirty = true }
       const k = smooth(near), narrow = home.tight, size = mix(big(narrow), 0.8, k), incline = read(calmS, time + 0.6), turn = way.bend(time + 1)
       // The eye is a real place behind and above the car. It ducks under the gate, and dives when the track is deep under water.
       const trail = mix(3.7, 4.3, narrow), eyeT = time - trail / way.year, deep = smooth((level - read(calmH, time + 0.4) - 0.35) / 0.45), under = smooth(1 - Math.abs(eyeT + 0.9 / way.year - open) * way.year / 3)
-      way.at(time + 1.3, mix(mine, theirs, mix(mix(0.32, -0.3, narrow), 0.12, deep)), read(calmH, time + 1) + mix(0.42, 0.34, deep) - 0.1 * (1 - deep) * clamp((read(calmH, time + 1) - level) * 0.6), other)
+      way.at(time + 1.3, mix(mine, theirs, mix(mix(0.36, -0.16, narrow), 0.12, deep)), read(calmH, time + 1) + mix(0.42, 0.34, deep) - 0.1 * (1 - deep) * clamp((read(calmH, time + 1) - level) * 0.6), other)
       let crest = 0; for (let i = 0; i <= 10; i++) crest = Math.max(crest, height(mix(eyeT, time, i / 10))); crestNow = ease(crestNow || crest, crest, 5, dt)
       const eyeY = mix(Math.max(level + 0.7, crestNow + 0.95 - under * 0.5, read(calmH, time - 1.5) + 1.62 - incline * 0.5 - under * 0.85), Math.min(level - 0.2, Math.max(crestNow + 0.5, read(calmH, eyeT) + 0.95)), deep)
       way.at(Math.max(from + 1, eyeT), mix(mix(1.55, 0.85, narrow), 0.95, deep), eyeY, eye0); if (eyeT < from + 1) { const p = way(from + 1), d = (from + 1 - eyeT) * way.year; eye0.x -= p.tx * d; eye0.z -= p.tz * d }
@@ -412,7 +416,7 @@ export async function ride({ results, on }) {
       view.yaw = mix(home.yaw, Math.atan2(eye0.x, eye0.z), k) + (still ? 0 : Math.sin(clock * 0.35) * 0.02 * (1 - k)); view.pitch = mix(home.pitch, Math.asin(eye0.y / reachNow), k); view.swing = mix(0.4, 0.3 * (1 - deep), k)
       const wet = k > 0.6 && view.look[1] + Math.sin(view.pitch) * reachNow < level - 0.03; if (wet !== cave.visible) { cave.visible = wet; tank.visible = !wet; sea.dive.value = wet ? 1 : 0 }
       api.camera.fov = mix(home.fov, fovNow, k)
-      lean = ease(lean, playing || held ? clamp(turn * 1.15, -0.2, 0.2) : 0, 2.5, dt); api.camera.up.set(Math.cos(view.yaw) * Math.sin(lean), Math.cos(lean), -Math.sin(view.yaw) * Math.sin(lean))
+      lean = still ? 0 : ease(lean, playing || held ? clamp(turn * 1.15, -0.2, 0.2) : 0, 2.5, dt); api.camera.up.set(Math.cos(view.yaw) * Math.sin(lean), Math.cos(lean), -Math.sin(view.yaw) * Math.sin(lean))
 
       // ---- the gate lifts its sign for the car, and for the camera behind it
       const lifted = still ? 0 : ease(raised, k * smooth((time - open + 3.2) / 2.4) * smooth((open + 7 - eyeT) / 4) * 2.7, 4, dt); if (Math.abs(lifted - raised) > 0.0004) { raised = lifted; gateMoved = true }
@@ -436,15 +440,15 @@ export async function ride({ results, on }) {
       flag.m.position.set(0, 1.12, -0.42).applyMatrix4(car.matrixWorld.compose(car.position, car.quaternion, car.scale)); flag.m.rotation.set(0, view.yaw + flutter, 0); const wide2 = size * mix(1.1, mix(0.95, 0.6, narrow), k); flag.m.scale.setScalar(wide2); const across = 0.86 * wide2 * narrow * smooth((y - level) * 4 + 1) * (1 - k); flag.m.position.x += Math.cos(view.yaw) * across; flag.m.position.z -= Math.sin(view.yaw) * across
 
       // ---- the duck
-      const duckT = time - 0.3 * size / way.year, bob = still ? 0 : Math.sin(clock * 2.1) * 0.016
-      way.at(duckT, theirs, level + (0.055 + bob) * size, duck.position); duck.scale.setScalar(size * 0.98); duckSpin = ease(duckSpin, clamp(pacing * 0.1, -0.2, 0.2), 3, dt); duck.rotation.set(-duckSpin * 0.6, Math.PI / 2 + way.turn(duckT) + (still ? 0 : Math.sin(clock * 0.9) * 0.08), Math.sin(clock * 1.6) * (still ? 0 : 0.035), 'YXZ')
-      theirFlag.m.position.set(0, 0.56, -0.16).applyMatrix4(duck.matrixWorld.compose(duck.position, duck.quaternion.setFromEuler(duck.rotation), duck.scale)); theirFlag.m.rotation.set(0, view.yaw - flutter, 0); theirFlag.m.scale.setScalar(size * 0.9)
-      wake = still ? 0 : ease(wake, clamp(Math.abs(pacing) * 0.9), 3, dt); water.uniforms.toy.value.set(duckT, theirs, 0.3 * size, wake * (pacing < -0.05 ? 0 : 1))
+      const duckT = time + mix(-0.3 * size, 0.75, k * narrow) / way.year, bob = still ? 0 : Math.sin(clock * 2.1) * 0.016
+      way.at(duckT, mix(theirs, 0.46, k * narrow), level + (0.055 + bob) * size, duck.position); duck.scale.setScalar(size * 0.98); duckSpin = ease(duckSpin, clamp(pacing * 0.1, -0.2, 0.2), 3, dt); duck.rotation.set(-duckSpin * 0.6, Math.PI / 2 + way.turn(duckT) + (still ? 0 : Math.sin(clock * 0.9) * 0.08), Math.sin(clock * 1.6) * (still ? 0 : 0.035), 'YXZ')
+      duckHead.rotation.y = still ? 0 : ease(duckHead.rotation.y, -2.25 * k + Math.sin(clock * 0.6) * 0.16, 4, dt); theirFlag.m.position.set(0, 0.76, -0.16).applyMatrix4(duck.matrixWorld.compose(duck.position, duck.quaternion.setFromEuler(duck.rotation), duck.scale)); theirFlag.m.rotation.set(0, view.yaw - flutter, 0); theirFlag.m.scale.setScalar(size * 0.9)
+      wake = still ? 0 : ease(wake, clamp(Math.abs(pacing) * 0.9), 3, dt); water.uniforms.toy.value.set(duckT, mix(theirs, 0.46, k * narrow), 0.3 * size, wake * (pacing < -0.05 ? 0 : 1))
       const now = y > level; if (now !== above && Math.abs(time - before) > 0.001) water.uniforms.ring.value.set(time, mine, 0); above = now; water.uniforms.ring.value.z = Math.min(1, water.uniforms.ring.value.z + dt / 1.1)
 
       // ---- people hop when you pass, year signs pop up
       let hopped = false; cheer = value(mineNow, span) > 0 && !still ? Math.max(0, cheer - dt / 2.4) : 0
-      crowd.forEach((c, i) => { const to = still ? 0 : Math.max(smooth(cheer * 2), clamp(1 - Math.abs(c.t - time) / 2) * (Math.abs(time - before) > 0.004 ? 1 : 0)); c.hop = ease(c.hop, to, 6, dt); const h = c.hop > 0.01 ? Math.abs(Math.sin(clock * 8 + i * 1.7)) * 0.16 * c.hop : 0; if (h || c.up) { stand(c, i, h, c.hop); hopped = true } c.up = h })
+      crowd.forEach((c, i) => { const to = still ? 0 : Math.max(smooth(cheer * 2), clamp(1 - Math.abs(c.t - time) / 2) * (Math.abs(time - before) > 0.004 ? 1 : 0)); c.hop = still ? 0 : ease(c.hop, to, 6, dt); const h = c.hop > 0.01 ? Math.abs(Math.sin(clock * 8 + i * 1.7)) * 0.16 * c.hop : 0; if (h || c.up) { stand(c, i, h, c.hop); hopped = true } c.up = h })
       if (hopped) for (const m of [bodies, heads, caps, arms]) m.instanceMatrix.needsUpdate = true
       if (popped !== k) { popped = k; years.forEach((y, i) => { const s = Math.max(0.0001, k), m = onWay(y - first, shore - 0.24, land - 0.02, 0, s); dummy.rotation.y = way.turn(y - first) - 0.75; dummy.updateMatrix(); yearBoards.setMatrixAt(i, m); dummy.position.y += 0.68 * s; dummy.translateZ(0.047 * s); dummy.updateMatrix(); yearText.setMatrixAt(i, dummy.matrix) }); yearBoards.visible = yearText.visible = k > 0.01; yearBoards.instanceMatrix.needsUpdate = yearText.instanceMatrix.needsUpdate = true }
       if (!still) sea.tide.value = clock * 0.9

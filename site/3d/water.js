@@ -100,8 +100,8 @@ export function waterMaterial(o) {
           if(kb>0.){float y=kb*ray.y;float m=smoothstep(.95,.7,y);seen=y<.3?vec3(.86,.9,.92):land;much=m;}
           float k=(${f(o.mine)}-vLane.y)/over;
           if(k>0.){float y=k*ray.y,at=vLane.x+k*on/${f(o.perYear)},h=trackAt(at);float ok=step(${f(o.railFrom)},at)*step(at,${f(o.span)}+.4)*step(.02,h);
-            float bar=smoothstep(h-.24,h-.12,y)*smoothstep(h+.12,h+.02,y)*ok,leg=.4*smoothstep(h,0.,y)*ok;
-            seen=mix(seen,vec3(1.,.45,.16),leg*.7);much=max(much,leg*.7);seen=mix(seen,vec3(.9,.16,.02),bar);much=max(much,bar);float close=exp(-k*2.6);bar*=close;leg*=close;fresnel=mix(fresnel,max(fresnel,.24),max(bar,leg*.5));}
+            float bar=smoothstep(h-.24,h-.12,y)*smoothstep(h+.12,h+.02,y)*ok,leg=.2*smoothstep(h,0.,y)*ok;
+            seen=mix(seen,vec3(1.,.45,.16),leg*.7);much=max(much,leg*.7);seen=mix(seen,vec3(.9,.16,.02),bar);much=max(much,bar*.45);float close=exp(-k*2.6);bar*=close;leg*=close;fresnel=mix(fresnel,max(fresnel,.1),max(bar,leg*.5));}
           float day=mix(1.,.3,dusk);
           outgoingLight=mix(outgoingLight,seen*day,much*fresnel*top*(1.-foam));diffuseColor.a=mix(diffuseColor.a,1.,fresnel*top);
         }`)

@@ -1,12 +1,12 @@
 // The long roll: one orange marble that follows the visitor from the machine's tray down the whole page into a cup.
 // The rails hang in front of the page's sky, in pixels of the page. The page scrolls; the marble hurries after it.
 import { T, backOut, clamp, colours, ease, enamel, metal, mix, model, random, shadows, sign, smooth, spring } from './kit.js'
-import { AIR, RAIL, course, lean, schedule } from './roll-path.js'
+import { AIR, RAIL, bowl, course, heap, lean, peak, schedule } from './roll-path.js'
 import { sound } from './sound.js'
 
 const plans = [
   { id: 'ride', toy: 'bell', lane: 'helix', spot: 0.42 }, { id: 'guess', toy: 'seesaw', lane: 'bars', spot: 0.5 }, { id: 'all', toy: 'flags', lane: 'tube', spot: 0.42 },
-  { id: 'best', toy: null, lane: 'funnel', spot: 0.5 }, { id: 'scoreboard', toy: 'loop', lane: 'bars', spot: 0.55 }, { id: 'how', toy: 'gears', lane: 'helix', spot: 0.5 }, { id: 'end', toy: 'lamp', spot: 0.4 }
+  { id: 'best', toy: null, lane: 'funnel', spot: 0.5 }, { id: 'scoreboard', toy: 'loop', lane: 'bars', spot: 0.55 }, { id: 'how', toy: 'gears', lane: 'helix', spot: 0.5 }, { id: 'end', toy: 'lamp', spot: 0.62 }
 ]
 const above = Math.tan(16 * Math.PI / 180), far = 1 / (2 * Math.tan(8 * Math.PI / 180)) // seen from a little above, with a long lens
 const gauge = 0.68, wire = 0.165, under = Math.sqrt((1 + wire) ** 2 - gauge ** 2) // in marble radii
@@ -29,7 +29,10 @@ export async function createRoll(world, on) {
     vertexShader: 'varying vec3 n,v;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-p.xyz;gl_Position=projectionMatrix*p;}',
     fragmentShader: 'varying vec3 n,v;void main(){vec3 a=normalize(n),b=normalize(v);if(!gl_FrontFacing)a=-a;float e=pow(1.-abs(dot(a,b)),2.2);float s=smoothstep(.9,.96,dot(a,normalize(vec3(-.62,.1,.72))));float w=smoothstep(.93,.97,dot(a,normalize(vec3(.72,.1,.6))))*.3;gl_FragColor=vec4(mix(vec3(.82,.94,1.),vec3(1.),s),clamp(.07+e*.7+s*.62+w,0.,1.));}'
   })
-  const fixed = new Set([...Object.values(paint), glass, shade, floorShade])
+  // What the glass of the bowl mirrors: the lamps of the studio, added to what lies behind it.
+  const gleam = new T.MeshStandardMaterial({ color: '#ffffff', metalness: 1, roughness: 0.05, transparent: true, opacity: 0.2, blending: T.AdditiveBlending, depthWrite: false })
+  const thick = new T.ShaderMaterial({ transparent: true, depthWrite: false, vertexShader: glass.vertexShader, fragmentShader: 'varying vec3 n,v;void main(){float e=1.-abs(dot(normalize(n),normalize(v)));gl_FragColor=vec4(mix(vec3(.55,.83,.98),vec3(1.),smoothstep(.55,.95,e)),.03+.8*pow(e,3.4));}' })
+  const fixed = new Set([...Object.values(paint), glass, gleam, thick, shade, floorShade])
   const matrix = new T.Matrix4(), at = new T.Vector3(), turn = new T.Quaternion(), size = new T.Vector3(), one = new T.Vector3(1, 1, 1), xAxis = new T.Vector3(1, 0, 0), zAxis = new T.Vector3(0, 0, 1), axis = new T.Vector3(), tint = new T.Color()
 
   // ---- shapes, one marble radius = 1
@@ -53,7 +56,7 @@ export async function createRoll(world, on) {
   let way = null, plan = null, stage = null, R = 11, W = 0, H = 0, wall = 0, narrow = false, u = null, v = 0, lift = null, slip = new T.Vector3(), key = '', stale = true, toys = [], moving = [], glow = 0, cheer = 0, arrived = false, dark = false, checked = 0
   const rest = [-0.86, 0.27, 1.34] // the marble in the machine's tray
   const box = e => { const b = e.getBoundingClientRect(), s = scrollY; return { top: b.top + s, bottom: b.bottom + s, left: b.left, right: b.right, width: b.width, height: b.height } }
-  const sections = ['try', ...plans.map(p => p.id)].map(id => document.getElementById(id)), cupBox = document.querySelector('#end [data-stage]')
+  const sections = ['try', ...plans.map(p => p.id)].map(id => document.getElementById(id)), cupBox = document.querySelector('#end [data-stage]'), picks = [...document.querySelectorAll('#end [data-idea]')], title = document.querySelector('#end h2'), kept = new Map()
   new ResizeObserver(() => { stale = true }).observe(document.querySelector('main')); addEventListener('resize', () => { stale = true })
 
   /** Where the marble lies in the tray while the page is at the top. */
@@ -163,35 +166,45 @@ export async function createRoll(world, on) {
     mesh(turned([[0, 0], [160, 0], [168, 4], [168, 16], [161, 21], [0, 21]], 72), paint.orange, s); mesh(turned([[158, 20], [160, 24], [160, 54], [153, 62], [0, 63]], 72), paint.cream, s)
     mesh(turned([[161, 26], [163, 27], [163, 47], [161, 48]], 72), paint.navy, s); for (const y of [25.5, 48.5]) mesh(new T.TorusGeometry(162, 1.8, 8, 90).rotateX(Math.PI / 2), paint.brass, s, 0, y)
     const lamps = new T.InstancedMesh(new T.SphereGeometry(4.6, 14, 10), new T.MeshBasicMaterial({ toneMapped: false }), 30); for (let i = 0; i < 30; i++) { const a = i / 30 * 2 * Math.PI; lamps.setMatrixAt(i, matrix.makeTranslation(Math.sin(a) * 163, 37, Math.cos(a) * 163)); lamps.setColorAt(i, tint.set('#caa673')) } s.add(lamps)
+    // Every lamp has its own glow.
+    const glows = new T.InstancedMesh(new T.PlaneGeometry(38, 38), new T.MeshBasicMaterial({ map: halo.texture, transparent: true, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false }), 30); for (let i = 0; i < 30; i++) { const a = i / 30 * 2 * Math.PI, front = Math.cos(a) > 0.2 ? 1 : 0.0001; glows.setMatrixAt(i, matrix.compose(at.set(Math.sin(a) * 172, 37, Math.cos(a) * 172), turn.setFromAxisAngle(new T.Vector3(0, 1, 0), a), size.setScalar(front))); glows.setColorAt(i, tint.set('#000')) } glows.renderOrder = 3; s.add(glows)
     // The bowl.
-    mesh(turned([[0, 62], [44, 62], [46, 66], [34, 71], [12, 76], [9, 84], [9, 94], [20, 100], [30, 106], [28, 109], [0, 104]], 48), paint.brass, s)
-    const r = 62, cy = 150, open = 0.82, bowl = new T.Mesh(new T.SphereGeometry(r, 48, 30, 0, 2 * Math.PI, open, Math.PI - open - 0.42), glass); bowl.position.y = cy; bowl.renderOrder = 4; s.add(bowl)
-    mesh(new T.TorusGeometry(r * Math.sin(open), 2.6, 12, 60).rotateX(Math.PI / 2), paint.brass, s, 0, cy + r * Math.cos(open))
-    const q = Math.min(R / k, 9), heap = [], next = random(8), gap = q * 2.03
-    for (let l = 0; l < 20; l++) { const y = -r + q * 1.2 + l * gap * 0.82, wide = Math.sqrt(Math.max(0, (r - q * 1.1) ** 2 - y * y)); if (y > -q * 1.1) break; for (let i = -9; i <= 9; i++) for (let j = -9; j <= 9; j++) { const x = (i + (j % 2 ? 0.5 : 0) + (l % 2 ? 0.25 : 0)) * gap, z = (j * 0.87 + (l % 2 ? 0.4 : 0)) * gap; if (Math.hypot(x, z) <= wide) heap.push([x + (next() - 0.5) * q * 0.2, y + cy + (next() - 0.5) * q * 0.3, z]) } }
-    const pearls = new T.InstancedMesh(shape.pearl, new T.MeshPhysicalMaterial({ color: '#f7fbff', roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.03 }), heap.length); pearls.castShadow = pearls.receiveShadow = true; s.add(pearls)
+    const { r, y: cy, open, q } = bowl
+    mesh(turned([[0, 62], [58, 62], [60, 66], [44, 70], [16, 74], [13, 78], [24, 81], [40, 88], [38, 91], [0, 84]], 56), paint.brass, s)
+    const round = new T.SphereGeometry(r, 64, 40, 0, 2 * Math.PI, open, Math.PI - open - 0.4); for (const [i, material] of [thick, gleam].entries()) { const m = new T.Mesh(round, material); m.position.y = cy; m.renderOrder = 4 + i; s.add(m) }
+    mesh(new T.TorusGeometry(r * Math.sin(open), 3.4, 14, 72).rotateX(Math.PI / 2), paint.brass, s, 0, cy + r * Math.cos(open))
+    const lies = heap.map(([x, y, z]) => [x, y + cy, z])
+    const pearls = new T.InstancedMesh(shape.pearl, new T.MeshPhysicalMaterial({ color: '#d3dbe2', roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.03 }), lies.length); pearls.castShadow = pearls.receiveShadow = true; s.add(pearls)
+    lies.forEach(([x, y, z], i) => { const deep = clamp((y - cy + r) / (r * 1.15)), out = Math.hypot(x, z) / r; pearls.setColorAt(i, tint.setRGB(1, 1, 1).lerp(new T.Color('#5f9fc8'), (1 - deep) * 0.6 + (1 - out) * 0.12 * (1 - deep))) }) // less light reaches the bottom
     // The posts that carry the spiral.
-    const spiral = way.parts.find(p => p.type === 'spiral'), posts = []; for (let i = spiral.from + 8, d = 0; i < spiral.to - 4; i++) if (way.along[i] >= d) { d = way.along[i] + (spiral.to - spiral.from) / 7.4 * (way.along[i + 1] - way.along[i]); if (!(way.pts[i][2] > 0 && Math.abs(way.pts[i][0] - c.x) < 80 * k)) posts.push(way.pts[i]) } // none in front of the bowl
+    const spiral = way.parts.find(p => p.type === 'spiral'), posts = []; for (let i = spiral.from + 8, d = 0; i < spiral.to - 4; i++) if (way.along[i] >= d) { d = way.along[i] + (spiral.to - spiral.from) / 7.4 * (way.along[i + 1] - way.along[i]); if (!(way.pts[i][2] > 0 && Math.abs(way.pts[i][0] - c.x) < 104 * k)) posts.push(way.pts[i]) } // none in front of the bowl
     many(shape.pole, paint.chrome, posts, root, ([x, y, z]) => { const foot = -c.floor + 62 * k, head = -y - R * (under + 0.1); at.set(x, (foot + head) / 2, z); turn.identity(); size.set(R * 0.85, head - foot, R * 0.85) })
     many(turned([[0, 0], [0.85, 0], [0.85, 0.2], [0.4, 0.42], [0, 0.42]], 20), paint.brass, posts, root, ([x, , z]) => { at.set(x, -c.floor + 62 * k, z); turn.identity(); size.setScalar(R) })
     const shadow = new T.Mesh(new T.PlaneGeometry(480, 420).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: blot.texture, transparent: true, depthWrite: false, toneMapped: false })); shadow.position.set(14, 0.6, -4); shadow.renderOrder = -1; s.add(shadow)
-    // Four tokens.
-    const spots = narrow ? [[-186, 44, -0.35], [-122, 150, -0.2], [122, 150, 0.2], [186, 44, 0.35]] : [[-262, 10, -0.4], [-196, 96, -0.22], [196, 96, 0.22], [262, 10, 0.4]]
-    const coins = ['r', 'c', 'p', 'q'].map((letter, i) => { const o = new T.Group(), t = shadows(tokens.getObjectByName(`Token_${letter}`).clone()); t.position.set(0, 0, 0); t.rotation.set(0, 0, 0); o.add(t); s.add(o); const under = new T.Mesh(new T.PlaneGeometry(74, 34).rotateX(-Math.PI / 2), shadow.material); under.renderOrder = -1; s.add(under); return { o, under, spot: spots[i], t: 0 } })
-    const lay = lift => { for (let i = 0; i < heap.length; i++) { const [x, y, z] = heap[i], hop = lift ? Math.max(0, Math.sin(lift * Math.PI * 1.6 - (y - cy + r) * 0.012 + i)) * lift * 9 : 0; pearls.setMatrixAt(i, matrix.compose(at.set(x, y + hop, z), turn.identity(), size.setScalar(q))) } pearls.instanceMatrix.needsUpdate = true }; lay(0)
+    // The four ideas jump out and land on the page's own buttons: they choose the next mix.
+    const coins = picks.map((button, i) => { const b = box(button), d = b.width, o = new T.Group(), t = shadows(tokens.getObjectByName(`Token_${button.dataset.idea}`).clone(), false); t.position.set(0, 0, 0); t.rotation.set(0, 0, 0); o.add(t); root.add(o); const under = new T.Mesh(new T.PlaneGeometry(1, 0.26), shadow.material); under.renderOrder = -1; root.add(under); return { o, under, button, d, x: b.left + d / 2, y: b.top + d / 2, ...(kept.get(button) ?? { t: 0, in: [1, 0], turn: [0, 0] }) } })
+    const seen = [arrived ? 1 : 0, 0], tags = [['Skill?', peak, bowl.ball + 3], ['Luck', cy - 4, 74]].map(([text, y, from], i) => {
+      const o = new T.Group(), art = sign(300, 120, (g2, w, h) => { g2.fillStyle = i ? colours.ink : '#b83f00'; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.font = '600 78px Outfit, sans-serif'; g2.fillText(text, w / 2, h * 0.54) }); art.paint(); o.position.set(0, y, 0)
+      const line = mesh(new T.CylinderGeometry(1.1, 1.1, 1, 8).rotateZ(Math.PI / 2).translate(0.5, 0, 0), paint.brass, o, from, 0, r * 0.2); line.scale.x = 116 - from; mesh(new T.RoundedBoxGeometry(66, 27, 6, 4, 2.9), paint.cream, o, 148, 0, r * 0.2)
+      const words = new T.Mesh(new T.PlaneGeometry(62, 24.8), new T.MeshBasicMaterial({ map: art.texture, transparent: true, toneMapped: false })); words.position.set(148, 0, r * 0.2 + 3.4); o.add(words); o.traverse(m => { m.castShadow = false }); s.add(o); return o
+    }); let shownTags = seen
+    const lay = lift => { for (let i = 0; i < lies.length; i++) { const [x, y, z] = lies[i], hop = lift ? Math.max(0, Math.sin(lift * Math.PI * 1.6 - (y - cy + r) * 0.012 + i)) * lift * 12 : 0; pearls.setMatrixAt(i, matrix.compose(at.set(x, y + hop, z), turn.identity(), size.setScalar(q))) } pearls.instanceMatrix.needsUpdate = true }; lay(0)
     let shown = -1, jolt = 0
     pearls.computeBoundingSphere(); pearls.boundingSphere.radius += 12; lamps.computeBoundingSphere()
-    return { bounce() { jolt = 1 }, update(dt, time, near) {
+    return { bounce() { jolt = 1 }, keep() { for (const c of coins) kept.set(c.button, { t: c.t, in: c.in, turn: c.turn }) }, update(dt, time, near) {
+      shownTags = spring(...shownTags, arrived && cheer < 2.3 ? 1 : 0, dt, 120, 13); tags.forEach((o, i) => { const q2 = Math.max(0.0001, shownTags[0]); o.visible = q2 > 0.02; o.scale.set(q2, Math.min(1, q2), 1) })
       if (jolt) { jolt = Math.max(0, jolt - dt / 0.8); lay(jolt) }
       // Lamps fill up as the marble comes round, then run around when it has landed.
       const part = clamp((u - way.along[spiral.from]) / (way.along[spiral.to] - way.along[spiral.from])), step = cheer > 0 ? Math.floor(time * 9) + 100 : Math.round(part * 30)
-      if (step !== shown) { shown = step; for (let i = 0; i < 30; i++) lamps.setColorAt(i, tint.set((cheer > 0 ? (i + step) % 3 : i < part * 30 ? 1 : 0) ? '#fff3cf' : dark ? '#7b5a35' : '#caa673')); lamps.instanceColor.needsUpdate = true }
+      if (step !== shown) { shown = step; for (let i = 0; i < 30; i++) { const on = cheer > 0 ? (i + step) % 3 : i < part * 30; lamps.setColorAt(i, tint.set(on ? '#fff3cf' : dark ? '#7b5a35' : '#caa673')); glows.setColorAt(i, tint.set(on ? dark ? '#ffc98a' : '#c98f4a' : '#000')) } lamps.instanceColor.needsUpdate = glows.instanceColor.needsUpdate = true }
       coins.forEach((coin, i) => {
-        const goal = arrived ? 1 : 0; coin.t = goal > coin.t ? Math.min(1, coin.t + dt / 0.95 * (cheer > i * 0.09 || coin.t ? 1 : 0)) : Math.max(0, coin.t - dt / 0.5)
-        const t = coin.t, [x, z, yaw] = coin.spot; coin.o.visible = coin.under.visible = t > 0.02
-        const land = Math.min(1, t / 0.78), after = clamp((t - 0.78) / 0.22), h = mix(150, 29, land * land) + 4 * land * (1 - land) * 150 + Math.sin(after * Math.PI) * 9
-        coin.o.position.set(x * land, h, z * land); coin.o.scale.setScalar(104 * smooth(t / 0.12)); coin.o.rotation.set(1.33 - (1 - land) * 13, 0, 0); coin.o.rotation.order = 'YXZ'; coin.o.rotation.y = yaw * land
-        coin.under.position.set(x * land + 5, 1.2, z * land - 6); coin.under.scale.setScalar(land)
+        const goal = arrived ? 1 : 0; coin.t = goal > coin.t ? Math.min(1, coin.t + dt / 0.95 * (cheer < 3.2 - i * 0.09 || coin.t ? 1 : 0)) : Math.max(0, coin.t - dt / 0.5)
+        const t = coin.t, { o, under, d } = coin; o.visible = under.visible = t > 0.02
+        // Chosen: it stands up and faces you. Not chosen: it leans back and is smaller.
+        const yes = coin.button.getAttribute('aria-pressed') === 'true' ? 1 : 0, hot = coin.button.matches(':hover,:focus-visible') ? 1 : 0; coin.in = spring(...coin.in, yes, dt, 190, 13); coin.turn = spring(...coin.turn, hot * 0.5, dt, 90, 9)
+        const land = Math.min(1, t / 0.78), after = clamp((t - 0.78) / 0.22), big = coin.in[0]
+        o.position.set(mix(c.x, coin.x, land), -mix(c.floor - 230 * k, coin.y, land * land) + 4 * land * (1 - land) * 130 + Math.sin(after * Math.PI) * 9, mix(0, 30, land)); o.scale.setScalar(d * 1.62 * mix(0.76, 1, big) * smooth(t / 0.12)); o.rotation.set(mix(0.72, 1.32, big) - (1 - land) * 13, 0, coin.turn[0] - 0.12 * big, 'YXZ')
+        under.position.set(coin.x + 3, -coin.y - d * 0.5, 0); under.scale.setScalar(Math.max(0.001, d * 0.95 * land * smooth(t * 2) * mix(0.55, 1, big)))
       })
     } }
   }
@@ -200,13 +213,13 @@ export async function createRoll(world, on) {
   function build() {
     stale = false
     const b = sections.map(box), cup = box(cupBox); W = document.documentElement.clientWidth; narrow = innerWidth < 901
-    const lane = Math.min(110, Math.max(W * 0.05, 16)), next = [W, ...b.flatMap(x => [Math.round(x.top), Math.round(x.bottom)]), Math.round(cup.height)].join()
-    const reach = () => { plan = schedule(way, innerHeight, document.documentElement.scrollHeight - innerHeight) }
+    const lane = Math.min(110, Math.max(W * 0.05, 16)), next = [W, ...b.flatMap(x => [Math.round(x.top), Math.round(x.bottom)]), Math.round(cup.height), Math.round(cup.left), Math.round(box(picks[0]).top)].join()
+    const reach = () => { plan = schedule(way, innerHeight, Math.min(document.documentElement.scrollHeight - innerHeight, Math.max(1, cup.bottom - innerHeight * 0.8))) }
     if (next === key) return reach(); key = next // the bars of a phone's browser come and go: only the timing changes
-    const old = way && { way, u }
+    const old = way && { way, u }; stage?.keep()
     R = narrow ? clamp(lane * 0.35, 5.6, 9) : lane * 0.176; wall = R * 4.8
-    const gaps = plans.map((p, i) => [b[i].bottom, b[i + 1].top]), unit = Math.min(cup.height / (narrow ? 392 : 404), W / (narrow ? 440 : 640)), under = box(document.getElementById('stage')).bottom - R * 1.2 - 10
-    const last = { x: W / 2, floor: cup.bottom - 88 * unit, u: unit }
+    const gaps = plans.map((p, i) => [b[i].bottom, b[i + 1].top]), unit = Math.min(cup.height / 478, cup.width / 372), under = box(document.getElementById('stage')).bottom - R * 1.2 - 10
+    const last = { x: cup.left + cup.width / 2, floor: cup.bottom - 62 * unit, u: unit }
     way = course({ width: W, R, left: lane * 0.46, right: W - lane * 0.46, narrow, tray: trayAt(), under, gaps, cup: last, plans })
     reach()
     // Off with the old one.
@@ -247,8 +260,8 @@ export async function createRoll(world, on) {
       const g = new T.Group(); g.position.set(m.x, -m.y, m.z ?? 0); g.scale.setScalar(R); root.add(g); m.d = lengths[m.i]; if (m.toy === 'seesaw') m.mid = (lengths[m.from] + lengths[m.to]) / 2
       toys.push({ m, was: null, ...makers[m.toy](g, m) })
     }
-    stage = finale(last); way.stage = last; tubeUp(last, lane, b)
-    way.signs = plans.map((p, i) => ({ id: p.id, d: lengths[marks.find(m => m.id === p.id).i], lit: false }))
+    last.ball = bowl.ball * unit; stage = finale(last); way.stage = last; tubeUp(last, lane, b)
+    way.drop = lengths[spiral.to]; way.signs = plans.map((p, i) => ({ id: p.id, d: lengths[marks.find(m => m.id === p.id).i], lit: false }))
     if (old && u !== null) { let i = 0; while (i < old.way.stops.length - 2 && old.way.along[old.way.stops[i + 1][0]] < u) i++; const f = w => [w.along[w.stops[i][0]], w.along[w.stops[i + 1][0]]], [a0, a1] = f(old.way), [b0, b1] = f(way); u = clamp(mix(b0, b1, (u - a0) / (a1 - a0 || 1)), 0, way.total) }
   }
   const under2 = under + 0.1
@@ -257,21 +270,19 @@ export async function createRoll(world, on) {
   // ---- the way back up: a glass tube at the left edge
   let up = null
   function tubeUp(c, lane, b) {
-    const k = c.u, x = lane * 0.46, z = R * 2.2, hx = c.x - (narrow ? 176 : 312) * k, hy = c.floor - 208 * k, bend = Math.max(R * 3, Math.min(60, (hx - x) * 0.6)), top = b.at(-1).top - (b.at(-1).top - b.at(-2).bottom) * 0.12
-    const points = [[hx, hy], [mix(hx, x + bend, 0.5), hy], [x + bend, hy]]; for (let i = 1; i <= 8; i++) { const a = i / 8 * Math.PI / 2; points.push([x + bend - Math.sin(a) * bend, hy - bend + Math.cos(a) * bend]) } points.push([x, mix(hy - bend, top, 0.5)], [x, top])
+    const k = c.u, x = lane * 0.46, z = R * 2.2, hx = c.x, hy = c.floor - 366 * k, bend = Math.max(R * 3, Math.min(60, (hx - x) * 0.3)), across = Math.min(hy - bend - R * 1.5, narrow ? 1e9 : box(title).top - R * 3), top = Math.min(b.at(-1).top - (b.at(-1).top - b.at(-2).bottom) * 0.12, across - bend - R * 3)
+    const points = [[hx, hy], [hx, across + bend]]; for (let i = 1; i <= 8; i++) { const a = i / 8 * Math.PI / 2; points.push([hx - bend + Math.cos(a) * bend, across + bend - Math.sin(a) * bend]) } points.push([mix(hx - bend, x + bend, 0.5), across], [x + bend, across]); for (let i = 1; i <= 8; i++) { const a = i / 8 * Math.PI / 2; points.push([x + bend - Math.sin(a) * bend, across - bend + Math.cos(a) * bend]) } points.push([x, mix(across - bend, top, 0.5)], [x, top])
     const curve = new T.CatmullRomCurve3(points.map(([a, y]) => new T.Vector3(a, -y, 0)), false, 'centripetal'), g = new T.Group(); root.add(g)
-    const m = new T.Mesh(new T.TubeGeometry(curve, 90, R * 1.24, 24), glass); m.renderOrder = 4; m.castShadow = true; g.add(m)
-    const horn = mesh(turned([[1.24, 0], [1.3, 0.5], [1.6, 1.3], [2.3, 2.1], [2.75, 2.35], [2.8, 2.5], [2.62, 2.5], [2.1, 2.2], [1.45, 1.4], [1.16, 0.5], [1.14, 0]], 36).rotateZ(-Math.PI / 2), paint.brass, g, hx, -hy, 0); horn.scale.setScalar(R); horn.material.side = T.DoubleSide
+    const m = new T.Mesh(new T.TubeGeometry(curve, 150, R * 1.24, 24), glass); m.renderOrder = 4; m.castShadow = true; g.add(m)
+    const horn = mesh(turned([[1.24, 0], [1.3, 0.5], [1.6, 1.3], [2.3, 2.1], [2.75, 2.35], [2.8, 2.5], [2.62, 2.5], [2.1, 2.2], [1.45, 1.4], [1.16, 0.5], [1.14, 0]], 36).rotateZ(Math.PI), paint.brass, g, hx, -hy, 0); horn.scale.setScalar(R * 1.25); horn.material.side = T.DoubleSide
     const ring = (px, py, flat) => { const o = mesh(shape.collar, paint.brass, g, px, -py, 0); o.scale.setScalar(R); if (flat) o.rotation.z = Math.PI / 2 }
-    ring(hx, hy, true); ring(x + bend, hy, true); ring(x, hy - bend); ring(x, top)
-    // A post on the floor carries the horn.
-    const px = hx - R * 2.2, foot = c.floor, pole = mesh(shape.pole, paint.chrome, g, px, -(foot + hy + R * 1.4) / 2, 0); pole.scale.set(R * 1.3, foot - hy - R * 1.4, R * 1.3); const base = mesh(turned([[0, 0], [2.3, 0], [2.4, 0.25], [2.2, 0.6], [0.7, 1], [0, 1]], 32), paint.cream, g, px, -foot, 0); base.scale.setScalar(R); ring(px, hy, true)
-    const soft = new T.Mesh(new T.PlaneGeometry(R * 9, R * 6).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: blot.texture, transparent: true, depthWrite: false, toneMapped: false })); soft.position.set(px + R * 0.6, -foot + 0.6, 0); soft.renderOrder = -1; g.add(soft)
+    ring(hx, hy - R * 0.4); ring(hx, across + bend); ring(hx - bend, across, true); ring(x + bend, across, true); ring(x, across - bend); ring(x, top)
+    for (let i = 1, n = Math.floor((hx - x - 2 * bend) / (R * 22)); i <= n; i++) ring(mix(hx - bend, x + bend, i / (n + 1)), across, true)
     // The long part only exists while the marble flies through it.
     const long = new T.Group(); long.visible = false; g.add(long); const pipe = new T.Mesh(shape.tube, glass); pipe.renderOrder = 4; pipe.frustumCulled = false; pipe.position.set(x, 0, z); long.add(pipe)
     const every = R * 15, spots = []; for (let y = top - every; y > -every; y -= every) spots.push(y)
     const rings = many(shape.collar, paint.brass, spots, long, y => { at.set(x, -y, z); turn.identity(); size.setScalar(R) }), length = curve.getLength()
-    up = { curve, length, x, z, top, horn: [hx + R * 1.6, hy], total: length + top + 60, long, pipe, show(y) {
+    up = { curve, length, x, z, top, horn: [hx, hy + R * 1.2], total: length + top + 60, long, pipe, show(y) {
       long.visible = y !== null; if (y === null) return
       const a = Math.max(-80, y - innerHeight * 1.1), e = Math.min(top, y + innerHeight * 0.75); pipe.scale.set(R, Math.max(1, e - a), R); pipe.position.y = -(a + e) / 2
       spots.forEach((s, i) => rings.setMatrixAt(i, matrix.compose(at.set(x, -s, z), turn.identity(), size.setScalar(R * backOut(clamp(Math.min((s - a) / 140, (e - s) / 140)))) ))); rings.instanceMatrix.needsUpdate = true
@@ -288,12 +299,12 @@ export async function createRoll(world, on) {
   const live = (p) => { const [x, y] = world.screen('machine', ...p); return [x, y + scrollY] }
 
   // ---- the trip back to the top
-  const stop = () => { if (!lift) return; const p = marble.position.clone(); up.show(null); lift = null; u = plan(scrollY); v = 0; slip.copy(p).sub(place(u)); marble.visible = true; marble.scale.setScalar(R) }
+  const stop = () => { if (!lift) return; const p = marble.position.clone(); up.show(null); lift = null; u = plan(scrollY); v = 0; slip.copy(p).sub(place(u)); marble.visible = true }
   for (const name of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(name, event => { if (lift && !(name === 'keydown' && ['Shift', 'Control', 'Alt', 'Meta', 'Tab'].includes(event.key))) stop() }, { passive: true })
   function rise(real, height) {
     const L = lift; L.t += real
     if (L.phase === 'hop') {
-      const t = Math.min(1, L.t / 0.5), [hx, hy] = up.horn; marble.position.set(mix(L.from.x, hx, t), mix(L.from.y, -hy, t) + 4 * t * (1 - t) * R * 6, mix(L.from.z, 0, t))
+      const t = Math.min(1, L.t / 0.5), [hx, hy] = up.horn; marble.position.set(mix(L.from.x, hx, smooth(t)), mix(L.from.y, -hy, t * t * t), mix(L.from.z, 0, t)); marble.scale.setScalar(mix(way.stage.ball, R, smooth(t)))
       if (t === 1) { L.phase = 'fly'; L.t = 0; L.long = clamp(up.total / 3400, 1.5, 2.6); L.scroll = scrollY; sound('lift') }
     } else if (L.phase === 'fly') {
       const t = Math.min(1, L.t / L.long), a = t ** 2.3, f = a / (a + (1 - t) ** 1.7), p = inTube(f * up.total), y = -p.y; marble.position.copy(p); up.show(y)
@@ -312,18 +323,18 @@ export async function createRoll(world, on) {
 
   const layer = {
     scene, camera, ready: false,
-    up() { if (!lift && way) { lift = { phase: 'hop', t: 0, from: marble.position.clone() }; arrived = false; world.wake(600) } },
+    up() { if (!lift && way) { lift = { phase: 'hop', t: 0, from: marble.position.clone() }; arrived = false; on.landed?.(false); world.wake(600) } },
     night(yes) {
       dark = yes; sun.color.set(yes ? '#a9cbff' : '#ffe9cc'); sun.intensity = yes ? 0.9 : 3.6; fill.intensity = 0.1; rim.color.set(yes ? '#8fc4ff' : '#dff1ff'); rim.intensity = yes ? 2 : 2.6 // as light() in world.js
       for (const [m, day, late] of [[shade, 0.24, 0.42], [floorShade, 0.34, 0.55]]) { m.color.set(yes ? '#020a14' : '#0b3f66'); m.opacity = yes ? late : day }
     },
     /** For the checks. */
     get state() { return { u, total: way?.total, goal: plan?.(scrollY), x: marble.position.x, y: -marble.position.y - scrollY, R, lift: lift?.phase ?? null, arrived } },
-    update(dt, time, { still, width, height }) {
+    update(dt, time, { still, width, height, real = dt }) {
       if (still) return false
       if (H !== height) { H = height; stale = true }
       if (stale || (checked += dt) > 1.5) { checked = 0; stale = true; build() }
-      const s = scrollY, real = dt
+      const s = scrollY
       // Camera: straight ahead, so that the page's plane keeps its pixels, but from a higher place.
       const D = height * far, near = D * 0.45, q = near / D, cy = -(s + height / 2) + D * above
       camera.position.set(width / 2, cy, D); camera.projectionMatrix.makePerspective(-width / 2 * q, width / 2 * q, (height / 2 - D * above) * q, (-height / 2 - D * above) * q, near, D * 1.6); camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
@@ -333,9 +344,9 @@ export async function createRoll(world, on) {
 
       const goal = plan(s), before = u ?? goal
       if (u === null) u = goal
-      if (lift) { u = way.total; rise(real, height) } else {
+      if (lift) { u = way.total; rise(Math.min(real, 0.2), height) } else {
         [u, v] = spring(u, v, goal, dt, 38, 10.4); if (u < 0) { u = 0; v = 0 } if (u > way.total) { u = way.total; v *= -0.3 }
-        const p = place(u); slip.multiplyScalar(Math.exp(-6 * dt)); marble.position.copy(p).add(slip); marble.scale.setScalar(R)
+        const p = place(u); slip.multiplyScalar(Math.exp(-6 * dt)); marble.position.copy(p).add(slip); marble.scale.setScalar(mix(R, way.stage.ball, smooth((u - way.drop) / (way.total - way.drop)))) // it grows on its way into the bowl, as if it came closer
         if (u < R * 30 && s < height) { const [x, y] = live(rest), k = 1 - smooth(u / (R * 14)); marble.position.x += (x - way.pts[0][0]) * k; marble.position.y -= (y - way.pts[0][1]) * k }
         turn.setFromAxisAngle(axis, -(u - before) / (R * under)); marble.quaternion.premultiply(turn)
       }
@@ -345,7 +356,7 @@ export async function createRoll(world, on) {
       for (const m of moving) m.update(dt)
       for (const g of way.signs) if (!g.lit && u >= g.d) { g.lit = true; on.passed(g.id) }
       const home = !lift && u > way.total - R * 1.5
-      if (home && !arrived && Math.abs(v) < 4000) { arrived = true; cheer = 3.2; stage.bounce(); sound('cup') } else if (!home && u < way.total - R * 14) arrived = false
+      if (home && !arrived && layer.ready && Math.abs(v) < 4000) { arrived = true; on.landed?.(true); cheer = 3.2; stage.bounce(); sound('cup') } else if (arrived && !home && u < way.total - R * 14) { arrived = false; on.landed?.(false) }
       cheer = Math.max(0, cheer - dt); stage.update(dt, time)
       return true
     }

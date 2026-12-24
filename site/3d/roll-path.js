@@ -1,6 +1,27 @@
 // The way of the long roll, in pixels of the page: x to the right, y down, z towards the visitor. No 3D in here, so it can be tested alone.
 import { clamp, mix } from './math.js'
 
+/** The last bowl, in units of the stage: its radius and middle, its opening, the size of its marbles and of the orange one. */
+export const bowl = { r: 92, y: 170, open: 0.72, q: 12.2, ball: 18 }
+/** How 125 marbles lie in it, as many as in the machine: they fall, push each other aside and come to rest. Always the same way. */
+export const heap = (() => {
+  const { r, q } = bowl, all = [], room = r - q - 1; let seed = 11
+  const next = () => (seed = seed * 16807 % 2147483647) / 2147483647
+  for (let i = 0; i < 125; i++) { const a = next() * 2 * Math.PI, d = Math.sqrt(next()) * 60; all.push([Math.cos(a) * d, -60 + i * 1.1, Math.sin(a) * d]) }
+  for (let step = 0; step < 260; step++) {
+    const fall = step < 200 ? 1.1 : 0.25
+    for (const p of all) p[1] -= fall
+    for (let i = 0; i < 125; i++) {
+      const p = all[i]
+      for (let j = 0; j < i; j++) { const o = all[j], x = p[0] - o[0], y = p[1] - o[1], z = p[2] - o[2], l2 = x * x + y * y + z * z; if (l2 < 4 * q * q && l2 > 0) { const l = Math.sqrt(l2), k = (2 * q - l) / l * 0.5; p[0] += x * k; p[1] += y * k; p[2] += z * k; o[0] -= x * k; o[1] -= y * k; o[2] -= z * k } }
+      const l = Math.hypot(...p); if (l > room) for (let c = 0; c < 3; c++) p[c] *= room / l
+    }
+  }
+  return all
+})()
+/** Where the orange one comes to rest: on top, in the middle. */
+export const peak = bowl.y + Math.max(...heap.map(([x, y, z]) => { const d2 = (bowl.q + bowl.ball) ** 2 - x * x - z * z; return d2 > 0 ? y + Math.sqrt(d2) : -bowl.r }))
+
 const soft = t => { t = clamp(t); return t * t * (3 - 2 * t) }
 export const AIR = 0, RAIL = 1, TUBE = 2
 
@@ -71,7 +92,7 @@ export function course({ width, R, left, right, narrow, tray, under, gaps, cup, 
   }
 
   // The height of the rail in each gap. On a phone the last one starts lower, close to the cup.
-  const heights = gaps.map(([top, bottom], k) => narrow && k === gaps.length - 1 ? cup.floor - 330 * cup.u : top + (bottom - top) * (narrow ? 0.4 : 0.44))
+  const heights = gaps.map(([top, bottom], k) => narrow && k === gaps.length - 1 ? cup.floor - 392 * cup.u : top + (bottom - top) * (narrow ? 0.4 : 0.44))
   const stops = [[0, null]] // [index, height on the page, part of the screen]
   gaps.forEach(([top, bottom], k) => {
     const room = bottom - top, last = k === gaps.length - 1, y0 = heights[k], { id, toy, lane, spot } = plans[k]
@@ -83,13 +104,13 @@ export function course({ width, R, left, right, narrow, tray, under, gaps, cup, 
     stops.push([here(), y0, 0.74])
     if (last) {
       // ---- the cup
-      const { x: cx, floor, u } = cup, r0 = 128 * u, r1 = 74 * u, high = floor - 304 * u, low = floor - 214 * u, zc = 0, turns = 1.5
+      const { x: cx, floor, u } = cup, r0 = 136 * u, r1 = 84 * u, high = floor - 348 * u, low = floor - 262 * u, zc = 0, turns = 1.5
       dir = cross(cx, high - 10 * u, toy, id, spot)
       // Slides behind the cup on its way in.
       const from = marks.at(-1).i; for (let i = from; i < pts.length; i++) pts[i][2] = -r0 * soft((i - from) / (pts.length - 1 - from) * 1.25)
       const s = here(), y2 = y; run(Math.PI * 2 * turns * (r0 + r1) / 2, RAIL, t => { const a = t * turns * 2 * Math.PI, r = mix(r0, r1, soft(t)); return [cx + dir * r * Math.sin(a), mix(y2, low, t), zc - r * Math.cos(a)] })
       parts.push({ type: 'spiral', from: s, to: here() })
-      const [ax, ay, az] = [x, y, z], end = floor - 150 * u + R * 0.1, up = R * 1.1; run(r1 + low, AIR, t => [mix(ax, cx, Math.min(1, t * 1.6)), t < 0.5 ? ay - up * 4 * (t * 2) * (1 - t * 2) * 0.5 + (t * 2) ** 2 * R : mix(ay + R, end, ((t - 0.5) * 2) ** 2), mix(az, zc, Math.min(1, t * 1.6))])
+      const [ax, ay, az] = [x, y, z], end = floor - peak * u, up = R * 1.1; run(r1 + low, AIR, t => [mix(ax, cx, Math.min(1, t * 1.6)), t < 0.5 ? ay - up * 4 * (t * 2) * (1 - t * 2) * 0.5 + (t * 2) ** 2 * R : mix(ay + R, end, ((t - 0.5) * 2) ** 2), mix(az, zc, Math.min(1, t * 1.6))])
       return
     }
     const y2 = heights[k + 1]

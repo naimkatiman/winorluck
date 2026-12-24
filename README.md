@@ -11,7 +11,7 @@ WinOrLuck tests 30 simple strategies on US stock returns since July 1963, after 
 Everything is drawn live in 3D, and every part also works by keyboard and without 3D.
 
 - **Luck machine:** load coins, bet on skill or luck, pull the lever. 125 marbles show how often luck did as well. Then take your ticket.
-- **The ride:** sit in the car from 1963 to today. The water is the market.
+- **The ride:** sit in the car from 1963 to today. The water is the market. The flag on your car shows how far ahead or behind you are. The track is slightly smoothed; the number on the flag is exact.
 - **Guess:** which chart is a real strategy, and which is only coin flips?
 - **All 30:** posts in a tank. Turn the wheel to cut the trading costs.
 - **The answer:** four drop towers. Height is the return, the fall is the worst drop.
