@@ -1,7 +1,8 @@
 // One canvas behind the page. Each 3D scene ("station") is drawn only inside its own section of the page,
 // and only while that section is on screen. The page works without any of this.
 import { T, clamp, ease, metals, studio } from './kit.js'
-import { createPost, pace } from './post.js'
+import { createPost } from './post.js'
+import { pace } from './pace.js'
 import { air } from './film.js'
 
 /**
@@ -12,7 +13,10 @@ import { air } from './film.js'
  */
 export function createWorld(canvas) {
   const still = matchMedia('(prefers-reduced-motion: reduce)'), dark = matchMedia('(prefers-color-scheme: dark)')
-  const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
+  // Without a graphics card the scene would run at one picture a second: then the page without 3D is the better one.
+  const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true })
+  const gl = renderer.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info')
+  if (/swiftshader|llvmpipe|softpipe|basic render|software/i.test(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER))) { renderer.dispose(); renderer.forceContextLoss(); throw Error('no graphics card') }
   renderer.toneMapping = T.CustomToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.setClearAlpha(0)
   renderer.info.autoReset = false
   let room = studio(renderer, dark.matches), warmRoom = studio(renderer, dark.matches, true), width = 0, height = 0, dirty = 4, last = 0, time = 0, frame = 0, calls = 0, triangles = 0, front = null

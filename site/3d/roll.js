@@ -165,13 +165,13 @@ export async function createRoll(world, on) {
     const lamps = new T.InstancedMesh(new T.SphereGeometry(4.6, 14, 10), new T.MeshBasicMaterial({ toneMapped: false }), 30); for (let i = 0; i < 30; i++) { const a = i / 30 * 2 * Math.PI; lamps.setMatrixAt(i, matrix.makeTranslation(Math.sin(a) * 163, 37, Math.cos(a) * 163)); lamps.setColorAt(i, tint.set('#caa673')) } s.add(lamps)
     // The bowl.
     mesh(turned([[0, 62], [44, 62], [46, 66], [34, 71], [12, 76], [9, 84], [9, 94], [20, 100], [30, 106], [28, 109], [0, 104]], 48), paint.brass, s)
-    const r = 54, cy = 150, open = 0.82, bowl = new T.Mesh(new T.SphereGeometry(r, 48, 30, 0, 2 * Math.PI, open, Math.PI - open - 0.42), glass); bowl.position.y = cy; bowl.renderOrder = 4; s.add(bowl)
+    const r = 62, cy = 150, open = 0.82, bowl = new T.Mesh(new T.SphereGeometry(r, 48, 30, 0, 2 * Math.PI, open, Math.PI - open - 0.42), glass); bowl.position.y = cy; bowl.renderOrder = 4; s.add(bowl)
     mesh(new T.TorusGeometry(r * Math.sin(open), 2.6, 12, 60).rotateX(Math.PI / 2), paint.brass, s, 0, cy + r * Math.cos(open))
     const q = Math.min(R / k, 9), heap = [], next = random(8), gap = q * 2.03
     for (let l = 0; l < 20; l++) { const y = -r + q * 1.2 + l * gap * 0.82, wide = Math.sqrt(Math.max(0, (r - q * 1.1) ** 2 - y * y)); if (y > -q * 1.1) break; for (let i = -9; i <= 9; i++) for (let j = -9; j <= 9; j++) { const x = (i + (j % 2 ? 0.5 : 0) + (l % 2 ? 0.25 : 0)) * gap, z = (j * 0.87 + (l % 2 ? 0.4 : 0)) * gap; if (Math.hypot(x, z) <= wide) heap.push([x + (next() - 0.5) * q * 0.2, y + cy + (next() - 0.5) * q * 0.3, z]) } }
     const pearls = new T.InstancedMesh(shape.pearl, new T.MeshPhysicalMaterial({ color: '#f7fbff', roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.03 }), heap.length); pearls.castShadow = pearls.receiveShadow = true; s.add(pearls)
     // The posts that carry the spiral.
-    const spiral = way.parts.find(p => p.type === 'spiral'), posts = []; for (let i = spiral.from + 8, d = 0; i < spiral.to - 4; i++) if (way.along[i] >= d) { d = way.along[i] + (spiral.to - spiral.from) / 7.4 * (way.along[i + 1] - way.along[i]); posts.push(way.pts[i]) }
+    const spiral = way.parts.find(p => p.type === 'spiral'), posts = []; for (let i = spiral.from + 8, d = 0; i < spiral.to - 4; i++) if (way.along[i] >= d) { d = way.along[i] + (spiral.to - spiral.from) / 7.4 * (way.along[i + 1] - way.along[i]); if (!(way.pts[i][2] > 0 && Math.abs(way.pts[i][0] - c.x) < 80 * k)) posts.push(way.pts[i]) } // none in front of the bowl
     many(shape.pole, paint.chrome, posts, root, ([x, y, z]) => { const foot = -c.floor + 62 * k, head = -y - R * (under + 0.1); at.set(x, (foot + head) / 2, z); turn.identity(); size.set(R * 0.85, head - foot, R * 0.85) })
     many(turned([[0, 0], [0.85, 0], [0.85, 0.2], [0.4, 0.42], [0, 0.42]], 20), paint.brass, posts, root, ([x, , z]) => { at.set(x, -c.floor + 62 * k, z); turn.identity(); size.setScalar(R) })
     const shadow = new T.Mesh(new T.PlaneGeometry(480, 420).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: blot.texture, transparent: true, depthWrite: false, toneMapped: false })); shadow.position.set(14, 0.6, -4); shadow.renderOrder = -1; s.add(shadow)
@@ -205,14 +205,14 @@ export async function createRoll(world, on) {
     if (next === key) return reach(); key = next // the bars of a phone's browser come and go: only the timing changes
     const old = way && { way, u }
     R = narrow ? clamp(lane * 0.35, 5.6, 9) : lane * 0.176; wall = R * 4.8
-    const gaps = plans.map((p, i) => [b[i].bottom, b[i + 1].top]), unit = Math.min(cup.height / (narrow ? 392 : 404), W / (narrow ? 440 : 640)), under = box(document.getElementById('stage')).bottom - R * 1.2
+    const gaps = plans.map((p, i) => [b[i].bottom, b[i + 1].top]), unit = Math.min(cup.height / (narrow ? 392 : 404), W / (narrow ? 440 : 640)), under = box(document.getElementById('stage')).bottom - R * 1.2 - 10
     const last = { x: W / 2, floor: cup.bottom - 88 * unit, u: unit }
     way = course({ width: W, R, left: lane * 0.46, right: W - lane * 0.46, narrow, tray: trayAt(), under, gaps, cup: last, plans })
     reach()
     // Off with the old one.
     root.traverse(o => { if (o.isMesh && !Object.values(shape).includes(o.geometry) && !o.userData.keep) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.material && !fixed.has(o.material)) o.material.dispose() }); root.clear(); toys = []; moving = []
 
-    const from = narrow ? under - 40 : gaps[0][0], low = gaps.at(-1)[1] + 130, back = new T.Mesh(new T.PlaneGeometry(W + 200, low - from), shade); skyEnds.value.set(-low, -low + 150); back.position.set(W / 2, -(low + from) / 2, -wall); back.receiveShadow = true; root.add(back)
+    const from = gaps[0][0], low = gaps.at(-1)[1] + 130, back = new T.Mesh(new T.PlaneGeometry(W + 200, low - from), shade); skyEnds.value.set(-low, -low + 150); back.position.set(W / 2, -(low + from) / 2, -wall); back.receiveShadow = true; root.add(back)
     const floor = new T.Mesh(new T.PlaneGeometry(W + 400, 900).rotateX(-Math.PI / 2), floorShade); floor.position.set(W / 2, -last.floor, 0); floor.receiveShadow = true; root.add(floor)
 
     const { pts, along: lengths, parts, marks } = way, mounts = []

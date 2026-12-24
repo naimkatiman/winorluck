@@ -6,7 +6,7 @@
 :is(#scoreboard,#contest) h2{font-size:clamp(34px,4.2vw,56px);line-height:1;letter-spacing:-.015em}
 :is(#scoreboard,#contest) .tell p{font-size:18px;text-wrap:balance}
 #scoreboard svg{width:min(52vw,72vh);margin-right:6vw}#scoreboard.on svg{display:none}
-#scoreboard .rim{fill:#f3b13e}#scoreboard .face{fill:#12355a}#scoreboard svg circle:not(.rim,.face){fill:#081d35;stroke:#f3b13e;stroke-width:1.2}#scoreboard svg circle.next{stroke:#ff6a13;stroke-width:2.6}#scoreboard svg circle.ahead{fill:#ff6a13}#scoreboard svg circle.behind{fill:#fff}#scoreboard svg circle.same{fill:#5f86a8}
+#scoreboard .rim{fill:#f3b13e}#scoreboard .face{fill:#12355a}#scoreboard svg circle:not(.rim,.face){fill:#081d35;stroke:#f3b13e;stroke-width:1.2}#scoreboard svg circle.next{stroke:#ffd45e;stroke-width:3.4}#scoreboard svg circle.ahead{fill:#ff6a13}#scoreboard svg circle.behind{fill:#fff}#scoreboard svg circle.same{fill:#5f86a8}
 #scoreboard .lock{fill:#f3b13e}#scoreboard .bow{fill:none;stroke:#dfe6ec;stroke-width:5}
 #scoreboard .wait{grid-area:2/1;align-self:start;display:grid;gap:14px;padding-top:18px}
 #scoreboard .flaps{display:flex;gap:8px}#scoreboard .flaps i{font:600 84px/1 Outfit,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#fff;background:linear-gradient(#1b3c62 49%,#0b1d33 49% 51%,#132c49 51%);border-radius:14px;padding:12px 14px 16px;min-width:78px;text-align:center}
@@ -29,7 +29,7 @@
 #scoreboard.on .calls{display:block}#scoreboard.on .lines{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 #scoreboard .calls span{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;background:var(--card);border-radius:13px;padding:8px 14px 9px;font-size:14px;line-height:1.3;box-shadow:0 3px 10px rgb(16 34 58/.16);transition:opacity .25s}#scoreboard .calls span[hidden]{display:none}
 #scoreboard .calls b{font:600 16px/1.25 Outfit,system-ui,sans-serif}#scoreboard .calls span:not(.next){display:grid;grid-template-columns:auto auto;column-gap:10px;align-items:center}#scoreboard .calls span i{grid-row:1/3;width:22px;height:22px;border-radius:50%;border:4px solid #e39a1f;background:#2b5f8a}#scoreboard .calls .ring1 i{border-color:#a9b8c6}#scoreboard .calls small{font-size:13.5px;line-height:1.25}
-#scoreboard .calls .next{background:#c94700;color:#fff}
+#scoreboard .calls .next{background:#ffd45e;color:#10223a}
 #scoreboard .lines path{fill:none;stroke:#fff;stroke-width:2}#scoreboard .lines .under{stroke:#0b2745;stroke-width:4.5;stroke-opacity:.45}#scoreboard .lines circle{fill:#fff;stroke:#0b2745;stroke-width:1.5}#scoreboard .lines g{transition:opacity .25s}
 :is(#scoreboard,#contest) .foot{grid-area:3/1/4/3;display:flex;flex-wrap:wrap;align-items:end;gap:10px clamp(20px,3.4vw,52px);position:relative}
 :is(#scoreboard,#contest) h3{font-size:18px;display:inline;margin-right:9px}:is(#scoreboard,#contest) .ring small{font-size:14px}:is(#scoreboard,#contest) .ring strong{display:block;font:600 16px/1.35 Inter,system-ui,sans-serif;margin-top:2px}:is(#scoreboard,#contest) .ring p{font-size:14.5px}

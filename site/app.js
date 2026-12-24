@@ -27,7 +27,7 @@ try {
 
   const tell = () => {
     $('verdict').innerHTML = open ? verdictHTML(results, state, bet, tally) : key
-    $('pull').textContent = open && hero ? 'Pull it again' : 'Pull the lever'
+    $('pull').textContent = open && hero ? 'Pull it again' : open ? 'See the answer' : 'Pull the lever'
     for (const part of mounted) part.told?.(open)
     document.documentElement.classList.toggle('waiting', !open)
     $('pull').hidden = !($('bets').hidden = open || !able)
@@ -90,7 +90,12 @@ try {
   })
   if (location.search) show(); else tell()
   $('menu').addEventListener('click', () => $('menu').matches(':popover-open') && $('menu').hidePopover())
+  // A link to a section must still end there after the parts have folded their lists away. A visitor who has moved is left alone.
+  let moved = false; const move = () => { moved = true }, ways = ['wheel', 'touchmove', 'keydown', 'pointerdown']
+  for (const way of ways) addEventListener(way, move, { passive: true })
   mounted = (await Promise.all(parts.map(name => import(`./parts/${name}.js`).then(m => ({ name, ...m.mount(page) })).catch(error => console.error(name, error))))).filter(Boolean)
+  if (location.hash.length > 1 && !moved) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' })
+  for (const way of ways) removeEventListener(way, move)
   document.documentElement.dataset.ready = 'yes'
 
   // The 3D machine. Without it, everything above still works.

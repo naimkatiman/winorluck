@@ -46,7 +46,10 @@ export function mount(page) {
 
   const load = still => { const r = find(results, page.state).costs[page.state.costs]; line = r.line; slider.max = last(); track?.set(r.line, r.decades, still); show(Math.min(at < 0 ? last() : at, last()), true) }
   load()
+  // The 3D ride shows the decades itself. Fold the list away before that, or every section below would jump up when it arrives.
+  if (document.createElement('canvas').getContext('webgl2')) root.classList.add('soon')
   return {
+    off() { root.classList.remove('soon') },
     change() { load(page.calm.matches); page.world?.wake() },
     async scene(world) {
       const { ride } = await import('../3d/ride.js')

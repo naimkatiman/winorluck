@@ -242,9 +242,10 @@ export async function inside({ results, state, stage, on }) {
       // parts
       const owner = picked && spots[picked][0], big = { tokens: 'console', knob: 'console', switch: 'console' }[owner] ?? owner
       for (const p of Object.values(parts)) {
-        const k = at(p.name); p.push = still ? [p.name === big ? 1 : 0, 0] : spring(...p.push, p.name === big && open > 0.7 ? 1 : 0, dt, 60, 13)
+        const k = at(p.name), goes = p.name === big || big === 'board' && (p.name === 'flag' || p.name === 'frame'); p.push = still ? [goes ? 1 : 0, 0] : spring(...p.push, goes && open > 0.7 ? 1 : 0, dt, 60, 13)
         p.g.position.copy(p.home).addScaledVector(p.far, k); const out = p.push[0] * k
-        const [sx, sy, sz] = p.name === 'tray' ? [0, 0, 0.55] : p.name === 'console' ? [0, 0.1, 0.25] : p.name === 'flag' ? [0, 0.35, 0.1] : [0.1, 0.12, 0.5]; p.g.position.x += sx * out; p.g.position.y += sy * out; p.g.position.z += sz * out
+        if (big) p.as = big // the flag goes along with its board, and the glass makes room
+        const [sx, sy, sz] = p.as === 'board' && p.name === 'frame' ? [-0.2, -0.05, 0.42] : p.as === 'board' && p.name === 'flag' ? [0.1, 0.12, 0.25] : p.name === 'tray' ? [0, 0, 0.55] : p.name === 'console' ? [0, 0.1, 0.25] : p.name === 'flag' ? [0, 0.35, 0.1] : [0.1, 0.12, 0.5], far = kind === 'wide' ? 2 : 1; p.g.position.x += sx * out * far; p.g.position.y += sy * out * far; p.g.position.z += sz * out * far
       }
       // console: tokens, switch and dial rise from their seats
       const lift = at('tokens') * layout.lift
@@ -288,8 +289,8 @@ export async function inside({ results, state, stage, on }) {
       // camera: from the closed machine to the whole exhibit, and a little closer to a picked part
       const k = smooth(open / 0.85), near = picked && open > 0.7 ? 1 : 0; zoom = still ? near : ease(zoom, near, 2.6, dt)
       if (big) { w.copy(parts[big].home).add(parts[big].far); if (still) focus.copy(w); else focus.lerp(w, 1 - Math.exp(-2.6 * dt)) }
-      const v = layout.view, close = 1 - zoom * (kind === 'wide' ? 0.05 : 0.02) * k
-      for (let i = 0; i < 3; i++) view.look[i] = mix(mix(closed.look[i], v.look[i], k), focus.getComponent(i), kind === 'wide' ? zoom * 0.05 * k : 0)
+      const v = layout.view, close = 1 - zoom * (kind === 'wide' ? 0.12 : 0.02) * k
+      for (let i = 0; i < 3; i++) view.look[i] = mix(mix(closed.look[i], v.look[i], k), focus.getComponent(i), kind === 'wide' ? zoom * 0.12 * k : 0)
       view.tall = mix(closed.tall, v.tall, k) * close; view.wide = mix(closed.wide, v.wide, k) * close; view.yaw = mix(closed.yaw, v.yaw, k); view.pitch = mix(closed.pitch, v.pitch, k)
 
       // the buttons follow their parts

@@ -94,7 +94,7 @@ export async function machine(on) {
 
   // ---- labels
   const pick = pill(0.78, 0.23, '#fff', colours.ink); pick.paint('Your pick'); pick.mesh.position.set(0, 1.98, 0.02); board.add(pick.mesh)
-  const less = pill(1.16, 0.24), more = pill(1.24, 0.24, '#fff', '#d14a00'); board.add(less.mesh, more.mesh)
+  const less = pill(1.16, 0.24), more = pill(1.24, 0.24, '#fff', '#d14a00'); board.add(less.mesh, more.mesh); less.paint('Luck did worse'); more.paint('Luck did as well')
 
   // ---- things to press
   const view = { look: [-0.12, 3.14, 0.2], tall: 7.8, wide: 6.6, yaw: 0.2, pitch: 0.13, swing: -0.8 } // a negative swing: the machine looks at the pointer
@@ -141,14 +141,14 @@ export async function machine(on) {
 
   function say(big, small = '', number) { if (shown !== big + small) { shown = big + small; words.paint(big, small, number) } }
   const idle = () => say('Skill or luck?', 'Place your bet')
+  const name = () => { less.mesh.userData.on = Math.round(clamp(result.chance) * 100) < 100 } // no side for marbles that cannot land there
   function finish() {
     done = true
     prize.clear(); prize.add(shadows(prizes[result.verdict].clone())); prize.children[0].position.set(0, 0, 0); prizeGoal = 1
     const p = clamp(result.chance), times = p > 0.99 ? 'over 99 times' : p < 0.01 ? 'less than once' : `${Math.round(p * 100)} times`
     if (result.verdict === 'behind') say('Behind the market', 'Doing nothing made more money'); else say({ won: 'It passed!', unproven: 'Unproven lately', luck: 'Could be luck' }[result.verdict], `Luck did as well ${times} in 100`)
-    less.paint('Luck did worse'); more.paint('Luck did as well')
+    name()
     mood.set({ won: '#ffd34d', unproven: '#ffa63d', luck: '#ff8a3c', behind: '#7fb4ff' }[result.verdict])
-    less.mesh.userData.on = Math.round(p * 100) < 100; more.mesh.userData.on = true
     on.done?.()
   }
 
@@ -159,7 +159,7 @@ export async function machine(on) {
     /** Shows another strategy. `how`: 'wait' empties the machine, 'play' drops the marbles, 'still' shows the end. */
     set(next, luck, r, how) {
       state = { ...next, plan: plan(luck, r.score, r.chance) }
-      hands.set(next, how); result = r
+      hands.set(next, how); result = r; name()
       if (how === 'still') { lay(state.plan); clock = 1e3; landed = -1; stored = 0; tried = true; finish(); flagX = [state.plan.flag, 0]; drop = [1, 0]; prizeSize = [1, 0]; return }
       prizeGoal = 0
       if (how === 'play') return api.play()
@@ -178,7 +178,7 @@ export async function machine(on) {
       if (flag.children[0]) flag.children[0].scale.x = flagX[0] > bins * 0.8 ? -1 : 1
       zone.position.x = flag.position.x; zone.scale.x = -left - flag.position.x
       pick.mesh.position.set(clamp(flag.position.x, left + 0.4, -left - 0.4), 3.5, 0.33)
-      drop = spring(...drop, done && clock >= 0 && !draining ? 1 : 0, dt, 90, 11)
+      drop = spring(...drop, done && !draining ? 1 : 0, dt, 90, 11) // both sides are named before the first pull too
       const y = 4.28 + (1 - drop[0]) * 0.8, side = (a, b) => clamp((a + b) / 2, left + 0.68, -left - 0.68); let lx = side(left, flag.position.x), rx = side(flag.position.x, -left)
       if (less.mesh.userData.on && rx - lx < 1.28) { if (flag.position.x > 0) lx = rx - 1.28; else rx = lx + 1.28 }
       less.mesh.position.set(lx, y, 0.33); more.mesh.position.set(rx, y, 0.33); less.mesh.visible = drop[0] > 0.02 && !!less.mesh.userData.on; more.mesh.visible = drop[0] > 0.02
