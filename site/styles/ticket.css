@@ -1,0 +1,47 @@
+/* The ticket: a small one next to the verdict, and the card. */
+#ticket{grid-area:verdict;justify-self:end;align-self:start;margin-top:-14px;z-index:1}
+#ticket[hidden]{display:none}
+#ticket button{display:grid;justify-items:center;padding:0;border:0;background:none;color:inherit;font:600 16px/1 Outfit,system-ui,sans-serif;cursor:pointer}
+#ticket .peek{display:block;width:88px;height:42px;overflow:hidden}
+#ticket canvas{display:block;width:100%;height:auto;margin-top:4px;filter:drop-shadow(0 1px 1px #05284a40)}
+#ticket b{position:relative;font-weight:600;padding:12px 15px;border-radius:13px;background:var(--card);box-shadow:0 4px 0 color-mix(in srgb,var(--sky) 70%,#10223a)}
+#ticket b::before{content:"";position:absolute;left:11px;right:11px;top:0;height:4px;border-radius:0 0 4px 4px;background:color-mix(in srgb,var(--ink) 70%,transparent)}
+#ticket button:active b{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--sky) 70%,#10223a)}
+#ticket button:focus-visible{outline:none}#ticket button:focus-visible b{outline:3px solid var(--ink);outline-offset:3px}
+#verdict:has(+#ticket:not([hidden])) :is(h2,.call){padding-right:128px}#verdict:has(+#ticket:not([hidden])) h2:first-child{min-height:70px}
+
+#ticket-card{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden auto;overscroll-behavior:contain;background:none;color:var(--ink)}
+#ticket-card::backdrop{background:radial-gradient(70vw 80vh at 42% 45%,light-dark(#c4e8fa,#24587f),light-dark(#62bdec,#0f2c47) 78%)}
+#ticket-card .room{min-height:100%;display:grid;grid-template-columns:auto minmax(0,250px);gap:clamp(28px,5vw,84px);justify-content:center;align-items:center;padding:24px max(5vw,16px)}
+#ticket-card .sheet{--x:0;--y:0;position:relative;width:min(56vw,(100dvh - 72px)*.7794,640px);aspect-ratio:1060/1360;transform:perspective(1600px) rotateY(calc(var(--x)*5deg)) rotateX(calc(var(--y)*-4deg));transition:transform .18s ease-out;will-change:transform}
+#ticket-card .art,#ticket-card canvas{display:block;width:100%;height:100%;position:relative}
+#ticket-card .shade{position:absolute;inset:3% 3% 4%;border-radius:5%;box-shadow:2px 6px 9px #05284a4d,calc(18px - var(--x)*14px) 34px 64px #05284a66}
+#ticket-card .gloss{position:absolute;inset:0;border-radius:4.4%;pointer-events:none;background:radial-gradient(46% 36% at calc(50% + var(--x)*46%) calc(38% + var(--y)*46%),#ffffff4d,transparent);mix-blend-mode:soft-light}
+#ticket-card .side{position:relative;z-index:1}
+#ticket-card h2{font-size:clamp(28px,3vw,40px);outline:none}
+#ticket-card .do{display:grid;gap:12px;margin-top:20px}
+#ticket-card .do button{min-height:54px;padding:0 20px;border:0;border-radius:15px;background:var(--card);color:var(--ink);box-shadow:0 4px 0 light-dark(#3f93c0,#081a2c);font:600 18px/1 Outfit,system-ui,sans-serif;cursor:pointer}
+#ticket-card .do .main{background:#c94700;color:#fff;box-shadow:0 4px 0 #8a3000}#ticket-card .do .main:hover{background:#b84100}
+#ticket-card .do button:active{transform:translateY(3px);box-shadow:0 1px 0 #0b172666}
+#ticket-card .note{min-height:3em;padding-top:14px;font-weight:600;font-size:15px;overflow-wrap:anywhere}
+#ticket-card .shut{position:fixed;top:max(16px,env(safe-area-inset-top));right:max(5vw,16px);width:48px;height:48px;border:0;border-radius:50%;background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+#ticket-card .shut i,#ticket-card .shut i::after{display:block;width:20px;height:3px;border-radius:2px;background:currentColor;transform:rotate(45deg)}#ticket-card .shut i::after{content:"";transform:rotate(90deg)}
+@media(max-width:900px){
+#ticket{order:2;align-self:flex-start;margin-top:2px}#verdict:has(+#ticket:not([hidden])) :is(h2,.call){padding-right:0;min-height:0}
+}
+@media(max-aspect-ratio:1/1){
+#ticket-card .room{grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center;gap:18px;padding:14px 16px 12px}
+#ticket-card .sheet{width:min(100vw - 44px,(100dvh - 208px)*.7794,640px)}
+#ticket-card .side{width:100%;max-width:440px}#ticket-card h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#ticket-card .do{grid-template-columns:1fr 1fr;gap:12px 10px;margin:0}#ticket-card .do button{padding:0 8px;min-height:52px}
+#ticket-card .do button:first-child:nth-last-child(3){grid-column:1/-1}
+#ticket-card .note{text-align:center;min-height:2.2em;padding-top:12px}
+}
+@media(prefers-reduced-motion:no-preference){
+#ticket canvas{animation:ticket-print 1.3s steps(9) .5s backwards;transition:transform .2s}#ticket button:hover canvas{transform:translateY(-3px)}
+#ticket-card[open]::backdrop{animation:ticket-in .35s}#ticket-card .side,#ticket-card .shut{animation:ticket-in .4s .3s backwards}
+#ticket-card.leaving,#ticket-card.leaving::backdrop{opacity:0;transition:opacity .16s}
+}
+@media(prefers-reduced-motion:reduce){#ticket-card .sheet{transform:none;transition:none}}
+@keyframes ticket-print{from{transform:translateY(100%)}}
+@keyframes ticket-in{from{opacity:0}}

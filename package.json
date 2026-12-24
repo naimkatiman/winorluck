@@ -9,7 +9,7 @@
   "scripts": {
     "update": "node scripts/update.js",
     "build": "node scripts/build.js",
-    "test": "node --test test/site.test.js test/contest.test.js test/guess.test.js test/vault.test.js test/inside.test.js test/roll.test.js",
+    "test": "node --test test/site.test.js test/contest.test.js test/guess.test.js test/vault.test.js test/inside.test.js test/ticket.test.js test/roll.test.js",
     "calibrate": "node scripts/calibrate.js"
   }
 }

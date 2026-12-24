@@ -21,6 +21,8 @@ await Promise.all([
   put('style.css', css), put('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${site.url}/sitemap.xml\n`),
   put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${site.url}/</loc></url></urlset>\n`),
   put('_headers', `/*\n${Object.entries(headers).map(([k, v]) => `  ${k}: ${v}`).join('\n')}\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n`),
-  ...['app.js', 'view.js', 'parts', 'favicon.svg', 'og.png', 'fonts', '3d'].map(f => cp(new URL(`site/${f}`, root), new URL(f, dist), { recursive: true }))
+  ...['app.js', 'view.js', 'parts', 'favicon.svg', 'og.png', 'fonts', '3d', 'tickets'].map(f => cp(new URL(`site/${f}`, root), new URL(f, dist), { recursive: true }))
 ])
+const tickets = await read('site/tickets/index.json')
+if (tickets.month !== results.through) console.log(`The link previews show data through ${tickets.month}. Run scripts/tickets.cjs to draw new ones.`)
 console.log(`Built dist/: "${page.match(/<h1>(.*?)<\/h1>/)[1]}"`)

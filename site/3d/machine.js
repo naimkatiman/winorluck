@@ -1,19 +1,20 @@
 // The luck machine: tokens go in, the lever drops 125 marbles from the globe, the flag shows your strategy's real score.
-import { T, backOut, clamp, colours, ease, enamel, metal, mix, model, pill, random, shadows, sign, smooth, spring } from './kit.js'
+import { T, clamp, colours, enamel, metal, mix, model, pill, random, shadows, sign, smooth, spring } from './kit.js'
 import { globeOf } from './globe.js'
+import { handle } from './hands.js'
 import { bins, marbles, plan } from './luck.js'
 import { sound } from './sound.js'
+import { ticketOf } from './ticket.js'
 
 const left = -1.6, floor = 1.5, top = 4.6, cell = 3.2 / bins, plane = 0.14, size = 0.06
 const dividerTop = 3.02, rows = 7, rowGap = 0.185, firstRow = 4.36
-const letters = ['r', 'c', 'p', 'q'], fall = 1.15, pour = 4.2
-const slotX = { r: -1.45, c: -0.75, p: -0.05, q: 0.65 }
+const fall = 1.15, pour = 4.2
 
 export async function machine(on) {
-  const [body, props] = await Promise.all([model('machine'), model('tokens')])
-  const group = new T.Group(), get = (root, name) => root.getObjectByName(name)
-  group.add(shadows(body))
-  const board = new T.Group(); group.add(board)
+  const [whole, props] = await Promise.all([model('machine'), model('tokens')]), body = whole.clone() // a copy: other scenes use the model as it is
+  const group = new T.Group(), rig = new T.Group(), get = (root, name) => root.getObjectByName(name)
+  group.add(rig); rig.add(shadows(body)) // rig: all that rocks when the machine is shaken
+  const board = new T.Group(); rig.add(board)
 
   // ---- pegs, dividers, marbles
   const pegs = [], half = cell / 2
@@ -75,8 +76,8 @@ export async function machine(on) {
   const halo = sign(128, 128, c => { const g = c.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,190,110,.95)'); g.addColorStop(0.25, 'rgba(255,150,60,.42)'); g.addColorStop(1, 'rgba(255,120,30,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128) })
   halo.paint(); body.updateWorldMatrix(true, true)
   const mood = new T.Color('#ffb45e'), calmLamp = new T.Color('#ffb45e')
-  const halos = lamps.map(lamp => { const m = new T.Mesh(new T.PlaneGeometry(0.62, 0.62), new T.MeshBasicMaterial({ map: halo.texture, transparent: true, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false })); lamp.getWorldPosition(m.position); m.position.z += 0.075; m.renderOrder = 5; group.add(m); return m })
-  const inner = new T.PointLight('#ffe0b8', 5, 4.2, 1.6); inner.position.set(0, 4.35, 1.15); group.add(inner)
+  const halos = lamps.map(lamp => { const m = new T.Mesh(new T.PlaneGeometry(0.62, 0.62), new T.MeshBasicMaterial({ map: halo.texture, transparent: true, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false })); lamp.getWorldPosition(m.position); m.position.z += 0.075; m.renderOrder = 5; rig.add(m); return m })
+  const inner = new T.PointLight('#ffe0b8', 5, 4.2, 1.6); inner.position.set(0, 4.35, 1.15); rig.add(inner)
 
   // Where the machine touches the floor.
   // The soft shadow of a big studio lamp, calculated in Blender. Small things get a blot that follows them.
@@ -89,38 +90,23 @@ export async function machine(on) {
   contact.renderOrder = -1; group.add(contact)
 
   // ---- the glass globe that holds the marbles
-  const { group: bowl, stock, nest } = globeOf(size); bowl.position.set(0, 6.2, 0.14); group.add(bowl)
+  const { group: bowl, stock, nest } = globeOf(size); bowl.position.set(0, 6.2, 0.14); rig.add(bowl)
 
   // ---- labels
   const pick = pill(0.78, 0.23, '#fff', colours.ink); pick.paint('Your pick'); pick.mesh.position.set(0, 1.98, 0.02); board.add(pick.mesh)
   const less = pill(1.16, 0.24), more = pill(1.24, 0.24, '#fff', '#d14a00'); board.add(less.mesh, more.mesh)
-  const tag = pill(0.86, 0.3); tag.paint('Pull me'); tag.mesh.material.depthTest = false; group.add(tag.mesh)
-  const tip = new T.Mesh(new T.ShapeGeometry(new T.Shape([[-0.09, 0], [0.09, 0], [0, -0.1]].map(p => new T.Vector2(...p)))), new T.MeshBasicMaterial({ color: '#fff', toneMapped: false })); tip.position.y = -0.14; tag.mesh.add(tip)
 
   // ---- things to press
-  const lever = get(body, 'Lever'), exit = get(body, 'ExitSwitch'), knob = get(body, 'Knob')
-  const hot = [], mark = (object, action) => { object.traverse(o => { o.userData.action = action; if (o.isMesh) hot.push(o) }); return object }
-  mark(lever, { lever: true, drag: true }); mark(exit, { exit: true }); mark(knob, { knob: true })
-  const rest = { lever: lever.quaternion.clone(), exit: exit.quaternion.clone(), knob: knob.quaternion.clone() }
-  const xAxis = new T.Vector3(1, 0, 0), yAxis = new T.Vector3(0, 1, 0)
-  const grab = new T.Mesh(new T.CylinderGeometry(0.42, 0.42, 1.9), new T.MeshBasicMaterial({ visible: false })); grab.position.y = 0.7; lever.add(grab); grab.userData.action = { lever: true, drag: true }; hot.push(grab)
-
-  const tokens = letters.map((letter, i) => {
-    const object = new T.Group(), slot = get(body, `Slot_${letter}`)
-    object.add(shadows(get(props, `Token_${letter}`).clone())); object.children[0].position.set(0, 0, 0)
-    group.add(object); mark(object, { token: letter })
-    body.updateWorldMatrix(true, true)
-    const home = { at: slot.getWorldPosition(new T.Vector3()), turn: slot.getWorldQuaternion(new T.Quaternion()) }
-    const out = { at: new T.Vector3(-1.2 + i * 0.78, 0.2, 1.62 + (i % 2) * 0.1), turn: new T.Quaternion().setFromEuler(new T.Euler(0.95, (i - 1.5) * -0.12, (i % 2 ? 0.16 : -0.12), 'YXZ')) }
-    return { letter, object, home, out, t: 0, goal: 0, lift: 0, shade: under(1.15, 0.62) }
-  })
+  const view = { look: [-0.12, 3.14, 0.2], tall: 7.8, wide: 6.6, yaw: 0.2, pitch: 0.13, swing: -0.8 } // a negative swing: the machine looks at the pointer
+  const yAxis = new T.Vector3(0, 1, 0), hands = handle({ group, rig, body, props, view, stock, nest, bowl, under, on, camera: () => api.camera })
+  const ticket = ticketOf(); rig.add(ticket.group); hands.hot.push(...ticket.hot)
 
   const prizes = { won: get(props, 'Trophy'), unproven: get(props, 'Clover'), luck: get(props, 'Clover'), behind: get(props, 'Snail') }
   const prize = new T.Group(); prize.position.set(-2.75, 0, 1.0); group.add(prize)
   const prizeShade = under(1.7, 1.05)
 
   // ---- state
-  let state, result, balls = [], clock = -1, speed = 1, landed = 0, passed = 0, draining = 0, pulled = 0, pullSpeed = 0, held = null, flagX = [0, 0], exitTurn = [0, 0], knobTurn = [0, 0], prizeSize = [0, 0], prizeGoal = 0, shown = '', done = true, blink = 0, stored = 1, tried = false, drop = [0, 0], narrow = null
+  let state, result, balls = [], clock = -1, speed = 1, landed = 0, passed = 0, draining = 0, flagX = [0, 0], prizeSize = [0, 0], prizeGoal = 0, shown = '', done = true, blink = 0, stored = 1, tried = false, drop = [0, 0], narrow = null
   const kick = (x, wide) => (x - 0.5) * wide
 
   function lay(p) {
@@ -167,44 +153,24 @@ export async function machine(on) {
   }
 
   const api = {
-    group, hot, floor: false, night(yes) { contact.material.color.set(yes ? '#01060d' : '#08365c'); contact.material.opacity = yes ? 0.8 : 0.72 }, view: { look: [-0.12, 3.24, 0.2], tall: 7.4, wide: 6.6, yaw: 0.2, pitch: 0.13 },
-    press({ action }) { if (!action.lever) on.press(action) },
-    over(hit) { const letter = hit?.action.token; for (const t of tokens) t.lift = t.letter === letter ? 1 : 0 },
-    drag(phase, { action }, { dy, tap }) {
-      if (!action.lever) return
-      if (phase !== 'end') { held = clamp(dy / 130, 0, 1.1); return }
-      held = null; if (tap || pulled > 0.7) on.pull()
-    },
+    group, ticket, hot: hands.hot, bare: hands.bare, floor: false, night(yes) { contact.material.color.set(yes ? '#01060d' : '#08365c'); contact.material.opacity = yes ? 0.8 : 0.72 }, view,
+    press({ action }) { if (action.token || action.exit || action.knob) on.press(action) },
+    over(hit) { ticket.over(!!hit?.action.ticket); hands.over(hit?.action.ticket ? null : hit) }, drag(phase, hit, info) { if (hit.action.ticket) ticket.drag(phase, info); else hands.drag(phase, hit, info) },
     /** Shows another strategy. `how`: 'wait' empties the machine, 'play' drops the marbles, 'still' shows the end. */
     set(next, luck, r, how) {
       state = { ...next, plan: plan(luck, r.score, r.chance) }
-      for (const t of tokens) { const goal = next.mix.includes(t.letter) ? 1 : 0; if (goal !== t.goal && result) sound('coin', { into: !!goal }); t.goal = goal }
-      result = r
-      if (how === 'still') { for (const t of tokens) t.t = t.goal; lay(state.plan); clock = 1e3; landed = -1; stored = 0; tried = true; finish(); flagX = [state.plan.flag, 0]; drop = [1, 0]; prizeSize = [1, 0]; return }
+      hands.set(next, how); result = r
+      if (how === 'still') { lay(state.plan); clock = 1e3; landed = -1; stored = 0; tried = true; finish(); flagX = [state.plan.flag, 0]; drop = [1, 0]; prizeSize = [1, 0]; return }
       prizeGoal = 0
       if (how === 'play') return api.play()
       if (clock > 0) draining = 1e-3
       done = true; idle()
     },
-    play(quick, bet) { tried = true; if (bet) say(`You say: ${bet}`, 'Let’s see…'); sound('lever'); lay(state.plan); draining = 0; clock = 0; speed = quick ? 1.6 : 1; landed = passed = 0; done = false; prizeGoal = 0; pullSpeed = Math.max(pullSpeed, 9) },
+    play(quick, bet) { tried = true; if (bet) say(`You say: ${bet}`, 'Let’s see…'); sound('lever'); lay(state.plan); draining = 0; clock = 0; speed = quick ? 1.6 : 1; landed = passed = 0; done = false; prizeGoal = 0; hands.swing() },
     update(dt, time, { real, still }) {
       if (narrow !== innerWidth < 901) { narrow = innerWidth < 901; api.view.wide = narrow ? 5.5 : 6.6; api.view.look[0] = narrow ? 0.12 : -0.12; prize.position.set(narrow ? -2.05 : -2.75, 0, narrow ? 2 : 1) }
-      // lever
-      if (held !== null) { pulled = ease(pulled, held, 24, dt); pullSpeed = 0 } else [pulled, pullSpeed] = spring(pulled, pullSpeed, !tried && !still && time % 3.2 > 2.95 ? 0.42 : 0, dt, 130, 11)
-      tag.mesh.visible = !tried; tag.mesh.position.set(2.4, 4.62 + (still ? 0 : Math.sin(time * 2.6) * 0.045), 0.34)
-      lever.quaternion.copy(rest.lever).multiply(turn.setFromAxisAngle(xAxis, clamp(pulled, -0.12, 1.1)))
-      exitTurn = spring(...exitTurn, state.exit ? 1 : 0, dt, 260, 18); exit.quaternion.copy(rest.exit).multiply(turn.setFromAxisAngle(xAxis, exitTurn[0] * 0.9 - 0.45))
-      knobTurn = spring(...knobTurn, { real: 0, modern: 1, low: 2 }[state.costs], dt, 200, 17); knob.quaternion.copy(rest.knob).multiply(turn.setFromAxisAngle(yAxis, 1.1 - knobTurn[0] * 1.1))
-
-      // tokens jump between the floor and their sockets
-      for (const t of tokens) {
-        t.t = t.goal > t.t ? Math.min(t.goal, t.t + dt / 0.55) : Math.max(t.goal, t.t - dt / 0.55)
-        const k = smooth(t.t), hop = Math.sin(Math.PI * k) * 1.1
-        t.object.position.lerpVectors(t.out.at, t.home.at, k); t.object.position.y += hop + (t.up = ease(t.up ?? 0, t.lift, 14, dt)) * 0.09
-        t.object.quaternion.slerpQuaternions(t.out.turn, t.home.turn, k)
-        t.shade.position.set(t.object.position.x + 0.07, 0.016, t.object.position.z - 0.06); t.shade.material.opacity = 1 - k; t.shade.visible = k < 0.9
-        if (k > 0 && k < 1) t.object.quaternion.multiply(turn.setFromAxisAngle(xAxis, k * Math.PI * 2))
-      }
+      ticket.update(dt, time, still, real)
+      hands.update(dt, time, { still, narrow, tried, quiet: done && !draining })
 
       // flag and tinted zone
       flagX = spring(...flagX, state.plan.flag, dt, 60, 13)
@@ -221,9 +187,9 @@ export async function machine(on) {
       // the globe: full before the pull, emptier with every marble that leaves
       let gone = 0; if (clock >= 0 && !draining) for (const b of balls) if (clock > b.start) gone++
       stored = clock >= 0 && !draining ? 1 - gone / marbles : Math.min(1, stored + real / 0.9)
-      const count = Math.round(stored * marbles), stir = !done && gone < marbles ? 0.012 : 0
+      const count = Math.round(stored * marbles), { jump } = hands, stir = !done && gone < marbles ? 0.012 : 0
       stock.count = count; stock.visible = count > 0
-      for (let i = 0; i < count; i++) { const [x, h, z] = nest[i]; stock.setMatrixAt(i, matrix.makeTranslation(x + Math.sin(time * 31 + i * 2.1) * stir, h + Math.cos(time * 37 + i * 1.7) * stir, z)) }
+      for (let i = 0; i < count; i++) { const [x, h, z] = nest[i]; const j = i * 3; stock.setMatrixAt(i, matrix.makeTranslation(x + Math.sin(time * 31 + i * 2.1) * stir + jump[j], h + Math.cos(time * 37 + i * 1.7) * stir + jump[j + 1], z + jump[j + 2])) }
       stock.instanceMatrix.needsUpdate = true
 
       // marbles
@@ -254,7 +220,7 @@ export async function machine(on) {
       blink += dt * (done ? 1.4 : 9)
       lamps.forEach((lamp, i) => { lamp.material.emissive.copy(done && clock >= 0 && !draining ? mood : calmLamp); lamp.material.emissiveIntensity = (done ? 0.7 + 0.5 * Math.sin(blink + i * 0.7) : (Math.floor(blink) + i) % 3 ? 0.25 : 2.6); if (halos[i]) halos[i].material.opacity = clamp(lamp.material.emissiveIntensity * 0.45) })
     },
-    busy: () => !done || draining > 0
+    busy: () => !done || draining > 0 || ticket.busy()
   }
   idle()
   return api

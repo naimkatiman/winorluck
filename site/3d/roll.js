@@ -51,7 +51,7 @@ export async function createRoll(world, on) {
 
   // ---- state
   let way = null, plan = null, stage = null, R = 11, W = 0, H = 0, wall = 0, narrow = false, u = null, v = 0, lift = null, slip = new T.Vector3(), key = '', stale = true, toys = [], moving = [], glow = 0, cheer = 0, arrived = false, dark = false, checked = 0
-  const rest = [0, 0.27, 1.34] // the marble in the machine's tray
+  const rest = [-0.86, 0.27, 1.34] // the marble in the machine's tray
   const box = e => { const b = e.getBoundingClientRect(), s = scrollY; return { top: b.top + s, bottom: b.bottom + s, left: b.left, right: b.right, width: b.width, height: b.height } }
   const sections = ['try', ...plans.map(p => p.id)].map(id => document.getElementById(id)), cupBox = document.querySelector('#end [data-stage]')
   new ResizeObserver(() => { stale = true }).observe(document.querySelector('main')); addEventListener('resize', () => { stale = true })

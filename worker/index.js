@@ -3,8 +3,10 @@
 import builtResults from '../data/results.json' with { type: 'json' }
 import builtBoard from '../data/scoreboard.json' with { type: 'json' }
 import builtContest from '../data/contest.json' with { type: 'json' }
+import tickets from '../site/tickets/index.json' with { type: 'json' }
 import site from '../site/config.json' with { type: 'json' }
 import { headers, homePage } from '../lib/page.js'
+import { share } from '../lib/share.js'
 import { usable, usableContest } from '../lib/usable.js'
 
 const source = site.repo.replace('https://github.com/', 'https://raw.githubusercontent.com/') + '/main/data/'
@@ -52,9 +54,9 @@ const latest = createLatest((...args) => fetch(...args))
 
 export default {
   async fetch(request, env) {
-    const { pathname } = new URL(request.url)
+    const { pathname, search } = new URL(request.url)
     const make = {
-      '/': ['text/html; charset=utf-8', d => homePage(site, d.results, d.board, d.contest)],
+      '/': ['text/html; charset=utf-8', d => homePage(site, d.results, d.board, d.contest, share(site, d.results, search, tickets))],
       '/results.json': ['application/json', d => JSON.stringify(d.results)],
       '/scoreboard.json': ['application/json', d => JSON.stringify(d.board)]
     }[pathname]

@@ -35,7 +35,16 @@ const buzz = pattern => navigator.vibrate?.(pattern)
 
 const sounds = {
   lever() { hiss(320, { long: 0.12, loud: 0.7, q: 1 }); tone(150, { to: 48, long: 0.24, loud: 0.5 }); for (let i = 0; i < 4; i++) hiss(2100 + i * 160, { wait: i * 0.035, long: 0.022, loud: 0.3, q: 5 }); buzz(25) },
-  coin({ into }) { const [a, b] = into ? [1568, 2349] : [2093, 1397]; tone(a, { long: 0.12, loud: 0.09, type: 'triangle' }); tone(b, { wait: 0.07, long: 0.4, loud: 0.09, type: 'triangle' }); hiss(5200, { long: 0.03, loud: 0.12, q: 4 }); if (into) hiss(420, { wait: 0.5, long: 0.07, loud: 0.5 }) },
+  coin({ into }) { const [a, b] = into ? [1568, 2349] : [2093, 1397]; tone(a, { long: 0.12, loud: 0.09, type: 'triangle' }); tone(b, { wait: 0.07, long: 0.4, loud: 0.09, type: 'triangle' }); hiss(5200, { long: 0.03, loud: 0.12, q: 4 }) },
+  /** Hands on the machine. A coin comes loose, finds its socket, falls in and rattles; the lever's teeth; the dial and the switch; marbles in the globe. */
+  lift() { hiss(3000, { long: 0.03, loud: 0.16, q: 3 }); tone(880, { to: 1320, long: 0.09, loud: 0.05, type: 'triangle' }) },
+  near() { if (often('near', 0.06)) { tone(1175, { long: 0.08, loud: 0.05, type: 'triangle' }); buzz(5) } },
+  land({ into, hard }) { hiss(into ? 420 : 700, { long: 0.07, loud: 0.55 * hard, q: 1.4 }); tone(into ? 190 : 260, { to: 90, long: 0.1, loud: 0.2 * hard }); for (let i = 0; i < 3; i++) { const wait = 0.1 + i * 0.075 - i * i * 0.012, loud = 0.09 * hard * 0.55 ** i; tone(into ? 2349 : 2093, { wait, long: 0.09, loud, type: 'triangle' }); hiss(4600, { wait, long: 0.02, loud, q: 4 }) } },
+  no() { tone(233, { long: 0.12, loud: 0.14, type: 'triangle' }); tone(196, { wait: 0.1, long: 0.2, loud: 0.14, type: 'triangle' }); buzz([12, 40, 12]) },
+  ratchet({ at }) { if (often('ratchet', 0.02)) { hiss(1500 + at * 900, { long: 0.02, loud: 0.26, q: 6 }); tone(300 + at * 80, { to: 180, long: 0.03, loud: 0.07 }); buzz(4) } },
+  switch({ on }) { hiss(on ? 2600 : 1900, { long: 0.022, loud: 0.4, q: 4 }); tone(on ? 420 : 320, { to: 160, long: 0.05, loud: 0.2 }); buzz(10) },
+  rattle({ hard }) { if (often('rattle', 0.07)) for (let i = 0; i < 5; i++) { const wait = i * 0.028 + Math.random() * 0.02; tone(2400 + Math.random() * 1900, { wait, long: 0.05, loud: 0.022 + hard * 0.045 }); hiss(5200, { wait, long: 0.012, loud: 0.04 + hard * 0.08, q: 6 }) } },
+  glass() { tone(1760, { long: 0.6, loud: 0.07 }); tone(4730, { long: 0.25, loud: 0.02 }) },
   peg({ pan }) { if (often('peg', 0.028)) hiss(mix(3400, 5600, Math.random()), { long: 0.016, loud: 0.09, q: 7, pan }) },
   /** A marble plays the note of the slot it lands in: common results are low, rare ones are high. */
   marble({ bin, bins, beat }) {
@@ -74,6 +83,9 @@ const sounds = {
   lift() { hiss(500, { long: 0.5, loud: 0.3, q: 0.7 }); tone(150, { to: 1200, long: 2, loud: 0.09, type: 'triangle' }) },
   right() { chord([3, 5, 7], 0.08) }, wrong() { tone(196, { long: 0.2, loud: 0.2, type: 'triangle' }); tone(147, { wait: 0.16, long: 0.45, loud: 0.22, type: 'triangle' }) },
   dice() { for (let i = 0; i < 6; i++) hiss(700 + Math.random() * 900, { wait: i * (0.05 + i * 0.012), long: 0.04, loud: 0.45 - i * 0.05 }) },
+  /** One line of the ticket printer, and the paper that is torn off. */
+  print({ line }) { hiss(1500 + (line % 3) * 240, { long: 0.05, loud: 0.34, q: 3 }); hiss(4200, { wait: 0.012, long: 0.03, loud: 0.12, q: 5 }); tone(line % 2 ? 98 : 110, { long: 0.055, loud: 0.12, type: 'square' }) },
+  tear() { for (let i = 0; i < 11; i++) hiss(2100 + i * 330 + Math.random() * 500, { wait: i * 0.015, long: 0.028, loud: 0.42 - i * 0.022, q: 1.6 }); buzz(18) },
   tap() { if (often('tap', 0.04)) { tone(620, { to: 420, long: 0.05, loud: 0.12 }); hiss(2600, { long: 0.014, loud: 0.1 }) } },
   hello() { chord([0, 2, 5], 0.07) }
 }

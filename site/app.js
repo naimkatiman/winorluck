@@ -13,7 +13,7 @@ if (globalThis.AudioContext) {
   document.addEventListener('click', event => { if (event.target.closest('button,summary,a,.cost label,.exit') && !event.target.closest('#sound,#pull,[data-side],[data-bet]')) sound('tap') })
 }
 // Sections with their own script in parts/. Each works without 3D and may add a scene to the world.
-const parts = ['end', 'ride', 'guess', 'field', 'answer', 'vault', 'inside']
+const parts = ['end', 'ride', 'guess', 'field', 'answer', 'vault', 'inside', 'ticket']
 
 try {
   const response = await fetch('/results.json')
@@ -28,6 +28,7 @@ try {
   const tell = () => {
     $('verdict').innerHTML = open ? verdictHTML(results, state, bet, tally) : key
     $('pull').textContent = open && hero ? 'Pull it again' : 'Pull the lever'
+    for (const part of mounted) part.told?.(open)
     document.documentElement.classList.toggle('waiting', !open)
     $('pull').hidden = !($('bets').hidden = open || !able)
     for (const button of $('bets').querySelectorAll('button')) button.setAttribute('aria-pressed', button.dataset.bet === bet)
@@ -50,7 +51,7 @@ try {
   }
   const page = {
     results, calm, boxes,
-    get state() { return state }, get result() { return result() }, get world() { return world },
+    get state() { return state }, get result() { return result() }, get world() { return world }, get open() { return open }, get hero() { return hero },
     /** Shows another strategy everywhere. how: 'wait' (the lever must be pulled) or 'play'. */
     set: (change, how) => set(change, how)
   }
@@ -107,6 +108,7 @@ try {
       press(action) {
         if (action.token) choose(boxes.map(b => b.value).filter(l => state.mix.includes(l) !== (l === action.token)).join(''))
         if (action.exit) set({ exit: !state.exit })
+        if (action.costs) set({ costs: action.costs })
         if (action.knob) { const all = ['real', 'modern', 'low']; set({ costs: all[(all.indexOf(state.costs) + 1) % 3] }) }
       }
     })
@@ -118,7 +120,7 @@ try {
     const quiet = async () => { do await new Promise(r => setTimeout(r, 400)); while (hero?.busy()) }
     const near = name => new Promise(r => { const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { o.disconnect(); r() } }, { rootMargin: '60% 0px' }); o.observe(document.querySelector(`[data-station="${name}"]`)) })
     let queue = quiet()
-    for (const part of mounted) {
+    for (const part of mounted.filter(p => p.scene)) {
       let started
       const load = () => started ??= Promise.resolve(part.scene?.(world)).catch(error => { console.warn('A scene is off:', error.message); part.off?.() })
       near(part.name).then(load)

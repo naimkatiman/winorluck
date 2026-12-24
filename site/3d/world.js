@@ -4,6 +4,7 @@ import { T, clamp, ease, metals, studio } from './kit.js'
 
 /**
  * A station is { group, hot?, view, update(dt, time), press?(action), hold?(...), over?(action), busy?() }.
+ * bare: an action for empty space in the stage. An action with `soft` leaves up and down swipes to the page.
  * view: { look:[x,y,z], tall, wide, yaw, pitch, swing?, fov? }  `tall` x `wide` is the size that must fit into the stage.
  * The page marks the section with data-station="name" and the free area inside it with data-stage="name".
  */
@@ -83,10 +84,13 @@ export function createWorld(canvas) {
   /** Where the pointer meets a plane of the scene: for dragging. */
   const onPlane = (s, event, plane) => { point.set(event.clientX / width * 2 - 1, 1 - event.clientY / height * 2); ray.setFromCamera(point, s.camera); return ray.ray.intersectPlane(plane, new T.Vector3()) }
   let pressed = null
+  /** What the pointer takes: a thing, or the empty space of the stage if the scene wants that. */
+  const take = (s, event) => pick(s, event) ?? (() => { const b = s?.bare && s.stage.getBoundingClientRect(); return b && event.clientX >= b.left && event.clientX <= b.right && event.clientY >= b.top && event.clientY <= b.bottom ? { action: s.bare } : null })()
   const blocked = event => event.target.closest?.('a,button,input,label,summary,select,dialog,[data-solid]')
   addEventListener('pointermove', event => {
     if (event.pointerType !== 'touch') { drift.gx = event.clientX / width * 2 - 1; drift.gy = event.clientY / height * 2 - 1; dirty = Math.max(dirty, 2) }
     if (pressed) {
+      if (event.pointerId !== pressed.id) return
       pressed.far ||= Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) > 9
       if (pressed.hit.action.drag) { pressed.s.drag?.('move', pressed.hit, { event, dx: event.clientX - pressed.x, dy: event.clientY - pressed.y, onPlane: plane => onPlane(pressed.s, event, plane) }); dirty = 60 }
       return
@@ -97,16 +101,17 @@ export function createWorld(canvas) {
     for (const x of stations.values()) x.over?.(x === s ? hit : null)
   }, { passive: true })
   addEventListener('pointerdown', event => {
+    if (pressed) { if (!event.isPrimary) return; pressed.id = event.pointerId; release(event) } // a second finger waits; a lost release is made up for
     if (blocked(event) || event.button) return
-    const s = inside(event), hit = pick(s, event); if (!hit) return
-    pressed = { s, hit, x: event.clientX, y: event.clientY, at: performance.now(), far: false }
+    const s = inside(event), hit = take(s, event); if (!hit) return
+    document.documentElement.style.userSelect = 'none'; pressed = { id: event.pointerId, s, hit, x: event.clientX, y: event.clientY, at: performance.now(), far: false }
     if (hit.action.drag) { s.drag?.('start', hit, { event, dx: 0, dy: 0, onPlane: plane => onPlane(s, event, plane) }); document.documentElement.style.cursor = 'grabbing'; event.preventDefault() }
   })
   // The page must not scroll while a finger drags something in the scene.
-  document.addEventListener('touchmove', event => { if (pressed?.hit.action.drag) event.preventDefault() }, { passive: false })
+  document.addEventListener('touchmove', event => { if (pressed?.hit.action.drag && !pressed.hit.action.soft) event.preventDefault() }, { passive: false })
   const release = event => {
-    if (!pressed) return
-    const p = pressed; pressed = null; document.documentElement.style.cursor = ''; dirty = 90
+    if (!pressed || event.pointerId !== pressed.id) return
+    const p = pressed; pressed = null; document.documentElement.style.cursor = document.documentElement.style.userSelect = ''; dirty = 90
     const tap = event.type === 'pointerup' && !p.far && performance.now() - p.at < 700
     if (p.hit.action.drag) p.s.drag?.('end', p.hit, { event, tap, dx: event.clientX - p.x, dy: event.clientY - p.y, onPlane: plane => onPlane(p.s, event, plane) })
     if (tap) p.s.press?.(p.hit)
@@ -141,6 +146,7 @@ export function createWorld(canvas) {
   return {
     add, over, still, view: name => stations.get(name)?.view, wake: (n = 90) => { dirty = n },
     async begin() { for (const s of stations.values()) { aim(s); await renderer.compileAsync(s.scene, s.camera).catch(() => {}) } last = performance.now(); if (!frame) frame = requestAnimationFrame(draw) },
+    time: () => time,
     busy: name => !!stations.get(name)?.busy?.(),
     /** Where a point of a scene is on the screen. Used by the checks. */
     screen(name, x, y, z) { const v = new T.Vector3(x, y, z).project(stations.get(name).camera); return [(v.x + 1) / 2 * width, (1 - v.y) / 2 * height] },
