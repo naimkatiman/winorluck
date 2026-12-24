@@ -84,10 +84,10 @@ export async function machine(on) {
   const picture = new Image(); picture.src = '/3d/floor.webp'; await picture.decode()
   const floorMap = new T.CanvasTexture(picture)
   const contact = new T.Mesh(new T.PlaneGeometry(12, 9).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#08365c', alphaMap: floorMap, opacity: 0.72, transparent: true, depthWrite: false, toneMapped: false })); contact.position.set(1.2, 0.012, -0.6);
-  const blot = sign(128, 128, c => { const g = c.createRadialGradient(64, 64, 4, 64, 64, 64); g.addColorStop(0, 'rgba(5,36,66,.7)'); g.addColorStop(0.4, 'rgba(5,36,66,.34)'); g.addColorStop(1, 'rgba(5,36,66,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128) })
+  const blot = sign(128, 128, c => { const g = c.createRadialGradient(64, 64, 4, 64, 64, 64); g.addColorStop(0, 'rgba(5,36,66,.34)'); g.addColorStop(0.4, 'rgba(5,36,66,.15)'); g.addColorStop(1, 'rgba(5,36,66,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128) })
   blot.paint()
   const under = (w, d) => { const m = new T.Mesh(new T.PlaneGeometry(w, d).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: blot.texture, transparent: true, depthWrite: false, toneMapped: false })); m.position.y = 0.016; m.renderOrder = -1; group.add(m); return m }
-  contact.renderOrder = -1; group.add(contact)
+  contact.renderOrder = -1 // the floor of the studio (post.js) now carries this shadow
 
   // ---- the glass globe that holds the marbles
   const { group: bowl, stock, nest } = globeOf(size); bowl.position.set(0, 6.2, 0.14); rig.add(bowl)
@@ -170,7 +170,7 @@ export async function machine(on) {
     update(dt, time, { real, still }) {
       if (narrow !== innerWidth < 901) { narrow = innerWidth < 901; api.view.wide = narrow ? 5.5 : 6.6; api.view.look[0] = narrow ? 0.12 : -0.12; prize.position.set(narrow ? -2.05 : -2.75, 0, narrow ? 2 : 1) }
       ticket.update(dt, time, still, real)
-      hands.update(dt, time, { still, narrow, tried, quiet: done && !draining })
+      hands.update(dt, time, { real, still, narrow, tried, quiet: done && !draining })
 
       // flag and tinted zone
       flagX = spring(...flagX, state.plan.flag, dt, 60, 13)

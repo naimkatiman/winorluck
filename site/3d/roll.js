@@ -314,7 +314,7 @@ export async function createRoll(world, on) {
     scene, camera, ready: false,
     up() { if (!lift && way) { lift = { phase: 'hop', t: 0, from: marble.position.clone() }; arrived = false; world.wake(600) } },
     night(yes) {
-      dark = yes; sun.intensity = yes ? 1.1 : 2.75; fill.intensity = yes ? 0.1 : 0.12; rim.intensity = yes ? 1.1 : 1.3
+      dark = yes; sun.color.set(yes ? '#a9cbff' : '#ffe9cc'); sun.intensity = yes ? 0.9 : 3.6; fill.intensity = 0.1; rim.color.set(yes ? '#8fc4ff' : '#dff1ff'); rim.intensity = yes ? 2 : 2.6 // as light() in world.js
       for (const [m, day, late] of [[shade, 0.24, 0.42], [floorShade, 0.34, 0.55]]) { m.color.set(yes ? '#020a14' : '#0b3f66'); m.opacity = yes ? late : day }
     },
     /** For the checks. */

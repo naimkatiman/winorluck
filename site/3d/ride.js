@@ -350,7 +350,7 @@ export async function ride({ results, on }) {
     perPixel: () => (near > 0.5 ? view.tall / 420 : view.wide / 1150) / way.year,
     night(yes) {
       sea.night.value = yes ? 1 : 0; lamp.emissiveIntensity = yes ? 2.6 : 0; rails.material.emissiveIntensity = yes ? 0.16 : 0; smear.material.opacity = yes ? 0.8 : 1
-      Object.assign(api.sun, { intensity: yes ? 2 : 3.35 }); api.sun.color.set(yes ? '#cfe2ff' : '#fff0d6'); api.sun.shadow.radius = 5; api.rim.intensity = yes ? 1.4 : 1.7; api.scene.environmentIntensity = yes ? 1.05 : 0.62; api.fill.intensity = yes ? 0.1 : 0.06; api.ground.material.opacity = yes ? 0.5 : 0.42
+      Object.assign(api.sun, { intensity: yes ? 1.7 : 2.75 }); api.sun.color.set(yes ? '#cfe2ff' : '#fff0d6'); api.sun.shadow.radius = 5; api.rim.intensity = yes ? 1.4 : 1.7; api.scene.environmentIntensity = yes ? 1.05 : 0.62; api.fill.intensity = yes ? 0.1 : 0.06; api.ground.material.opacity = yes ? 0.5 : 0.42
     },
     update(dt, clock, { still, box: area, height: tall, real = dt }) {
       const room = api.stage.getBoundingClientRect(); api.canvas = tall

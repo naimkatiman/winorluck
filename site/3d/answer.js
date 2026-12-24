@@ -116,7 +116,7 @@ export async function answer(ways, on) {
   let chosen = 0, running = 0, began = false, night = false, shake = 0, shakeAge = 9, follow = 0, followY = 0
   const view = { ...wide, look: [...wide.look], swing: 0.8, fov: 26 }
   const lampColours = { off: new T.Color('#35557c'), on: new T.Color('#ffe9b8'), dim: new T.Color('#a87b3f') }, shade = new T.Color()
-  const bulbs = new T.InstancedMesh(lampShape, bulbPaint(), count * ringAt.length); bulbs.frustumCulled = false; group.add(bulbs)
+  const bulbs = new T.InstancedMesh(lampShape, bulbPaint(), count * ringAt.length); bulbs.frustumCulled = false; group.add(bulbs); lights.userData.glow = bulbs.userData.glow = () => night ? 1.5 : 0.8
   rides.forEach(r => ringAt.forEach(([x, y], k) => { bulbs.setMatrixAt(r.i * ringAt.length + k, place(r.x + x, r.head + y, 0.3, 0, 0, 0, 0.042, 0.042, 0.04)); bulbs.setColorAt(r.i * ringAt.length + k, tint.set('#ffe9b8')) }))
 
   const land = r => {
@@ -142,7 +142,7 @@ export async function answer(ways, on) {
     },
     over(hit) { for (const r of rides) r.over = hit?.action.ride === r.i && !running ? 1 : 0 },
     press({ action }) { on.press(action.ride) },
-    night(yes) { night = yes; if (api.rim) rim.removeFromParent(); if (yes) { api.sun.intensity = 2.5; api.scene.environmentIntensity = 1.5; api.sun.color.set('#ffe0b8') } else api.sun.color.set('#fff0d8'); api.sun.position.set(-3.4, 18, 9.5); bulbGlow.value = yes ? 0.85 : 0.22; shine.envMapIntensity = yes ? 1.2 : 1.75; tape.emissive.set(yes ? '#ffffff' : '#000000'); tape.emissiveMap = yes ? stripes.texture : null; tape.emissiveIntensity = 0.25; tape.needsUpdate = true },
+    night(yes) { night = yes; if (api.rim) rim.removeFromParent(); if (yes) { api.sun.intensity = 1.3; api.scene.environmentIntensity = 0.95; api.sun.color.set('#ffe0b8') } else api.sun.color.set('#fff0d8'); api.sun.position.set(-3.4, 18, 9.5); bulbGlow.value = yes ? 1.1 : 0.55; shine.envMapIntensity = yes ? 1.2 : 1.75; tape.emissive.set(yes ? '#ffffff' : '#000000'); tape.emissiveMap = yes ? stripes.texture : null; tape.emissiveIntensity = 0.25; tape.needsUpdate = true },
     busy: () => running > 0 || rides.some(r => r.mode === 'climb'),
     update(dt, time, { real, still }) {
       const box = api.stage.getBoundingClientRect(), base = box.width < 620 ? narrow : wide

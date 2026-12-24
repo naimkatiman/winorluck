@@ -35,7 +35,7 @@ export function paints() {
   const keep = (m, power = 1) => { m.envMap ??= sky; m.envMapIntensity = power; all.push([m, power]); return m }
   const gloss = (colour, more, power = 0.62) => keep(new T.MeshPhysicalMaterial({ color: colour, roughness: 0.34, clearcoat: 1, clearcoatRoughness: 0.07, ...more }), power)
   const shiny = (colour, more, power = 1) => keep(new T.MeshStandardMaterial({ color: colour, metalness: 1, roughness: 0.2, ...more }), power)
-  const brass = more => shiny('#f6b544', { envMap: warm, roughness: 0.18, ...more })
+  const brass = more => shiny('#ffc263', { envMap: warm, roughness: 0.18, ...more })
   return {
     keep, gloss, shiny, brass,
     baked: { Glow: keep(new T.MeshStandardMaterial({ color: '#ffd9a0', roughness: 0.7, vertexColors: true, emissive: '#ff9d3c', emissiveIntensity: 0.32 }), 0.5), Enamel: gloss('#fbf6ec', { vertexColors: true }), Orange: gloss('#ff5c08', { vertexColors: true, roughness: 0.3 }), Navy: gloss('#12355a', { vertexColors: true }), Brass: brass({ vertexColors: true }), Steel: shiny('#e8eef4', { vertexColors: true, roughness: 0.15 }) },

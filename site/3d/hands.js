@@ -232,7 +232,7 @@ export function handle({ group, rig, body, props, view, stock, nest, bowl, under
     },
     /** The page's button pulls the lever: it swings down and back by itself. */
     swing() { touched = true; if (pull.goal === null) { pull.auto = 0.17; jolt(0.17, 0.04); rattle(1.2) } },
-    update(dt, time, { still: calm, narrow, tried, quiet }) {
+    update(dt, time, { real = dt, still: calm, narrow, tried, quiet }) {
       still = calm
       if (small !== narrow) layout(narrow)
       const drive = (s, goal, k, d) => { if (still) { s[0] = goal; s[1] = 0 } else [s[0], s[1]] = spring(s[0], s[1], goal, dt, k, d) }
@@ -269,7 +269,7 @@ export function handle({ group, rig, body, props, view, stock, nest, bowl, under
           turn.setFromAxisAngle(up, view.yaw).multiply(spare.setFromAxisAngle(zAxis, c.tiltZ[0])).multiply(spare.setFromAxisAngle(up, -c.tiltZ[0] * 0.8)).multiply(spare.setFromAxisAngle(xAxis, 1.27 + c.tiltX[0]))
           if (best) turn.slerp(best.worldTurn, grip); c.turn.slerp(turn, still ? 1 : 1 - Math.exp(-22 * dt))
         } else if (c.mode === 'fly') {
-          c.t += dt; const k = still ? 1 : clamp(c.t / c.long), k2 = k * k, k3 = k2 * k
+          c.t += real; const k = still ? 1 : clamp(c.t / c.long), k2 = k * k, k3 = k2 * k
           if (k < 1) {
             // A thrown curve: leaves with the speed of the hand, arrives straight into its place.
             const { at, speed } = c.from, arrive = -(c.seat === null ? 1.5 : 1.7)
@@ -277,7 +277,7 @@ export function handle({ group, rig, body, props, view, stock, nest, bowl, under
             c.turn.copy(c.from.turn).slerp(goal.turn, smooth(k)); if (c.flips) c.turn.multiply(turn.setFromAxisAngle(xAxis, smooth(k) * Math.PI * 2 * c.flips))
           } else { c.at.copy(goal.at); c.turn.copy(goal.turn); land(c) }
         } else {
-          c.landed += dt; c.at.copy(goal.at); c.turn.copy(goal.turn)
+          c.landed += real; c.at.copy(goal.at); c.turn.copy(goal.turn)
           let s = c.landed, u = 1.75 * c.hard, high = 0
           if (s > 0 && s < 1 && !still) { for (let i = 0; i < 4; i++, u *= 0.5) { const long = 2 * u / 22; if (s < long) { high = u * s - 11 * s * s; break } s -= long } 
             // In a socket it rattles flat; in its groove it rolls to and fro like on a spring.

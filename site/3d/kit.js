@@ -1,5 +1,6 @@
 // Shared pieces for every 3D scene: the studio light, colours, model loading and small helpers.
 import * as T from './three.js'
+import './film.js'
 import { clamp, mix } from './math.js'
 export { random } from './random.js'
 export { clamp, mix }
@@ -20,28 +21,38 @@ export function spring(value, speed, goal, dt, stiffness = 170, damping = 16) {
   }
   return [value, speed]
 }
-/** Every metal in the scenes. Metal only looks like metal next to dark things, so it reflects a room of its own. */
+/** Every metal in the scenes. Metal only looks like metal next to dark things, so its room has darker walls. */
 export const metals = new Set()
-/** The room that glossy surfaces reflect: big soft lamps in a sky-blue studio. Nothing here is downloaded.
- * With `warm`: the room for metal, cream above, brown below, with black panels that draw crisp dark bands. */
-export function studio(renderer, night, warm) {
-  const room = new T.Scene(), glow = (w, h, power, colour, at, look = [0, 1, 0]) => {
-    const lamp = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(colour).multiplyScalar(power), side: T.DoubleSide }))
-    lamp.position.set(...at); lamp.lookAt(...look); room.add(lamp)
+/** The studio that every surface reflects: one large softbox upper left, a tall thin strip on the right, black flags
+ * between them and light that comes back blue from the floor. Nothing here is downloaded.
+ * With `metal`: the same lamps and flags in the same places, before walls that fall off into the dark. */
+export function studio(renderer, night, metal) {
+  const room = new T.Scene(), k = night ? metal ? 0.42 : 0.3 : 1
+  const panel = (w, h, power, colour, at, look = [0, 1, 0], soft = 0.22) => {
+    const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.ShaderMaterial({
+      side: T.DoubleSide, transparent: true, depthWrite: false, uniforms: { hue: { value: new T.Color(colour).multiplyScalar(power) }, soft: { value: new T.Vector2(soft, soft * w / h) } },
+      vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader: 'varying vec2 u;uniform vec3 hue;uniform vec2 soft;void main(){vec2 e=smoothstep(vec2(0.),soft,min(u,1.-u));gl_FragColor=vec4(hue,e.x*e.y);}'
+    }))
+    m.position.set(...at); m.lookAt(...look); room.add(m)
   }
-  const k = night ? 0.32 : 1
-  room.add(new T.Mesh(new T.SphereGeometry(20, 32, 16), new T.ShaderMaterial({
-    side: T.BackSide,
-    uniforms: { up: { value: new T.Color(warm ? night ? '#5d5a58' : '#fff6e6' : night ? '#1b3c5e' : '#d9f1fd') }, mid: { value: new T.Color(warm ? night ? '#2b2a30' : '#c9bfae' : night ? '#0f2c47' : '#8fd0f2') }, down: { value: new T.Color(warm ? night ? '#0c0b0e' : '#41372e' : night ? '#081a2c' : '#4fa9d8') } },
+  const walls = metal ? night ? ['#7c8394', '#3e4654', '#1a1c24', '#2a4058'] : ['#fff4e2', '#d3bfa4', '#6e4d33', '#8a949a'] : night ? ['#1c3f63', '#0e2a45', '#081a2c', '#0a2136'] : ['#b4daf0', '#5da6d0', '#2f7cae', '#3f97c9']
+  const [up, mid, low, down] = walls.map(c => new T.Color(c))
+  room.add(new T.Mesh(new T.SphereGeometry(20, 32, 24), new T.ShaderMaterial({
+    side: T.BackSide, uniforms: { up: { value: up }, mid: { value: mid }, low: { value: low }, down: { value: down } },
     vertexShader: 'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: 'uniform vec3 up,mid,down;varying vec3 p;void main(){gl_FragColor=vec4(p.y>0.?mix(mid,up,smoothstep(0.,.8,p.y)):mix(mid,down,smoothstep(0.,.5,-p.y)),1.);}'
+    fragmentShader: 'uniform vec3 up,mid,low,down;varying vec3 p;void main(){vec3 c=p.y>0.?mix(mid,up,smoothstep(.05,.85,p.y)):mix(low,down,smoothstep(.12,.75,-p.y));c=mix(low,c,smoothstep(0.,.1,abs(p.y+.02)));gl_FragColor=vec4(c,1.);}'
   })))
-  glow(8, 5, 13 * k, '#fff4e4', [-8, 9, 8])      // key, upper left
-  glow(1.6, 11, 9 * k, '#ffffff', [10, 4, 5])    // tall strip, right
-  glow(14, 2.5, 3 * k, '#ffffff', [0, 12, -4])   // top strip
-  glow(2.2, 8, 3 * k, '#ffffff', [-11, 3, -2])   // edge light, left
-  if (warm) for (const [w, h, at] of [[2.6, 14, [-3.5, 3, 9]], [2.2, 14, [6, 3, 8.5]], [20, 1.6, [0, 4.6, 10]], [3, 12, [-12, 4, 3]]]) glow(w, h, 0.02, '#1a1410', at)
-  const maker = new T.PMREMGenerator(renderer), map = maker.fromScene(room, 0.02).texture
+  // Black flags first: they give every shiny edge something dark to stand against.
+  panel(metal ? 2.4 : 4.5, 15, 0.02, '#0e1420', [1.5, 5, 11.5]); panel(3, 14, 0.02, '#0e1420', [-12, 4, 1])
+  if (metal) { panel(3, 14, 0.02, '#120e0c', [12, 4, -1]); panel(7, 3.4, 2.4 * k, '#fff6ea', [6.5, 7.5, 11], undefined, 0.3) } // and a white card in front
+  panel(9, 6.5, 14 * k, '#ffeed6', [-8, 8.5, 7], undefined, 0.1)     // the softbox, upper left
+  panel(1.3, 12, 11 * k, '#f4faff', [10.5, 4.5, 4.5], undefined, 0.3) // tall strip, right
+  panel(13, 2, 3.2 * k, '#ffffff', [1, 12, -5], undefined, 0.3)       // over the back edge
+  panel(1.6, 9, 5 * k, '#d8f0ff', [9, 4, -9], undefined, 0.3)         // cool light from behind
+  panel(1.7, 11, 6 * k, '#fffaf2', [-4.8, 2.6, 10.6], [0.6, 1, 0], 0.5) // a tall lamp beside the camera: the sheen across flat glossy fronts
+  panel(5, 4, 5 * k, '#fff8ee', [-4, 12.5, 1.5], undefined, 0.45)     // and one overhead, for everything that lies flat
+  const maker = new T.PMREMGenerator(renderer), map = maker.fromScene(room, 0.012).texture
   maker.dispose()
   room.traverse(o => { o.geometry?.dispose(); o.material?.dispose() })
   return map
@@ -50,7 +61,7 @@ export function studio(renderer, night, warm) {
 const loader = new T.GLTFLoader()
 const files = new Map()
 function polish(m) {
-  if (m.name === 'Brass') { m.metalness = 1; m.color.set('#ffc766'); m.roughness = 0.2 }
+  if (m.name === 'Brass') { m.metalness = 1; m.color.set('#ffc76c'); m.roughness = 0.18 }
   if (m.name === 'Steel') { m.color.set('#f2f5f8'); m.roughness = 0.1 }
   if (m.metalness > 0.9) metals.add(m)
 }
