@@ -69,7 +69,10 @@ You need Node.js 22 or newer. There is nothing to install.
 npm run update   # download the data and recalculate
 npm test
 npm run build    # writes the website to dist/
+npx wrangler@4 dev   # opens it at http://127.0.0.1:8787
 ```
+
+The last command downloads Cloudflare's local server the first time.
 
 `update` refuses to save anything if a file is damaged, a month is missing, a return looks impossible, or a result changed more than expected.
 
