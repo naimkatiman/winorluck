@@ -17,7 +17,7 @@ test('the full wording stays on the page', () => {
 test('every part has a real button and its own card, and the links stay in view', () => {
   const buttons = [...how.matchAll(/<button type="button" aria-expanded="false" aria-controls="([^"]+)">/g)].map(m => m[1])
   assert.equal(buttons.length, 8); for (const id of buttons) assert.ok(how.includes(`id="${id}"`), id)
-  assert.equal((how.slice(how.indexOf('class="i-links"')).match(/<a /g) ?? []).length, 3)
+  assert.equal((how.slice(how.indexOf('class="i-links"'), how.indexOf('</section>')).match(/<a /g) ?? []).length, 3)
   assert.doesNotMatch(how, /undefined|NaN|null/)
 })
 

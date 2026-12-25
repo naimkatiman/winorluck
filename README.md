@@ -19,6 +19,14 @@ Everything is drawn live in 3D, and every part also works by keyboard and withou
 
 How it is built is in [`site/3d/README.md`](site/3d/README.md).
 
+## Is your own backtest just luck?
+
+**[Check your own strategy](https://winorluck.m-naim.workers.dev/check/)**
+
+Put in a strategy's lead over the market, or a list of trades, and say how many versions you tried. 125 marbles show how often the best of that many ideas with no edge would do as well, and the page says how long you would need to rule luck out. Pasted results never leave your browser.
+
+It uses a one-sided t-test, corrected for the number of tries as if they were separate ideas. Neighbouring results that move together count as less evidence. Systems that win small almost every time and rarely lose big can fool it, and the page says so. `npm run calibrate:check` measures how often it passes made-up results with no edge.
+
 ## What it finds
 
 Data through October 2026, at realistic trading costs:

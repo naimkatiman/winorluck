@@ -22,6 +22,12 @@ const server = createServer((request, response) => {
   }
   const convert = (from, to, ...how) => { execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', from, ...how, join(root, to)]); rmSync(from) }
   const alone = '.play{margin:0!important}#stage{margin:0!important}html{background:none!important}body>*:not(main):not(#world),main>*:not(#try),header,.say,form,form>*,#verdict{display:none!important}#world{background:none!important;transition:none!important}.hero{padding:0!important}.play{display:block!important;padding:0!important;max-width:none!important}#stage{position:fixed!important;inset:0!important;height:100vh!important}'
+  // The picture for shared links to /check/. With "check" as the last word, only this one is drawn.
+  const small = await browser.newPage({ viewport: { width: 1200, height: 630 }, colorScheme: 'light' })
+  await small.goto(url + 'check/'); await small.waitForSelector('[data-ready]')
+  await small.addStyleTag({ content: '.c-back,.c-ask form,#figures,.c-do,.c-key,.c-save,.c-notes,footer,.check #verdict p{display:none!important}.check main>section{padding:44px 56px!important;max-width:none!important}.check header{padding-bottom:34px!important}.brand{font-size:30px!important}.c-play{grid-template-columns:430px 1fr!important;gap:44px!important}.check h1{font-size:74px!important}.c-ask>p{font-size:24px!important}.check #verdict{min-height:0!important}.check #verdict h2{font-size:44px!important}' })
+  await small.evaluate(() => document.fonts.ready); await small.screenshot({ path: join(root, 'site/og-check.png') }); await small.close()
+  if (process.argv[4] === 'check') process.exit(0)
   for (const scheme of process.argv[4] === 'card' ? [] : ['light', 'dark']) convert(await photo(924, 994, scheme, alone, 'empty', true), `site/3d/${scheme === 'light' ? 'poster' : 'poster-night'}.webp`, '-quality', '80')
   const card = 'nav,form>*,#verdict,main>*:not(#try){display:none!important}.hero{min-height:630px!important;height:630px;padding:34px 56px!important}.play{grid-template-columns:500px 1fr!important;grid-template-areas:"say stage"!important;grid-template-rows:1fr!important;align-items:center;padding:0!important}header button{display:none!important}#stage{height:610px!important;align-self:center!important;margin:-30px -190px 0 -210px!important}h1{font-size:82px!important}.say p{font-size:22px!important;white-space:nowrap}.brand{font-size:30px!important}'
   convert(await photo(1200, 630, 'light', card, 6500, false), 'site/og.png', '-pix_fmt', 'rgb24')
