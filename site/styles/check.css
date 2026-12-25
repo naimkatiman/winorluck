@@ -1,0 +1,36 @@
+/* The page at /check/. */
+.check{background:var(--sky)}
+.check main>section{max-width:1360px;margin-inline:auto;padding:clamp(28px,5vh,56px) max(5vw,16px)}
+.check .c-top{padding-top:clamp(14px,2.4vw,28px)}.check header{padding-bottom:clamp(18px,5vh,52px);flex-wrap:nowrap}
+.c-back{padding:10px 0;font-weight:500}
+.c-play{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:28px clamp(28px,6vw,90px);align-items:start}
+.c-ask{display:grid;gap:14px}.check h1{font-size:clamp(36px,4.6vw,60px)}.c-ask>p{font-size:18px}
+.check form{display:grid;gap:14px}
+.check .cost label{min-height:46px;font-size:16px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:grid;gap:5px;align-content:start}.field.full{grid-column:1/-1}.field>span{font-weight:600}.field small{font-size:14px;line-height:1.35;color:inherit}
+.field input,.check textarea{width:100%;height:54px;padding:8px 16px;border:0;border-radius:14px;background:var(--card);color:var(--ink);font:600 21px/1.2 Outfit,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#name,.check textarea{font:500 17px/1.5 Inter,system-ui,sans-serif}.check textarea{height:auto;resize:vertical;display:block}
+.field input[aria-invalid]{outline:3px solid var(--hot)}
+.check summary{cursor:pointer;font-weight:500;min-height:44px;padding:10px 0;text-underline-offset:3px;text-decoration:underline}.c-paste{display:grid;gap:12px;justify-items:start}
+.check button{font:600 19px/1 Outfit,system-ui,sans-serif;color:#fff;background:#c94700;border:0;border-radius:16px;min-height:54px;padding:0 24px;cursor:pointer;box-shadow:0 5px 0 #8a3000}
+.check button:hover{background:#b84100}.check button:active{transform:translateY(4px);box-shadow:0 1px 0 #8a3000}
+.c-answer{display:grid;gap:16px}.check #verdict{grid-area:auto;order:0;min-height:8.4em}.check #verdict h2{font-size:clamp(30px,3.4vw,46px)}.check #verdict p{font-size:17px}
+.warn{border-left:4px solid var(--hot);padding-left:12px}
+#chart svg{display:block;width:100%;height:auto;overflow:visible}
+.m-shine{stop-color:light-dark(#fff,#c9e2f6)}.m-glass{stop-color:light-dark(#dcecf8,#5f8fb8)}.m-edge{stop-color:light-dark(#7fa3c4,#23486b)}
+.yours{font:600 7.5px Outfit,system-ui,sans-serif;fill:var(--ink)}.shelf{fill:var(--ink)}.pole{stroke:var(--ink);stroke-width:1.6;stroke-linecap:round}.flag{fill:#ff6a13;stroke:var(--ink);stroke-width:1;stroke-linejoin:round}
+.c-key{font-size:15px}.check #figures{margin:8px 0 0}
+.c-do{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;margin-top:8px}.c-do span{overflow-wrap:anywhere}
+.c-save{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px clamp(28px,6vw,90px)}.c-save>div{display:grid;gap:14px}
+.check #save{grid-template-columns:minmax(0,1fr) auto;align-items:end}
+#checks{list-style:none;margin:0;padding:0;align-self:center;display:grid;gap:10px}#checks li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;padding:14px 18px;border-radius:18px;background:var(--card)}
+#checks a{font:600 19px/1.25 Outfit,system-ui,sans-serif;overflow-wrap:anywhere}#checks span{grid-row:2;font-size:15px;color:var(--soft)}
+#checks button{grid-area:1/2/3/3;font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:6px 8px;background:none;color:inherit;box-shadow:none;transform:none;text-decoration:underline;text-underline-offset:3px}
+#checks .empty{background:color-mix(in srgb,var(--card) 40%,transparent)}
+.c-notes{display:grid;grid-template-columns:1fr 1fr;gap:28px clamp(28px,6vw,90px)}.c-notes>div{display:grid;gap:12px;align-content:start}.c-notes ul{margin:0;padding-left:20px;display:grid;gap:9px}
+.check footer.band{max-width:1360px;margin-inline:auto}.check [hidden]{display:none}
+#end .e-own{margin-top:30px;font-size:17px}#end .e-own a{font-weight:600}
+.e-own a{white-space:nowrap}
+@media(max-width:900px){.c-play,.c-save,.c-notes{grid-template-columns:minmax(0,1fr)}.check #verdict{min-height:0}#end .e-own{margin-inline:auto}#end.on .e-own{margin-inline:0}}
+@media print{.check{background:none}}
