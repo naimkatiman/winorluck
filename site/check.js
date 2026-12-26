@@ -1,4 +1,4 @@
-import { checkChartHTML, checkFiguresHTML, checkVerdictHTML, forms, fromPaste, percent, readCheck, readPaste, setName, test, writeCheck } from './parts/check-logic.js'
+import { checkChartHTML, checkFiguresHTML, checkVerdictHTML, forms, fromPaste, percent, readCheck, readPaste, setName, short, test, writeCheck } from './parts/check-logic.js'
 
 const $ = id => document.getElementById(id), form = $('check'), field = name => form.elements[name]
 const help = { stocks: 'One month a line: your return, then the market’s, in percent. A date in front is fine.', trades: 'One trade a line: its profit or loss after costs. If you paste several columns, the last one is used.' }
@@ -17,29 +17,39 @@ function draw() {
   $('copied').textContent = ''
   return r
 }
+function mark(input, good) {
+  if (good) { input.removeAttribute('aria-invalid'); input.removeAttribute('aria-describedby') } else { input.setAttribute('aria-invalid', 'true'); input.setAttribute('aria-describedby', 'hint') }
+}
 function fill() {
   field('type').value = state.kind
   field('tries').value = state.tries
-  for (const name of Object.keys(forms[state.kind])) if (state[name] !== undefined) field(name).value = Number(Number(state[name]).toPrecision(4))
+  for (const name of Object.keys(forms[state.kind])) if (state[name] !== undefined) field(name).value = name === 'count' ? state.count : short(state[name])
+  for (const input of form.querySelectorAll('[aria-invalid]')) mark(input, true)
+  $('hint').textContent = ''
 }
 function set(next) {
   state = next
-  history.replaceState(null, '', writeCheck(state) + location.hash)
   draw()
+  try { history.replaceState(null, '', writeCheck(state) + location.hash) } catch {} // Safari limits how often the address may change
 }
 
 form.addEventListener('input', event => {
   const { name, value } = event.target
   if (!name) return
-  if (name === 'type') { $('read-note').textContent = ''; $('hint').textContent = ''; set({ ...readCheck(`?type=${value}`), tries: state.tries }); fill(); return }
-  const rule = name === 'tries' ? [0, 1, 1e5] : forms[state.kind][name], x = Number(value)
+  if (name === 'type') { $('read-note').textContent = ''; set({ ...readCheck(`?type=${value}`), tries: state.tries }); fill(); return }
+  const ruleOf = n => n === 'tries' ? [0, 1, 1e5] : forms[state.kind][n], rule = ruleOf(name), x = Number(value)
   const good = value.trim() !== '' && Number.isFinite(x) && x >= rule[1] && x <= rule[2]
-  event.target.toggleAttribute('aria-invalid', !good)
-  $('hint').textContent = good ? '' : `Use a number from ${rule[1].toLocaleString('en-US')} to ${rule[2].toLocaleString('en-US')}.`
+  mark(event.target, good)
+  // Another field may still be wrong. The answer then uses that field's last good number, so say so.
+  const wrong = good ? form.querySelector('.fields:not([hidden]) [aria-invalid]') : event.target, say = n => n.toLocaleString('en-US', { maximumFractionDigits: 4 })
+  $('hint').textContent = wrong ? `${wrong.closest('label').querySelector('span').textContent}: use a number from ${say(ruleOf(wrong.name)[1])} to ${say(ruleOf(wrong.name)[2])}. The answer still uses ${say(state[wrong.name])}.` : ''
   if (!good) return
   const next = { ...state, [name]: ['tries', 'count'].includes(name) ? Math.round(x) : x }
   // Typing over a pasted stock result makes it a typed one.
-  if (name !== 'tries') { delete next.df; $('read-note').textContent = '' }
+  if (name !== 'tries' && next.df) {
+    delete next.df; $('read-note').textContent = ''
+    for (const [n, [, low, high]] of Object.entries(forms[state.kind])) if (n !== name && (next[n] < low || next[n] > high)) field(n).value = next[n] = Math.min(high, Math.max(low, next[n]))
+  }
   set(next)
 })
 form.addEventListener('submit', event => event.preventDefault())
@@ -47,7 +57,7 @@ $('read').addEventListener('click', () => {
   const s = readPaste($('list').value, state.kind)
   if (s.error) { $('read-note').textContent = s.error; return }
   set(fromPaste(state.kind, s, state.tries)); fill()
-  $('read-note').textContent = `Read ${s.n} ${state.kind === 'trades' ? 'trades' : 'months'}.${s.skipped ? ` Skipped ${s.skipped} ${s.skipped === 1 ? 'line' : 'lines'} without a clear number.` : ''}${s.fractions ? ' Your numbers look like 0.012 for 1.2%, so we read them that way.' : ''}`
+  $('read-note').textContent = `Read ${s.n} ${state.kind === 'trades' ? 'trades' : `months${s.fractions ? '' : ' in percent'}`}.${s.skipped ? ` Skipped ${s.skipped} ${s.skipped === 1 ? 'line' : 'lines'} without a clear number.` : ''}${s.fractions ? ' Your numbers look like 0.012 for 1.2%, so we read them that way.' : ''}`
 })
 $('copy').addEventListener('click', async () => {
   const link = location.origin + location.pathname + writeCheck(state)
@@ -60,16 +70,22 @@ const store = {
   read() { try { const all = JSON.parse(localStorage.getItem('checks')); return all && typeof all === 'object' && !Array.isArray(all) ? all : {} } catch { return {} } },
   write(all) { try { localStorage.setItem('checks', JSON.stringify(all)); return true } catch { return false } }
 }
+const usable = runs => Array.isArray(runs) ? runs.filter(r => typeof r?.query === 'string' && Number.isFinite(r.chance)) : []
 function list() {
   const all = store.read(), box = $('checks')
   box.replaceChildren()
-  for (const [name, runs] of Object.entries(all)) {
-    if (!Array.isArray(runs) || !runs.length) continue
+  for (const [name, saved] of Object.entries(all)) {
+    const runs = usable(saved)
+    if (!runs.length) continue
     const item = document.createElement('li'), link = document.createElement('a'), trail = document.createElement('span'), drop = document.createElement('button')
     link.textContent = name; link.href = '/check/' + runs.at(-1).query
     trail.textContent = `Luck does as well: ${runs.slice(-5).map(r => percent(r.chance)).join(' → ')}. Last saved ${runs.at(-1).date}.`
     drop.type = 'button'; drop.textContent = 'Remove'; drop.setAttribute('aria-label', `Remove ${name}`)
-    drop.addEventListener('click', () => { const now = store.read(); delete now[name]; store.write(now); list() })
+    drop.addEventListener('click', () => { const now = store.read(); delete now[name]
+      const at = [...box.children].indexOf(item)
+      $('save-note').textContent = store.write(now) ? `Removed ${name}.` : 'This browser doesn’t allow changes.'; list()
+      const left = box.querySelectorAll('button'); (left[Math.min(at, left.length - 1)] ?? $('name')).focus()
+    })
     item.append(link, trail, drop); box.append(item)
   }
   if (!box.children.length) { const none = document.createElement('li'); none.className = 'empty'; none.textContent = 'Nothing saved yet.'; box.append(none) }
@@ -79,9 +95,10 @@ $('save').addEventListener('submit', event => {
   const name = $('name').value.trim(), all = store.read()
   if (!name || name === '__proto__') return
   const d = new Date(), date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-  const runs = Object.hasOwn(all, name) && Array.isArray(all[name]) ? all[name].filter(r => r.date !== date) : []
+  const runs = Object.hasOwn(all, name) ? usable(all[name]).filter(r => r.date !== date) : []
   all[name] = [...runs, { date, query: writeCheck(state), chance: test(state).chance }].slice(-60)
-  if (!store.write(all)) { $('checks').textContent = 'This browser doesn’t allow saving.'; return }
+  if (!store.write(all)) { $('save-note').textContent = 'This browser doesn’t allow saving.'; return }
+  $('save-note').textContent = `Saved ${name}.`
   list()
 })
 

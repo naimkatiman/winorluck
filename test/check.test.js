@@ -82,3 +82,63 @@ check('warns about systems that win almost every time', () => {
   assert.match(html('?type=trades&count=300&wins=95&win=1&loss=10&tries=1'), /martingale/)
   assert.doesNotMatch(html('?type=trades&count=300&wins=55&win=1&loss=1&tries=1'), /martingale/)
 })
+
+check('typed trades use the exact odds when those are worse', () => {
+  const choose = (n, k) => { let c = 1; for (let i = 0; i < k; i++) c = c * (n - i) / (i + 1); return c }
+  for (const [count, wins, win, loss, exact] of [[100, 79, 1, 2, 0.0911], [20, 80, 1, 1, 0.1118], [10, 90, 1, 1, 0.1943]]) {
+    const s = luck.readCheck(`?type=trades&count=${count}&wins=${wins}&win=${win}&loss=${loss}&tries=20`), r = luck.test(s), fair = loss / (win + loss)
+    let tail = 0
+    for (let k = Math.round(count * wins / 100); k <= count; k++) tail += choose(count, k) * fair ** k * (1 - fair) ** (count - k)
+    near(r.chance, 1 - (1 - tail) ** 20, 1e-6); near(r.chance, exact); assert.equal(r.verdict, 'luck')
+    assert.ok(r.needed > count, `${r.needed}`); near(luck.test({ ...s, count: r.needed }).chance, 0.05)
+    assert.equal(r.chance > 0.5, r.luckBest > (wins * win - (100 - wins) * loss) / 100)
+    assert.equal(luck.pile(s, r).balls.filter(b => b.past).length, Math.round(r.chance * 125))
+  }
+})
+
+check('the words agree with the numbers', () => {
+  const page = q => { const s = luck.readCheck(q), r = luck.test(s); return { r, html: luck.checkVerdictHTML(s, r) + luck.checkFiguresHTML(s, r) } }
+  for (const years of [31, 31.7]) { const { r, html } = page(`?years=${years}`); assert.equal(r.verdict, 'luck'); assert.doesNotMatch(html, /good 5%|<b>5%/) }
+  assert.match(page('?years=32').html, /Passes now/)
+  assert.match(page('?lead=2&swing=4&years=10.5&tries=1').html, /You have 10\.5/)
+  assert.match(page('?type=trades&wins=50').html, /It broke even/); assert.match(page('?type=trades&wins=40&win=1.5&loss=1').html, /It broke even/)
+  assert.match(page('?lead=0').html, /only matched the market/)
+  assert.doesNotMatch(page('?lead=0.1&swing=40').html, /ahead first/); assert.match(page('?type=trades&wins=50.01&count=1000').html, /10 million\+ trades/)
+})
+
+check('pasted trades are read right in any layout, or refused, never read wrong', () => {
+  const next = random(21), sets = Array.from({ length: 12 }, (_, set) => Array.from({ length: 24 + set * 9 }, () => Math.round((next() - 0.6) * (set % 3 ? 900 : 9000)) / (set % 2 ? 1 : 100) || 1))
+  const group = (x, mark) => { const [a, b] = Math.abs(x).toFixed(2).split('.'); return (x < 0 ? '-' : '') + a.replace(/\B(?=(\d{3})+$)/g, mark) + '.' + b }
+  const numbers = { plain: String, two: x => x.toFixed(2), thousands: x => group(x, ','), spaced: x => group(x, ' '), brackets: x => x < 0 ? `(${-x})` : `${x}`, after: x => x < 0 ? `${-x}-` : `${x}`, dollars: x => x < 0 ? `-$${-x}` : `$${x}`, minus: x => String(x).replace('-', '−'), quoted: x => `"${group(x, ',')}"`, comma: x => x.toFixed(2).replace('.', ','), 'comma after': x => Math.abs(x).toFixed(2).replace('.', ',') + (x < 0 ? '-' : ''), 'comma one': x => x.toFixed(1).replace('.', ','), euro: x => group(x, ' ').replace('.', ',') + ' €' }
+  const lines = { alone: x => x, comma: (x, i) => `${i + 1},${x}`, 'comma and space': (x, i) => `${i + 1}, ${x}`, space: (x, i) => `${i + 1} ${x}`, tab: (x, i) => `${i + 1}\tXAUUSD\t${x}`, semicolon: (x, i) => `${i + 1};${x}`, date: (x, i) => `05.01.2026 10:${10 + i % 50} XAUUSD ${x}`, csv: (x, i) => `2026-01-05,XAUUSD,2650.10,${x}` }
+  let read = 0
+  for (const list of sets) for (const [a, write] of Object.entries(numbers)) for (const [b, line] of Object.entries(lines)) for (const top of ['', 'Trade,Profit\n']) {
+    const s = luck.readPaste(top + list.map((x, i) => line(write(x), i)).join('\r\n'), 'trades'), mean = list.reduce((p, x) => p + x, 0) / list.length
+    if (s.error) continue
+    read++; assert.ok(Math.abs(s.mean - mean) < 0.06, `${a}, ${b}: ${s.mean} is not ${mean}`)
+  }
+  assert.ok(read > 1000, `read ${read}`)
+  for (const b of Object.keys(lines)) for (const a of ['plain', 'two', 'minus', 'after', 'brackets']) assert.equal(luck.readPaste(sets[1].map((x, i) => lines[b](numbers[a](x), i)).join('\n'), 'trades').n, sets[1].length, `${a}, ${b}`)
+})
+
+check('unfinished rows, decimal commas and percent signs are not misread', () => {
+  const rows = Array.from({ length: 60 }, (_, i) => `XAUUSD\t2650.10\t${i % 11 === 10 ? '' : i % 2 ? 90 : -100}`), open = luck.readPaste(rows.join('\n'), 'trades')
+  assert.equal(open.skipped, 5); assert.ok(open.mean < 0)
+  assert.match(luck.readPaste(rows.map((r, i) => i % 4 ? r : 'open').join('\n'), 'trades').error, /couldn’t read every line.*“open”/)
+  const months = (write, i) => Array.from({ length: 48 }, (_, k) => write([k % 5 - 1.3, k % 3 - 0.8], k)).join('\n'), comma = x => x.toFixed(1).replace('.', ',')
+  for (const mark of ['  ', '\t', ';']) assert.match(luck.readPaste(months(([a, b]) => `05.01.2026${mark}${comma(a)}${mark}${comma(b)}`), 'stocks').error, /decimals with a point/)
+  const plain = luck.readPaste(months(([a, b]) => `${a / 100} ${b / 100}`) + '\n1.2 0.05', 'stocks'), percent = luck.readPaste(months(([a, b]) => `${a}% ${b}%`) + '\n120% 5%', 'stocks')
+  assert.ok(plain.fractions && !percent.fractions); near(plain.mean, percent.mean, 1e-9)
+  assert.ok(!luck.readPaste(months(([a, b]) => `${a / 60}% ${b / 60}%`), 'stocks').fractions)
+})
+
+check('a link keeps exact counts and results close to the market', () => {
+  assert.match(luck.writeCheck(luck.readCheck('?type=trades&count=123456')), /count=123456&/)
+  const s = luck.fromPaste('stocks', { n: 60, mean: 0.004, swing: 0.0125, df: 14 }, 1), again = luck.readCheck(luck.writeCheck(s))
+  near(luck.test(again).chance, luck.test(s).chance, 1e-3); assert.ok(again.swing < 0.1)
+})
+
+check('the page’s styles stay on the page', async () => {
+  const { readFile } = await import('node:fs/promises'), css = await readFile(new URL('../site/styles/check.css', import.meta.url), 'utf8')
+  assert.doesNotMatch(css, /(^|[},])\s*#(chart|verdict|figures|hint|try)\b/m) // these names are used on the main page too
+})
