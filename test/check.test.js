@@ -50,7 +50,7 @@ check('reads pasted trades and months', () => {
   const trades = luck.readPaste('Profit\n' + '1,250.50\n-$300\n(45.5)\n−12\n'.repeat(5) + 'n/a\n', 'trades')
   assert.equal(trades.n, 20); near(trades.mean, (1250.5 - 300 - 45.5 - 12) / 4, 1e-9); assert.equal(trades.skipped, 1); assert.match(luck.pasteNote(trades, 'trades'), /left out 1 line/); assert.equal(trades.wins, 25)
   const mine = Array.from({ length: 48 }, (_, k) => +(k % 5 - 1.3).toFixed(1)), market = Array.from({ length: 48 }, (_, k) => +(k % 3 - 0.8).toFixed(1)), first = luck.readPaste(mine.join('\n'), 'stocks', market.join('\n'))
-  assert.equal(first.n, 48); assert.match(luck.pasteNote(first, 'stocks'), /Read 48 months\. The average month was 0\.\d\d% for you and 0\.20% for the market/)
+  assert.equal(first.n, 48); assert.match(luck.pasteNote(first, 'stocks'), /Read 48 months\. Compounded, you made \d\.\d% a year and the market \d\.\d%\. Does/)
   for (const [write, top, end] of [[x => `${x}%`, 'Return %\n', '\n'], [x => (x / 100).toFixed(4), 'Portfolio\n', ''], [x => `${x.toFixed(2)} %`, '', '\n\n'], [x => x < 0 ? `(${-x}%)` : `${x}%`, 'S&P 500\n', '\r\n'], [x => `"${x}"`, '', '']]) {
     const s = luck.readPaste(top + mine.map(write).join('\r\n') + end, 'stocks', market.join('\n')); assert.equal(s.error, undefined); near(s.mean, first.mean, 1e-9)
   }
@@ -144,6 +144,19 @@ check('a total under the column is left out, a real last trade is not', () => {
   for (let k = 0; k < 200; k++) { const list = Array.from({ length: 80 }, () => (next() - 0.4) * 100), sum = list.reduce((a, x) => a + x, 0); if (Math.abs(sum) < 100) found++; else found += luck.readPaste([...list, sum].map(x => x.toFixed(k % 3)).join('\n'), 'trades').n === 80 }
   assert.ok(found >= 198, `${found} of 200 totals found`)
   const even = Array.from({ length: 41 }, (_, k) => k === 40 || k * 7 % 20 < 7 ? 2 : -1); assert.equal(luck.readPaste(even.join('\n'), 'trades').n, 41)
+})
+
+check('months: sums, headings and shares', () => {
+  const mine = '6 -3 -4 8 0 2 -1 -2 -1 3 9 1 0 1 2 6 -1 -1 -1 1 1 5 2 -1 1 4 -2 3 0 -2 -1 4 -2 1 -2 8'.split(' '), market = '-1 2 2 -2 1 -5 -3 1 1 6 1 2 1 2 -8 1 -3 2 0 2 3 -3 0 5 4 -8 -1 7 -5 -4 1 5 0 3 4 9'.split(' '), read = (a, b) => luck.readPaste(a.join('\n'), 'stocks', b.join('\n'))
+  assert.equal(read(mine, market).n, 36) // a real last month stays
+  const a = mine.map(x => x * 1.1).map(x => x.toFixed(2)), b = market.map(x => (x * 0.7 + 0.31).toFixed(2)), sum = l => l.reduce((p, x) => p + Number(x), 0).toFixed(2)
+  for (const pair of [[[...a, sum(a)], b], [a, [...b, sum(b)]], [[...a, sum(a)], [...b, sum(b)]]]) { const s = read(...pair); assert.equal(s.n, 36); assert.ok(s.total) }
+  for (const top of ['S&P 500 Total Return', 'Total return', 'NAV return', 'Nasdaq 100', 'Russell 2000']) assert.equal(read(a, [top, ...b]).n, 36, top)
+  assert.match(read(a, ['Cumulative return', ...b]).error, /delete the heading/); assert.match(luck.pasteNote(read(a.map(x => x / 100), b), 'stocks'), /0\.01 as 1%/)
+  const trades = Array.from({ length: 60 }, (_, i) => i % 3 ? -60 : 45.5)
+  for (const top of ['Closed P&L', 'Total P&L', 'Profit (account currency)']) assert.equal(luck.readPaste([top, ...trades].join('\n'), 'trades').n, 60, top)
+  const r = '-1 -1 -1 -1 1 1 1 -1 -1 -1 -1 -1 1 2 -1 -1 -1 -1 -1 2 -1 -1 1 2 2 -1 1 2 5 1 -1 -1 -1 -1 -1 3 5 -1 4 1 1 5 4 1 -1 -1 2 -1 2 1 -1 -1 -1 -1 -1 -1 5 -1 -1 -1 12'.split(' ')
+  assert.equal(luck.readPaste(r.join('\n'), 'trades').n, 61)
 })
 
 check('hostile text is refused quickly', () => {
