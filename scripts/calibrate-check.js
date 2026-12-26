@@ -11,7 +11,9 @@ const kinds = {
   'hidden loss': () => next() < 0.95 ? 1 : -19
 }
 const worlds = Number(process.argv[2] ?? 400)
-for (const [name, draw] of Object.entries(kinds)) for (const n of [36, 120, 400]) for (const tries of [1, 20]) {
+// Hidden loss is worst where one big loss is still a pass, so it is measured at more sizes. A second word runs only that kind.
+const sizes = name => name === 'hidden loss' ? [36, 80, 85, 90, 100, 120, 200, 400] : [36, 100, 400], times = name => name === 'hidden loss' ? [1, 20, 100] : [1, 20]
+for (const [name, draw] of Object.entries(kinds)) if (!process.argv[3] || name.startsWith(process.argv[3])) for (const n of sizes(name)) for (const tries of times(name)) {
   const count = tries === 1 ? worlds * 5 : worlds
   let passed = 0
   for (let w = 0; w < count; w++) for (let k = 0; k < tries; k++) {
