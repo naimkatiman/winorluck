@@ -27,20 +27,27 @@ Nothing. No dead links and no half-finished parts are visible. The Gemini contes
 
 ## Known problems
 
-- **`/check/` is not on the live site.** It is merged into `main` but was never published. The live site is v22, without the page and without links to it.
 - **The Gemini contest missed December.** The repository secret `OPENROUTER_API_KEY` is not set. The next window opens on 20 January 2027.
 - **The flight back is slow on an overloaded computer.** Planned: about 5 seconds. Measured here: 5, 9 and 13 seconds, when the whole computer stalled. One browser check with a 15 second limit failed twice because of this.
-- **Two sounds share the name `lift`** in `site/3d/sound.js` (lines 40 and 83), so the second one replaces the first.
 - On phones the top of the spiral is cut off at the end of the page.
+
+- On `/check/`, a running total of fewer than about 40 results can still be read as trades when it has no heading. The page repeats what it read, so a visitor can notice.
+
+## After the wrap-up, the same day
+
+`/check/` was reviewed four times before it went public, and changed a lot:
+- Pasted results are one number a line. Months have two boxes, yours and the market's. Tables are refused, because reading them dropped losses or took dates for returns.
+- Typed trades also use exact odds, and the text on hidden losses gives the measured share.
+- The page's styles no longer stretch the ride chart on the main page when there is no 3D.
+- Picking up a coin plays its own sound again.
+
+The site is published by hand after a merge: `npm run build && npx wrangler@4 deploy`.
 
 ## Left to do, in order
 
-1. Publish `/check/`: `npm run build && npx wrangler@4 deploy`.
-2. Merge this branch. It changes the README and adds this note, nothing else.
-3. Set the secret `OPENROUTER_API_KEY` before 20 January, with a new key.
-4. Give one of the two `lift` sounds its own name.
-5. After each month of new data, run `scripts/tickets.cjs` as the README says.
+1. Set the secret `OPENROUTER_API_KEY` before 20 January, with a new key.
+2. After each month of new data, run `scripts/tickets.cjs` as the README says.
 
-## Time
+## Time of the wrap-up
 
 Finished at 00:48, 12 minutes before the deadline of 01:01.
