@@ -80,7 +80,8 @@ const sounds = {
   loop() { if (often('loop', 0.2)) tone(330, { to: 990, long: 0.32, loud: 0.09, type: 'triangle' }) },
   gears() { if (often('gears', 0.2)) for (let i = 0; i < 7; i++) hiss(2000 + (i % 2) * 500, { wait: i * (0.04 + i * 0.008), long: 0.018, loud: 0.26, q: 6 }) },
   cup() { hiss(2600, { long: 0.03, loud: 0.3, q: 4 }); chord([0, 2, 4, 5, 7, 10], 0.075); buzz([12, 40, 12]) },
-  lift() { hiss(500, { long: 0.5, loud: 0.3, q: 0.7 }); tone(150, { to: 1200, long: 2, loud: 0.09, type: 'triangle' }) },
+  /** The marble shoots back up to the machine. */
+  launch() { hiss(500, { long: 0.5, loud: 0.3, q: 0.7 }); tone(150, { to: 1200, long: 2, loud: 0.09, type: 'triangle' }) },
   right() { chord([3, 5, 7], 0.08) }, wrong() { tone(196, { long: 0.2, loud: 0.2, type: 'triangle' }); tone(147, { wait: 0.16, long: 0.45, loud: 0.22, type: 'triangle' }) },
   dice() { for (let i = 0; i < 6; i++) hiss(700 + Math.random() * 900, { wait: i * (0.05 + i * 0.012), long: 0.04, loud: 0.45 - i * 0.05 }) },
   /** One line of the ticket printer, and the paper that is torn off. */

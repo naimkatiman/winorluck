@@ -305,7 +305,7 @@ export async function createRoll(world, on) {
     const L = lift; L.t += real
     if (L.phase === 'hop') {
       const t = Math.min(1, L.t / 0.5), [hx, hy] = up.horn; marble.position.set(mix(L.from.x, hx, smooth(t)), mix(L.from.y, -hy, t * t * t), mix(L.from.z, 0, t)); marble.scale.setScalar(mix(way.stage.ball, R, smooth(t)))
-      if (t === 1) { L.phase = 'fly'; L.t = 0; L.long = clamp(up.total / 3400, 1.5, 2.6); L.scroll = scrollY; sound('lift') }
+      if (t === 1) { L.phase = 'fly'; L.t = 0; L.long = clamp(up.total / 3400, 1.5, 2.6); L.scroll = scrollY; sound('launch') }
     } else if (L.phase === 'fly') {
       const t = Math.min(1, L.t / L.long), a = t ** 2.3, f = a / (a + (1 - t) ** 1.7), p = inTube(f * up.total), y = -p.y; marble.position.copy(p); up.show(y)
       L.start ??= y - height * 0.55; const goal = Math.max(0, y - height * 0.55 + (L.scroll - L.start) * (1 - smooth(f * 5))); scrollTo({ top: Math.min(L.scroll, goal), behavior: 'instant' })
