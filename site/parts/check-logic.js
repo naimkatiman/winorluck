@@ -69,85 +69,115 @@ export function summarise(list) {
   return { n, mean, swing: Math.sqrt(Math.max(plain, grouped)), df: Math.max(1, n / block - 1) }
 }
 
-const bare = text => text.replace(/[−–]/g, '-').replace(/[$€£%]/g, '').replace(/\s*\b[A-Z]{3}$/, '').trim()
+// Units that may stand on one side of a number. Any other word stops the reading: "Loss 60" is not +60.
+const unit = '(?:(?:US|HK|NZ|[ACSR])?[$€£¥₹]|RM|Rp|R|pips?|points?|pts|ticks?|USD[TC]?|EUR|GBP|JPY|MYR|SGD|AUD|CAD|CHF|NZD|HKD|INR|IDR|THB|CNY|SEK|NOK|DKK|PLN|ZAR|BTC|ETH)'
+const dressed = new RegExp(`^([+-]?)\\s*${unit}?\\s*([+-]?)\\s*([\\d.][\\d., \\u00a0\\u202f]*?)\\s*${unit}?\\s*%?\\s*(-?)$`, 'i')
 // Commas and spaces only count as thousands in full groups of three, so "3 -207" and "35,20" are not one number.
-const grouped = /^[+-]?[1-9]\d{0,2}([ ,\u00a0\u202f])\d{3}(\1\d{3})*(\.\d*)?$/
-const number = text => {
-  const t = bare(text).replace(/^\((.*)\)$/, '-$1').replace(/^([^+-].*\d)\s*-$/, '-$1').replace(/^([+-])\s+/, '$1')
-  const whole = grouped.test(t) ? t.replace(/[ ,\u00a0\u202f]/g, '') : t
-  return /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(whole) ? Number(whole) : null
+const grouped = /^[1-9]\d{0,2}([ ,\u00a0\u202f])\d{3}(\1\d{3})*(\.\d*)?$/
+
+/** One number, or null. A minus may stand before or after it, or be brackets. */
+export function number(text) {
+  const t = text.trim().replace(/[−–]/g, '-'), inner = /^\((.*)\)$/.exec(t), parts = dressed.exec(inner ? inner[1] : t)
+  if (!parts) return null
+  const signs = parts[1] + parts[2] + parts[4] + (inner ? '-' : ''), digits = grouped.test(parts[3]) ? parts[3].replace(/[ ,\u00a0\u202f]/g, '') : parts[3]
+  return signs.length < 2 && /^(\d+\.?\d*|\.\d+)$/.test(digits) ? (signs === '-' ? -1 : 1) * Number(digits) : null
+}
+
+const say = {
+  one: 'Paste one number a line: the profit or loss of each trade. In a spreadsheet, copy only that column.',
+  two: 'Each line needs two numbers: your return, then the market’s. A date in front is fine, but no other columns.',
+  comma: 'We can’t tell what your commas mean. Write decimals with a point, like 1.8.',
+  point: 'We can’t tell if a point means decimals or thousands. Leave out the marks in thousands.',
+  hidden: 'Some cells show an error or ####. Make the column wider or fix them, then copy again.',
+  balance: 'This looks like a running balance or a total. Paste the profit or loss of each trade.',
+  prices: 'These look like prices or balances. Paste monthly returns in percent.'
 }
 
 /**
- * Reads the last `want` cells of every line. A line whose result holds no digit is skipped: a heading, or a trade that is still open.
- * Any other line that can't be read, or has more or fewer columns than the rest, is `bad`: leaving it out could change the verdict.
+ * Reads pasted text the one way it can be meant, or says why not. It never picks a column: a wrong pick gives a wrong verdict.
+ * `read` turns a line into numbers or null. Headings, and lines without any digit, are left out.
  */
-function readLines(lines, cut, want) {
-  const cells = lines.map(cut), widths = {}, rows = [], ends = [], skipped = []
-  while (cells.every(r => r.length > want && !r.at(-1).trim())) cells.forEach(r => r.pop())
-  for (const r of cells) widths[r.length] = (widths[r.length] ?? 0) + 1
-  const usual = Number(Object.keys(widths).reduce((a, w) => widths[w] >= widths[a] ? w : a))
-  let bad
-  cells.forEach((row, i) => {
-    const last = row.slice(-want), values = last.map(number)
-    if (row.length === usual && last.length === want && values.every(x => x !== null)) { rows.push(values); ends.push(last.map(bare)) }
-    else if (!i && !/^[\s(+−–$€£-]*[.\d]/.test(last.at(-1))) return // a heading
-    else if (last.some((x, j) => /\d/.test(x) && (values[j] === null || row.length !== usual)) && last.at(-1).trim()) bad ??= lines[i]
-    else skipped.push(lines[i])
+function readLines(lines, read) {
+  const rows = [], kept = [], skipped = []
+  let heading = '', bad
+  lines.forEach((line, i) => {
+    const row = read(line)
+    if (row) { rows.push(row); kept.push(line) }
+    else if (/#[#A-Z/0]/.test(line) && /##|#(REF|VALUE|N\/A|DIV\/0|NAME|NUM)/.test(line)) bad ??= { error: say.hidden }
+    else if (!rows.length && !bad && i < 3 && /^["#(]?[a-z]/i.test(line.trim()) && !/^["(]?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\W*\d/i.test(line.trim())) heading += ` ${line}`
+    else if (/\d/.test(line)) bad ??= { line }
+    else skipped.push(line)
   })
-  return { rows, ends, skipped, bad, columns: usual > want }
+  return { rows, kept, skipped, heading, bad }
+}
+// "1.250" beside "300" may be a thousand written with a point.
+const pointed = text => { const all = text.match(/\d+(?:\.\d+)?(?![\d.])/g) ?? []; return all.some(x => /^[1-9]\d{0,2}\.\d{3}$/.test(x)) && all.some(x => !x.includes('.')) && all.every(x => /^(\d{1,3}\.\d{3}|\d+)$/.test(x)) }
+const undated = text => text.replace(/\d+\.\d+\.\d+/g, '')
+const refuse = ({ bad, rows, skipped }, wanted) => {
+  if (!bad && skipped.length <= (rows.length + skipped.length) / 10) return null
+  if (bad?.error) return bad.error
+  const line = bad?.line ?? skipped[0], figures = undated(line)
+  return `${/\d[,‚]\d/.test(figures) && !/\d\.\d/.test(figures) ? say.comma : wanted} We couldn’t read “${line.trim().slice(0, 40)}”.`
 }
 
-/** Could the pieces after the last comma or space be decimals ("35,20") or the end of a thousand ("1,250")? */
-const halves = ({ ends }) => {
-  const last = ends.map(e => e.at(-1)), whole = ends.flat().every(e => !e.includes('.'))
-  return last.every(e => /^\d{3}(\.\d*)?-?$/.test(e)) || (whole && (last.every(e => /^\d+$/.test(e)) || last.every(e => /^\d\d?-?$/.test(e))))
+function readTrades(lines) {
+  const end = lines.length > 20 && /^\W*(grand )?(total|sum|net profit)\b/i.test(lines.at(-1)), found = readLines(end ? lines.slice(0, -1) : lines, l => { const x = number(l.replace(/^"(.*)"$/, '$1')); return x === null ? null : [x] })
+  const error = refuse(found, say.one); if (error) return { error }
+  if (/balance|equity|cumul|\bcum\b|drawdown|total/i.test(found.heading)) return { error: say.balance }
+  const list = found.rows.map(r => r[0]), sum = l => l.reduce((a, x) => a + x, 0)
+  if (list.length < 20) return { error: `We could read ${list.length} ${list.length === 1 ? 'trade' : 'trades'}. This needs at least 20, one a line, and more is better.` }
+  if (pointed(found.kept.join('\n'))) return { error: say.point }
+  // A sum under the column is not a trade.
+  const total = end || (list.length > 20 && Math.abs(sum(list.slice(0, -1)) - list.at(-1)) <= 0.011 + Math.abs(list.at(-1)) * 1e-6); if (total && !end) list.pop()
+  if (list.every(x => x === list[0])) return { error: 'Every trade has the same result, so there is nothing to test.' }
+  if (!list.some(x => x < 0)) return { error: 'There is no losing trade in this list. Losses need a minus sign. If it truly never lost, this test can’t help: the losses haven’t come yet.' }
+  return { ...summarise(list), skipped: found.skipped.length, total, sum: sum(list), won: list.filter(x => x > 0).length, lost: list.filter(x => x < 0).length, wins: list.filter(x => x > 0).length / list.length * 100 }
 }
 
-/** Finds the one way to read the pasted text. More than one, or none, is an error: a wrong guess would give a wrong verdict. */
-function readText(text, want) {
-  // A quoted number may hold commas: "1,250.50".
-  const lines = text.replace(/"([^"\n]*)"/g, (_, x) => x.replace(/,(?=\d{3}(\D|$))/g, '').replace(/[,;\t]/g, ' '))
-    .split(/\r?\n/).map(l => l.replace(/^ +| +$/g, '')).filter(l => l.trim() && !/^(grand )?(total|sum)\b/i.test(l.trim()))
-  const all = lines.join('\n'), table = all.includes('\t') ? '\t' : all.includes(';') ? ';' : null
-  const read = cut => readLines(lines, cut, want), good = r => r.rows.length && !r.bad && r.skipped.length <= lines.length / 10
-  const unclear = 'We can’t tell what your commas mean. Write decimals with a point, like 1.8, and leave out commas in thousands.'
-  const checked = r => { // "1.250" beside "300" may be a thousand written with a point
-    const ends = r.ends.flat(), mixed = ends.some(e => /^\D*[1-9]\d{0,2}\.\d{3}\D*$/.test(e)) && ends.some(e => !e.includes('.')) && ends.every(e => /^\D*(\d+|\d{1,3}\.\d{3})\D*$/.test(e))
-    return mixed ? { error: 'We can’t tell if a point means decimals or thousands. Leave out the marks in thousands.' } : r
+function readMonths(lines, text) {
+  // A quoted number may hold commas: "1,250.50". Any other comma inside quotes is kept from splitting the line.
+  const plain = lines.map(l => l.replace(/"([^"]*)"/g, (_, x) => number(x) === null ? x.replace(/,/g, '‚') : String(number(x)) + (x.includes('%') ? '%' : '')))
+  const mark = ['\t', ';'].find(m => plain.some(l => l.includes(m)))
+  const cells = cut => l => {
+    const c = l.split(cut).map(x => x.trim()); while (c.length > 3 && !c.at(-1)) c.pop()
+    const label = c.slice(0, -2), values = c.slice(-2).map(number)
+    // In front there may be a date, in one piece or, between spaces, in up to three. Not another return.
+    return values.length === 2 && values.every(x => x !== null) && label.length <= (typeof cut === 'string' ? 1 : 3) && !label.some(x => /%|^-|^\d*\.\d+$/.test(x)) ? values : null
   }
-  let ways
-  if (table) ways = [read(l => l.split(table))]
-  else {
-    const one = want === 1 && read(l => [l]) // one number a line
-    if (one && good(one) && !one.ends.every(([e]) => /^\d/.test(e) && grouped.test(e))) return checked(one)
-    ways = [read(l => l.split(',')), read(l => l.split(/\s+/)), ...want > 1 ? [read(l => l.split(/\s*,\s*|\s+/))] : []].filter(w => !w.columns || !halves(w))
-  }
-  const fine = ways.filter(good), key = w => w.rows.join()
-  if (fine.some(w => key(w) !== key(fine[0]))) return { error: `We can’t tell your columns apart. Paste only the ${want === 1 ? 'column with the profit or loss' : 'columns with your return and the market’s'}.` }
-  if (fine.length) return checked(fine[0])
-  if (/\d,\d/.test(all)) return { error: unclear }
-  const line = ways.map(w => w.bad ?? w.skipped[0]).find(Boolean)
-  return line && lines.length >= 5 ? { error: `We couldn’t read every line, so there is no result. One of them is “${line.trim().slice(0, 40)}”.` } : { rows: [], skipped: [] }
-}
-
-/** Reads pasted text. Trades: the last number on each line. Months: the last two, your return and the market's. */
-export function readPaste(text, kind) {
-  const { rows, skipped: left, error } = readText(text, kind === 'trades' ? 1 : 2)
+  const ways = (mark ? [mark] : [',', /\s+/, /\s*,\s*|\s+/]).map(cut => readLines(plain, cells(cut))), good = ways.filter(w => w.rows.length && !refuse(w, ''))
+  if (good.some(w => w.rows.join() !== good[0].rows.join())) return { error: say.comma }
+  const best = good[0] ?? ways.reduce((a, w) => w.rows.length > a.rows.length ? w : a), rows = best.rows, error = refuse(best, say.two)
   if (error) return { error }
-  const skipped = left.length
-  const least = kind === 'trades' ? 20 : 24, noun = kind === 'trades' ? 'trades' : 'months'
-  if (rows.length < least) return { error: `We could read ${rows.length} ${noun}. This needs at least ${least}, and more is better.` }
-  if (kind === 'trades') {
-    const s = summarise(rows.map(r => r[0]))
-    return s.swing > 0 ? { ...s, skipped, wins: rows.filter(r => r[0] > 0).length / rows.length * 100 } : { error: 'Every trade has the same result, so there is nothing to test.' }
-  }
-  const flat = rows.flat().map(Math.abs).sort((a, b) => a - b), moved = flat.filter(x => x > 0)
-  const fractions = !text.includes('%') && flat.at(-1) <= 3 && moved.length > 0 && moved[moved.length >> 1] < 0.1, unit = fractions ? 1 : 100
-  if (rows.flat().some(x => x / unit <= -1)) return { error: 'A month shows a loss of 100% or more. Paste monthly returns, not prices or balances.' }
-  if (flat[flat.length >> 1] / unit > 0.5) return { error: 'These look like prices or balances. Paste monthly returns in percent.' }
-  const s = summarise(rows.map(([mine, market]) => (Math.log1p(mine / unit) - Math.log1p(market / unit)) * 100))
-  return s.swing > 1e-9 ? { ...s, skipped, fractions } : { error: 'Your returns are the same as the market’s, so there is nothing to test.' }
+  if (rows.length < 24) return { error: `We could read ${rows.length} ${rows.length === 1 ? 'month' : 'months'}. This needs at least 24, one a line, and more is better.` }
+  if (rows.length > 2400) return { error: 'That is more than 200 years of months. Paste monthly returns, not daily ones.' }
+  const mine = rows.map(r => r[0]), names = best.heading.split(/[\t;,]|\s{2,}/).map(x => x.trim()).filter(Boolean)
+  if (mine.every(Number.isInteger) && mine.filter((x, i) => i && (x === mine[i - 1] + 1 || (mine[i - 1] === 12 && x === 1))).length > mine.length * 0.8) return { error: `${say.two} Your first number looks like a month or a line number.` }
+  if (/^(market|benchmark|index|spy|s&p.*)$/i.test(names.at(-2) ?? '') || /^(difference|excess|alpha|balance)\b/i.test(names.at(-1) ?? '')) return { error: `${say.two} Your heading says the columns are “${names.slice(-2).join('” and “').slice(0, 60)}”.` }
+  // Without a point or a sign after the comma, "2,1" may be 2.1 and not two numbers.
+  if (!mark && !/\d\.\d/.test(undated(plain.join('\n'))) && /\d,\d/.test(plain.join('\n')) && rows.every(r => r[1] >= 0)) return { error: say.comma }
+  if (pointed(best.kept.map(l => l.split(mark ?? /[\s,]+/).slice(-2).join(' ')).join('\n'))) return { error: say.point }
+  const flat = rows.flat().map(Math.abs).sort((a, b) => a - b), moved = flat.filter(x => x > 0), usual = moved[moved.length >> 1] ?? 0, percent = text.includes('%')
+  if (!percent && flat.at(-1) <= 3 && usual >= 0.1 && usual < 0.5) return { error: `We can’t tell if ${usual} means ${usual}% or ${Math.round(usual * 100)}%. Add a % sign to your numbers.` }
+  const fractions = !percent && flat.at(-1) <= 3 && usual > 0 && usual < 0.1, one = fractions ? 1 : 100
+  if (rows.flat().some(x => x / one <= -1)) return { error: 'A month shows a loss of 100% or more. Paste monthly returns, not prices or balances.' }
+  if (usual / one > 0.5 || !rows.flat().some(x => x < 0)) return { error: say.prices }
+  const mean = i => rows.reduce((a, r) => a + r[i], 0) / rows.length / one * 100
+  const s = summarise(rows.map(([a, b]) => (Math.log1p(a / one) - Math.log1p(b / one)) * 100))
+  return s.swing > 1e-9 ? { ...s, skipped: best.skipped.length, fractions, yours: mean(0), market: mean(1) } : { error: 'Your returns are the same as the market’s, so there is nothing to test.' }
+}
+
+/** Reads pasted text. Trades: one profit or loss a line. Months: your return and the market's, with or without a date in front. */
+export function readPaste(text, kind) {
+  const lines = text.split(/\r?\n/).filter(l => l.trim())
+  return kind === 'trades' ? readTrades(lines) : readMonths(lines, text)
+}
+
+/** What was read, so that a visitor can compare it with their own figures. */
+export function pasteNote(s, kind) {
+  const left = s.skipped ? ` We left out ${s.skipped} ${s.skipped === 1 ? 'line' : 'lines'} without a number.` : ''
+  const two = x => minus(x.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))
+  if (kind === 'trades') return `Read ${many(s.n)} trades: ${many(s.won)} won, ${many(s.lost)} lost, ${two(s.sum)} in total. Does that match yours?${left}${s.total ? ' We left out the last line, because it is the total.' : ''}`
+  return `Read ${many(s.n)} months. The average month was ${two(s.yours)}% for you and ${two(s.market)}% for the market. Does that match yours?${left}`
 }
 
 // What the form holds. `df` only comes from pasted results.
@@ -193,14 +223,14 @@ export function test(s) {
 export const percent = p => p > 0.99 ? 'more than 99%' : p < 0.01 ? 'less than 1%' : p > pass && p < pass + 0.005 ? `${Math.ceil(p * 1000) / 10}%` : `${Math.round(p * 100)}%`
 const many = x => x.toLocaleString('en-US', { maximumFractionDigits: 0 })
 const plain = x => minus(Math.abs(x) >= 100 ? many(x) : Number(x.toPrecision(2)).toString())
-const length = s => s.kind === 'trades' ? many(s.count) : String(Number(s.years.toFixed(1))), span = s => `${length(s)} ${s.kind === 'trades' ? 'trades' : 'years'}`
+const length = s => s.kind === 'trades' ? many(s.count) : String(Number(s.years.toFixed(1))), span = s => `${length(s)} ${s.kind === 'trades' ? 'trades' : length(s) === '1' ? 'year' : 'years'}`
 
 export function needed(s, r) {
   if (r.verdict === 'behind' || r.verdict === 'level') return ['No length', 'It has to be ahead first']
   if (r.verdict === 'pass') return ['Passes now', `${span(s)} is enough at this pace`]
   const have = `At the same pace. You have ${length(s)}`
   if (s.kind === 'trades') return [Number.isFinite(r.needed) ? `${many(Math.ceil(r.needed / 10) * 10)} trades` : '10 million+ trades', have]
-  return [r.needed > 12e3 ? '1,000+ years' : `${Math.ceil(r.needed / 12)} years`, have]
+  return [r.needed > 12e3 ? '1,000+ years' : `${Math.ceil(r.needed / 12)} ${r.needed <= 12 ? 'year' : 'years'}`, have]
 }
 
 export function checkVerdictHTML(s, r) {

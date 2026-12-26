@@ -1,8 +1,8 @@
-import { checkChartHTML, checkFiguresHTML, checkVerdictHTML, forms, fromPaste, percent, readCheck, readPaste, setName, short, test, writeCheck } from './parts/check-logic.js'
+import { checkChartHTML, checkFiguresHTML, checkVerdictHTML, forms, fromPaste, pasteNote, percent, readCheck, readPaste, setName, short, test, writeCheck } from './parts/check-logic.js'
 
 const $ = id => document.getElementById(id), form = $('check'), field = name => form.elements[name]
-const help = { stocks: 'One month a line: your return, then the market’s, in percent. A date in front is fine.', trades: 'One trade a line: its profit or loss after costs. If you paste several columns, the last one is used.' }
-const sample = { stocks: '2026-01  1.8  1.2', trades: '35.20\n-18.00' }
+const help = { stocks: 'One month a line: your return, then the market’s, in percent. A date in front is fine.', trades: 'One number a line: the profit or loss of each trade after costs. In a spreadsheet, copy only that column.' }
+const sample = { stocks: '2026-01  1.8  1.2\n2026-02  -0.6  0.4', trades: '35.20\n-18.00' }
 let state = readCheck(location.search)
 
 function draw() {
@@ -12,6 +12,7 @@ function draw() {
   $('figures').innerHTML = checkFiguresHTML(state, r)
   document.querySelector('.c-key').firstChild.data = `Each marble is ${setName(state)} with no skill. `
   for (const kind of Object.keys(forms)) $(kind).hidden = kind !== state.kind || (pasted && kind === 'trades')
+  $('typed').hidden = !(pasted && state.kind === 'trades')
   $('paste-help').textContent = help[state.kind]
   $('list').placeholder = sample[state.kind]
   $('copied').textContent = ''
@@ -39,26 +40,29 @@ form.addEventListener('input', event => {
   if (name === 'type') { $('read-note').textContent = ''; set({ ...readCheck(`?type=${value}`), tries: state.tries }); fill(); return }
   const ruleOf = n => n === 'tries' ? [0, 1, 1e5] : forms[state.kind][n], rule = ruleOf(name), x = Number(value)
   const good = value.trim() !== '' && Number.isFinite(x) && x >= rule[1] && x <= rule[2]
-  mark(event.target, good)
-  // Another field may still be wrong. The answer then uses that field's last good number, so say so.
-  const wrong = good ? form.querySelector('.fields:not([hidden]) [aria-invalid]') : event.target, say = n => n.toLocaleString('en-US', { maximumFractionDigits: 4 })
-  $('hint').textContent = wrong ? `${wrong.closest('label').querySelector('span').textContent}: use a number from ${say(ruleOf(wrong.name)[1])} to ${say(ruleOf(wrong.name)[2])}. The answer still uses ${say(state[wrong.name])}.` : ''
-  if (!good) return
+  const show = () => {
+    mark(event.target, good)
+    // Another field may still be wrong. The answer then uses that field's last good number, so say so.
+    const wrong = good ? form.querySelector('.fields:not([hidden]) [aria-invalid]') : event.target, say = n => n.toLocaleString('en-US', { maximumFractionDigits: 4 })
+    $('hint').textContent = wrong ? `${wrong.closest('label').querySelector('span').textContent}: use a number from ${say(ruleOf(wrong.name)[1])} to ${say(ruleOf(wrong.name)[2])}. The answer still uses ${say(state[wrong.name])}.` : ''
+  }
+  if (!good) return show()
   const next = { ...state, [name]: ['tries', 'count'].includes(name) ? Math.round(x) : x }
   // Typing over a pasted stock result makes it a typed one.
   if (name !== 'tries' && next.df) {
     delete next.df; $('read-note').textContent = ''
-    for (const [n, [, low, high]] of Object.entries(forms[state.kind])) if (n !== name && (next[n] < low || next[n] > high)) field(n).value = next[n] = Math.min(high, Math.max(low, next[n]))
+    for (const [n, [, low, high]] of Object.entries(forms[state.kind])) if (n !== name && (next[n] < low || next[n] > high)) { field(n).value = next[n] = Math.min(high, Math.max(low, next[n])); mark(field(n), true) }
   }
-  set(next)
+  set(next); show()
 })
 form.addEventListener('submit', event => event.preventDefault())
 $('read').addEventListener('click', () => {
   const s = readPaste($('list').value, state.kind)
-  if (s.error) { $('read-note').textContent = s.error; return }
+  if (s.error) { $('read-note').textContent = `${s.error} The answer on this page is still for the numbers from before.`; return }
   set(fromPaste(state.kind, s, state.tries)); fill()
-  $('read-note').textContent = `Read ${s.n} ${state.kind === 'trades' ? 'trades' : `months${s.fractions ? '' : ' in percent'}`}.${s.skipped ? ` Skipped ${s.skipped} ${s.skipped === 1 ? 'line' : 'lines'} without a clear number.` : ''}${s.fractions ? ' Your numbers look like 0.012 for 1.2%, so we read them that way.' : ''}`
+  $('read-note').textContent = pasteNote(s, state.kind)
 })
+$('typed').addEventListener('click', () => { $('read-note').textContent = ''; set({ ...readCheck('?type=trades'), tries: state.tries }); fill(); field('count').focus() })
 $('copy').addEventListener('click', async () => {
   const link = location.origin + location.pathname + writeCheck(state)
   // Where copying is blocked, the link is shown to copy by hand.
