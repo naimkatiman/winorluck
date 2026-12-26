@@ -1,8 +1,8 @@
 import { checkChartHTML, checkFiguresHTML, checkVerdictHTML, forms, fromPaste, pasteNote, percent, readCheck, readPaste, setName, short, test, writeCheck } from './parts/check-logic.js'
 
 const $ = id => document.getElementById(id), form = $('check'), field = name => form.elements[name]
-const help = { stocks: 'One month a line: your return, then the market’s, in percent. A date in front is fine.', trades: 'One number a line: the profit or loss of each trade after costs. In a spreadsheet, copy only that column.' }
-const sample = { stocks: '2026-01  1.8  1.2\n2026-02  -0.6  0.4', trades: '35.20\n-18.00' }
+const help = { stocks: 'One month a line, in percent. Copy your column into the first box and the market’s, for the same months, into the second.', trades: 'One number a line: the profit or loss of each trade after costs. In a spreadsheet, copy only that column.' }
+const sample = { stocks: '1.8\n-0.6', trades: '35.20\n-18.00' }
 let state = readCheck(location.search)
 
 function draw() {
@@ -15,6 +15,8 @@ function draw() {
   $('typed').hidden = !(pasted && state.kind === 'trades')
   $('paste-help').textContent = help[state.kind]
   $('list').placeholder = sample[state.kind]
+  $('list-name').textContent = state.kind === 'trades' ? 'Profit or loss' : 'Your returns'
+  $('market-box').hidden = state.kind === 'trades'
   $('copied').textContent = ''
   return r
 }
@@ -47,6 +49,7 @@ form.addEventListener('input', event => {
     $('hint').textContent = wrong ? `${wrong.closest('label').querySelector('span').textContent}: use a number from ${say(ruleOf(wrong.name)[1])} to ${say(ruleOf(wrong.name)[2])}. The answer still uses ${say(state[wrong.name])}.` : ''
   }
   if (!good) return show()
+  if (state.df === undefined) $('read-note').textContent = ''
   const next = { ...state, [name]: ['tries', 'count'].includes(name) ? Math.round(x) : x }
   // Typing over a pasted stock result makes it a typed one.
   if (name !== 'tries' && next.df) {
@@ -57,7 +60,7 @@ form.addEventListener('input', event => {
 })
 form.addEventListener('submit', event => event.preventDefault())
 $('read').addEventListener('click', () => {
-  const s = readPaste($('list').value, state.kind)
+  const s = readPaste($('list').value, state.kind, $('market').value)
   if (s.error) { $('read-note').textContent = `${s.error} The answer on this page is still for the numbers from before.`; return }
   set(fromPaste(state.kind, s, state.tries)); fill()
   $('read-note').textContent = pasteNote(s, state.kind)
