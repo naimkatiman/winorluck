@@ -218,7 +218,7 @@ export async function createRoll(world, on) {
     if (next === key) return reach(); key = next // the bars of a phone's browser come and go: only the timing changes
     const old = way && { way, u }; stage?.keep()
     R = narrow ? clamp(lane * 0.35, 5.6, 9) : lane * 0.176; wall = R * 4.8
-    const gaps = plans.map((p, i) => [b[i].bottom, b[i + 1].top]), unit = Math.min(cup.height / 478, cup.width / 372), under = box(document.getElementById('stage')).bottom - R * 1.2 - 10
+    const gaps = plans.map((p, i) => [box(sections[i + 1].previousElementSibling).bottom, b[i + 1].top]), unit = Math.min(cup.height / 478, cup.width / 372), under = box(document.getElementById('stage')).bottom - R * 1.2 - 10
     const last = { x: cup.left + cup.width / 2, floor: cup.bottom - 62 * unit, u: unit }
     way = course({ width: W, R, left: lane * 0.46, right: W - lane * 0.46, narrow, tray: trayAt(), under, gaps, cup: last, plans })
     reach()
