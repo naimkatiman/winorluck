@@ -13,7 +13,7 @@ if (globalThis.AudioContext) {
   document.addEventListener('click', event => { if (event.target.closest('button,summary,a,.cost label,.exit') && !event.target.closest('#sound,#pull,[data-side],[data-bet]')) sound('tap') })
 }
 // Sections with their own script in parts/. Each works without 3D and may add a scene to the world.
-const parts = ['end', 'ride', 'guess', 'field', 'answer', 'vault', 'inside', 'ticket']
+const parts = ['end', 'ride', 'guess', 'field', 'answer', 'vault', 'pick', 'inside', 'ticket']
 
 try {
   const response = await fetch('/results.json')
@@ -94,8 +94,8 @@ try {
   let moved = false; const move = () => { moved = true }, ways = ['wheel', 'touchmove', 'keydown', 'pointerdown']
   for (const way of ways) addEventListener(way, move, { passive: true })
   mounted = (await Promise.all(parts.map(name => import(`./parts/${name}.js`).then(m => ({ name, ...m.mount(page) })).catch(error => console.error(name, error))))).filter(Boolean)
-  if (location.hash.length > 1 && !moved) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' })
-  for (const way of ways) removeEventListener(way, move)
+  const land = () => { if (location.hash.length > 1 && !moved) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' }) }
+  land()
   document.documentElement.dataset.ready = 'yes'
 
   // The 3D machine. Without it, everything above still works.
@@ -131,7 +131,8 @@ try {
       near(part.name).then(load)
       queue = queue.then(quiet).then(load)
     }
-  } catch (error) { console.warn('3D is off:', error.message); world = hero = null; open = true; tell(); for (const part of mounted) part.off?.() }
+  } catch (error) { console.warn('3D is off:', error.message); world = hero = null; open = true; tell(); for (const part of mounted) part.off?.(); land() } // without 3D some lists unfold again
+  for (const way of ways) removeEventListener(way, move)
 } catch (error) {
   console.error(error)
   $('hint').textContent = 'The other strategies could not be loaded. Please refresh the page.'

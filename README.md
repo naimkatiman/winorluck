@@ -16,6 +16,7 @@ Everything is drawn live in 3D, and every part also works by keyboard and withou
 - **All 30:** posts in a tank. Turn the wheel to cut the trading costs.
 - **The answer:** four drop towers. Height is the return, the fall is the worst drop.
 - **The vault:** two strategies, locked before their first month.
+- **Your own pick:** lock the mix in the machine and see every month how it does against the market and the two in the vault. It stays in your browser and in its link.
 
 How it is built is in [`site/3d/README.md`](site/3d/README.md).
 
@@ -81,6 +82,8 @@ After new monthly data, `node scripts/tickets.cjs <playwright folder> <browser>`
 ## The live scoreboard
 
 Two mixes were fixed on 23 December 2026, in [`data/scoreboard.json`](data/scoreboard.json). Every month from January 2027 is scored against the market. A saved score is never changed.
+
+For visitors who lock their own pick, the same file also keeps the running lead of all 30 strategies, with one decimal. A pick counts from the first full month after it was locked. The date in a link can be edited, so a pick is a personal record and not proof.
 
 ## 24 more rules
 

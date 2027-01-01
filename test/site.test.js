@@ -104,7 +104,7 @@ test('a suspicious update is refused', () => {
 })
 
 test('scores are added once and never changed', () => {
-  const data = value => ({ months: [202612, 202701, 202702], market: [0, 0.01, 0.01], cash: [0, 0, 0], history: [], ideas: { rising: [1, value, value], cheap: [1, value, value], profitable: [1, value, value], calm: [1, value, value] } })
+  const data = value => ({ months: [202612, 202701, 202702], market: [0, 0.01, 0.01], cash: [0, 0, 0], history: Array(12).fill(0.01), ideas: { rising: [1, value, value], cheap: [1, value, value], profitable: [1, value, value], calm: [1, value, value] } })
   const empty = { ...board, rows: [] }
   const first = score(empty, data(0.03), '2027-04-01')
   assert.deepEqual(first.rows.map(r => r.month), [202701, 202702])
